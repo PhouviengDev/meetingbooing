@@ -7,7 +7,7 @@ import { SidebarTrigger, useSidebar } from './ui/sidebar';
 import { Button } from './ui/button';
 import { Plus } from 'lucide-react';
 
-export default function Header({ onBookMeetingClick }: { onBookMeetingClick: () => void }) {
+export default function Header({ onBookMeetingClick, showBookMeetingButton = true }: { onBookMeetingClick: () => void, showBookMeetingButton?: boolean }) {
   const [greeting, setGreeting] = useState('');
   const [currentDate, setCurrentDate] = useState('');
   const { isMobile } = useSidebar();
@@ -34,10 +34,12 @@ export default function Header({ onBookMeetingClick }: { onBookMeetingClick: () 
             <p className="text-muted-foreground">{currentDate}</p>
           </div>
         </div>
-        <Button onClick={onBookMeetingClick}>
-          <Plus className="mr-2 h-4 w-4" />
-          Book Meeting
-        </Button>
+        {showBookMeetingButton && (
+          <Button onClick={onBookMeetingClick}>
+            <Plus className="mr-2 h-4 w-4" />
+            Book Meeting
+          </Button>
+        )}
       </div>
     </header>
   );
