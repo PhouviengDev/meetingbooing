@@ -52,8 +52,18 @@ function AppSidebar({
   currentView: string;
   setCurrentView: (view: string) => void;
 }) {
-  const { open, setOpen } = useSidebar();
+  const { setOpenMobile } = useSidebar();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const handleMenuClick = (view: string) => {
+    setCurrentView(view);
+    setOpenMobile(false);
+  };
+
+  const handleBookingClick = () => {
+    setIsDialogOpen(true);
+    setOpenMobile(false);
+  }
 
   return (
     <Sidebar
@@ -80,7 +90,7 @@ function AppSidebar({
               tooltip="Dashboard"
               href="#"
               isActive={currentView === 'dashboard'}
-              onClick={() => setCurrentView('dashboard')}
+              onClick={() => handleMenuClick('dashboard')}
             >
               <LayoutDashboard />
               Dashboard
@@ -90,7 +100,7 @@ function AppSidebar({
             <SidebarMenuButton
               tooltip="Book Meeting"
               href="#"
-              onClick={() => setIsDialogOpen(true)}
+              onClick={handleBookingClick}
             >
               <Plus />
               Book Meeting
@@ -101,7 +111,7 @@ function AppSidebar({
               tooltip="Calendar"
               href="#"
               isActive={currentView === 'calendar'}
-              onClick={() => setCurrentView('calendar')}
+              onClick={() => handleMenuClick('calendar')}
             >
               <Calendar />
               Calendar
@@ -112,7 +122,7 @@ function AppSidebar({
               tooltip="Rooms"
               href="#"
               isActive={currentView === 'rooms'}
-              onClick={() => setCurrentView('rooms')}
+              onClick={() => handleMenuClick('rooms')}
             >
               <HomeIcon />
               Rooms
