@@ -14,6 +14,8 @@ import {
   Loader2,
   List,
 } from "lucide-react";
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -114,6 +116,11 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         });
 
       } else {
+         await addDoc(collection(db, "meetings"), {
+          ...values,
+          createdAt: serverTimestamp()
+        });
+        
         toast({
           title: "Meeting Booked!",
           description: `Room ${result.recommendedRoom} booked from ${format(new Date(result.startTime), 'p')} to ${format(new Date(result.endTime), 'p')}.`,
@@ -122,11 +129,11 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         onCancel();
       }
     } catch (error) {
-      console.error(error);
+      console.error("Error booking meeting: ", error);
       toast({
         variant: "destructive",
         title: "Booking Failed",
-        description: "An unexpected error occurred.",
+        description: "An unexpected error occurred while saving the meeting.",
       });
     } finally {
       setIsLoading(false);
