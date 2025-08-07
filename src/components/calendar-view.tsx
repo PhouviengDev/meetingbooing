@@ -7,7 +7,6 @@ import { Button } from './ui/button';
 import { ChevronLeft, ChevronRight, List, View, MapPin } from 'lucide-react';
 import { Badge } from './ui/badge';
 import type { Meeting, Room } from '@/lib/types';
-import { mockMeetings } from './meeting-list'; // Using mock data for now
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -18,16 +17,34 @@ interface CalendarViewProps {
 }
 
 export default function CalendarView({ onSlotClick }: CalendarViewProps) {
-  const [currentDate, setCurrentDate] = useState(new Date(2025, 7, 6));
+  const [currentDate, setCurrentDate] = useState(new Date());
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [selectedRoom, setSelectedRoom] = useState<string>('all');
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, 'rooms'), (snapshot) => {
+    const unsubscribeRooms = onSnapshot(collection(db, 'rooms'), (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
       setRooms(roomsData);
     });
-    return () => unsubscribe();
+
+    const unsubscribeMeetings = onSnapshot(collection(db, 'meetings'), (snapshot) => {
+      const meetingsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          startTime: data.startTime?.toDate?.().toISOString() || new Date().toISOString(),
+          endTime: data.endTime?.toDate?.().toISOString() || new Date().toISOString(),
+        } as Meeting;
+      });
+      setMeetings(meetingsData);
+    });
+
+    return () => {
+      unsubscribeRooms();
+      unsubscribeMeetings();
+    }
   }, []);
 
   const week = eachDayOfInterval({
@@ -38,11 +55,11 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const timeSlots = Array.from({ length: 12 }, (_, i) => `${8 + i}:00`);
 
   const getMeetingForSlot = (day: Date, time: string) => {
-    return mockMeetings.find(meeting => {
+    return meetings.find(meeting => {
       const meetingDate = new Date(meeting.startTime);
       const meetingHour = meetingDate.getHours();
       const slotHour = parseInt(time.split(':')[0]);
-      const roomMatch = selectedRoom === 'all' || meeting.room.id === selectedRoom;
+      const roomMatch = selectedRoom === 'all' || (meeting.room as Room)?.id === selectedRoom;
       return isSameDay(meetingDate, day) && meetingHour === slotHour && roomMatch;
     });
   };
@@ -50,7 +67,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const handleSlotClick = (day: Date, time: string) => {
     if (onSlotClick) {
       const hour = parseInt(time.split(':')[0]);
-      const minute = parseInt(time.split(':')[1]);
+      const minute = parseInt(time.split(':')[1] || '0');
       const selectedDate = setMinutes(setHours(day, hour), minute);
       onSlotClick(selectedDate);
     }
@@ -130,7 +147,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                         {meeting && (
                           <div className="bg-background border rounded-md p-1 text-[10px] absolute w-[calc(100%-0.5rem)] z-10">
                             <Badge className="mb-1 text-[9px] px-1 py-0">{meeting.title}</Badge>
-                            <p className="text-muted-foreground truncate">{meeting.room.name}</p>
+                            <p className="text-muted-foreground truncate">{(meeting.room as Room)?.name || 'N/A'}</p>
                           </div>
                         )}
                       </div>
