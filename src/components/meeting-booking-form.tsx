@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, setHours, setMinutes } from "date-fns";
+import { format, setHours, setMinutes, addHours } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -74,6 +74,8 @@ export default function MeetingBookingForm() {
       title: "",
       description: "",
       attendees: [],
+      startTime: new Date(),
+      endTime: addHours(new Date(), 1),
     },
   });
 
@@ -202,6 +204,7 @@ export default function MeetingBookingForm() {
                           <div className="p-3 border-t border-border">
                             <TimeField
                               aria-label="Time"
+                              value={field.value}
                               onChange={(time: TimeValue) => {
                                 const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
                                 field.onChange(newDate);
@@ -250,6 +253,7 @@ export default function MeetingBookingForm() {
                            <div className="p-3 border-t border-border">
                             <TimeField
                               aria-label="Time"
+                              value={field.value}
                               onChange={(time: TimeValue) => {
                                 const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
                                 field.onChange(newDate);
@@ -350,7 +354,7 @@ export default function MeetingBookingForm() {
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select coordinator" />
-                              </SelectTrigger>
+                              </Trigger>
                             </FormControl>
                             <SelectContent>
                                <SelectItem value="user1@example.com">User 1</SelectItem>
@@ -411,4 +415,3 @@ export default function MeetingBookingForm() {
         </Form>
   );
 }
-

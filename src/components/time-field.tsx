@@ -14,6 +14,8 @@ import { CalendarIcon } from "lucide-react";
 import React from "react";
 import { TimeValue } from "react-aria";
 import { DateFieldStateOptions } from "@react-stately/datepicker";
+import { TimePicker } from "@react-aria/datepicker";
+import { getHours, getMinutes } from "date-fns";
 
 interface DateSegmentProps {
   segment: IDateSegment;
@@ -39,8 +41,11 @@ function DateSegment({ segment, state }: DateSegmentProps) {
   );
 }
 
-function TimeField({onChange}:{onChange?: (time: TimeValue)=>void}) {
-    const state = useTimeFieldState({onChange});
+function TimeField({value, onChange}:{value?: Date, onChange?: (time: TimeValue)=>void}) {
+    const state = useTimeFieldState({
+        value: value ? {hour: getHours(value), minute: getMinutes(value), second: 0, millisecond: 0} : undefined,
+        onChange
+    });
     const ref = React.useRef<HTMLDivElement>(null);
     const { labelProps, fieldProps } = useTimeField({}, state, ref);
   
