@@ -192,7 +192,7 @@ export default function Home() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
-            <MeetingBookingForm selectedDateTime={selectedDateTime} />
+            <MeetingBookingForm selectedDateTime={selectedDateTime} onCancel={closeDialog} />
           </div>
         </DialogContent>
       </Dialog>

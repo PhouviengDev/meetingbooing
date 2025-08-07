@@ -58,9 +58,10 @@ const formSchema = z.object({
 
 interface MeetingBookingFormProps {
   selectedDateTime: Date | null;
+  onCancel: () => void;
 }
 
-export default function MeetingBookingForm({ selectedDateTime }: MeetingBookingFormProps) {
+export default function MeetingBookingForm({ selectedDateTime, onCancel }: MeetingBookingFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -405,7 +406,7 @@ export default function MeetingBookingForm({ selectedDateTime }: MeetingBookingF
             </div>
             
             <div className="flex justify-end gap-2 pt-4">
-                <Button type="button" variant="outline">
+                <Button type="button" variant="outline" onClick={onCancel}>
                     Cancel
                 </Button>
                 <Button type="submit" disabled={isLoading}>
