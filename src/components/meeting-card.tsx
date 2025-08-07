@@ -38,7 +38,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-lg font-semibold flex items-center gap-2">
             <Clock className="w-5 h-5 text-muted-foreground" />
-            Today's Meetings
+            Meeting Title
         </CardTitle>
         <Button variant="ghost" size="icon" className="text-muted-foreground">
             <RefreshCw className="w-5 h-5"/>
