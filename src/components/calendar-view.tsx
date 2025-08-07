@@ -147,7 +147,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
 
           {/* Time Slot Rows */}
           {timeSlots.map(time => (
-            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch min-h-[3rem]">
+            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch min-h-[2.5rem]">
               <div className="p-2 text-xs text-muted-foreground text-center border-r flex items-center justify-center">
                 {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
               </div>
@@ -176,7 +176,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                             <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-[10px] h-full flex flex-col justify-center">
                               <Badge className="mb-1 text-[9px] px-1 py-0 w-fit">{meeting.title}</Badge>
                               <p className="text-muted-foreground text-xs truncate">
-                                  {format(new Date(meeting.startTime), 'p')} - {format(new Date(meeting.endTime), 'p')}
+                                  {format(new Date(meeting.startTime), 'p')} - {format(new Date(endTime), 'p')}
                               </p>
                             </div>
                           )}
