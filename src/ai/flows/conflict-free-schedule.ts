@@ -57,29 +57,30 @@ const checkRoomAvailability = ai.defineTool(
     
     const meetingsRef = collection(db, 'meetings');
     
-    // Query 1: Meetings that start during the requested slot.
+    // To avoid composite indexes, we perform two separate queries.
+    // Query 1: Find meetings that start during the requested slot.
     const startConflictQuery = query(
       meetingsRef,
       where('room.id', '==', roomId),
       where('startTime', '>=', startTimestamp),
       where('startTime', '<', endTimestamp)
     );
-
-    // Query 2: Meetings that end during the requested slot.
+    
+    // Query 2: Find meetings that end during the requested slot (but don't start in it).
     const endConflictQuery = query(
       meetingsRef,
       where('room.id', '==', roomId),
       where('endTime', '>', startTimestamp),
       where('endTime', '<=', endTimestamp)
     );
-    
-    // Query 3: Meetings that completely encompass the requested slot.
+
+    // Query 3: Find meetings that completely encompass the requested slot.
      const overlapConflictQuery = query(
-      meetingsRef,
-      where('room.id', '==', roomId),
-      where('startTime', '<=', startTimestamp),
-      where('endTime', '>=', endTimestamp)
-    );
+        meetingsRef,
+        where('room.id', '==', roomId),
+        where('startTime', '<=', startTimestamp),
+        where('endTime', '>=', endTimestamp)
+      );
 
     const [startConflictSnapshot, endConflictSnapshot, overlapConflictSnapshot] = await Promise.all([
         getDocs(startConflictQuery),
