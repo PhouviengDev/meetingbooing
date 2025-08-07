@@ -12,6 +12,9 @@ import {
   CalendarCheck2,
   CalendarClock,
   Users,
+  MapPin,
+  User,
+  RefreshCw,
 } from 'lucide-react';
 
 function StatCard({
@@ -26,13 +29,14 @@ function StatCard({
   gradient: string;
 }) {
   return (
-    <Card className="p-4 flex items-center text-white shadow-soft" style={{ background: gradient }}>
+    <Card className="p-4 flex items-center shadow-soft bg-card">
       <div className="flex-1">
-        <p className="text-sm font-medium text-white/90">{title}</p>
+        <p className="text-sm font-medium text-muted-foreground">{title}</p>
         <p className="text-3xl font-bold">{value}</p>
       </div>
       <div
-        className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/20"
+        className="flex h-12 w-12 items-center justify-center rounded-lg text-white"
+        style={{ background: gradient }}
       >
         {icon}
       </div>
@@ -48,45 +52,41 @@ export default function MeetingDashboard() {
           title="Today's Meetings"
           value={1}
           icon={<CalendarCheck2 className="text-white" />}
-          gradient="linear-gradient(to right, #6D28D9, #A78BFA)"
+          gradient="linear-gradient(to right, #4f46e5, #7c3aed)"
         />
         <StatCard
           title="This Week"
           value={1}
           icon={<CalendarClock className="text-white" />}
-          gradient="linear-gradient(to right, #DB2777, #F9A8D4)"
+          gradient="linear-gradient(to right, #d946ef, #ec4899)"
         />
         <StatCard
           title="Active Rooms"
           value={5}
-          icon={<Users className="text-white" />}
-          gradient="linear-gradient(to right, #059669, #6EE7B7)"
+          icon={<MapPin className="text-white" />}
+          gradient="linear-gradient(to right, #22c55e, #14b8a6)"
         />
         <StatCard
           title="In Progress"
           value={1}
-          icon={<AlarmClock className="text-white" />}
-          gradient="linear-gradient(to right, #D97706, #FBBF24)"
+          icon={<User className="text-white" />}
+          gradient="linear-gradient(to right, #f97316, #f59e0b)"
         />
       </div>
 
       <div className="lg:col-span-2">
-        <Card className="shadow-soft">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold">Today's Meetings</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <MeetingList />
-          </CardContent>
-        </Card>
+        <MeetingList />
       </div>
 
       <div className="space-y-6 lg:col-span-1">
         <Card className="shadow-soft">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold">Upcoming</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                <RefreshCw className="w-5 h-5 text-muted-foreground" />
+                Upcoming
+            </CardTitle>
           </CardHeader>
-          <CardContent className="text-center text-muted-foreground">
+          <CardContent className="text-center text-muted-foreground py-8">
             <CalendarCheck2 className="mx-auto mb-2 size-8" />
             No upcoming meetings
           </CardContent>

@@ -62,16 +62,17 @@ function AppSidebar({
     <Sidebar
       variant="sidebar"
       collapsible="icon"
-      className="border-r bg-card text-card-foreground"
+      className="border-r"
     >
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-2">
-          <Avatar className="size-8">
-            <AvatarFallback className="bg-primary text-primary-foreground">
-              <Bot />
-            </AvatarFallback>
-          </Avatar>
-          <span className="text-lg font-semibold">MeetingFlow</span>
+          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Calendar className="size-5" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-lg font-semibold">MeetingFlow</span>
+            <span className="text-xs text-muted-foreground">Smart Booking Platform</span>
+          </div>
         </div>
       </SidebarHeader>
 
@@ -87,6 +88,17 @@ function AppSidebar({
             >
               <LayoutDashboard />
               Dashboard
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Book Meeting"
+              href="#"
+              isActive={currentView === 'book'}
+              onClick={() => handleMenuClick('book')}
+            >
+              <Plus />
+              Book Meeting
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
@@ -119,14 +131,14 @@ function AppSidebar({
             <SidebarMenuButton tooltip="Today's Meetings" href="#">
               <Calendar />
               Today's Meetings
-              <span className="ml-auto">0</span>
+              <span className="ml-auto text-muted-foreground">0</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Active Rooms" href="#">
               <Book />
               Active Rooms
-              <span className="ml-auto">0</span>
+              <span className="ml-auto text-muted-foreground">0</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -175,12 +187,13 @@ export default function Home() {
   return (
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
-      <SidebarInset className="flex flex-col bg-background">
+      <SidebarInset className="flex flex-col">
         <Header onBookMeetingClick={handleBookMeetingClick} />
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView onSlotClick={handleSlotClick} />}
           {currentView === 'rooms' && <RoomsView />}
+          {currentView === 'book' && <MeetingBookingForm selectedDateTime={selectedDateTime} onCancel={closeDialog} />}
         </main>
       </SidebarInset>
        <Dialog open={isDialogOpen} onOpenChange={closeDialog}>

@@ -25,7 +25,7 @@ export default function Header({ onBookMeetingClick }: { onBookMeetingClick: () 
   }, []);
 
   return (
-    <header className="border-b p-4">
+    <header className="bg-muted p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
            {isMobile && <SidebarTrigger />}
