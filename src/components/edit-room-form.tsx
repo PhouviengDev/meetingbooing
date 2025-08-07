@@ -1,0 +1,145 @@
+
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import type { Room } from "@/lib/types";
+
+const formSchema = z.object({
+  name: z.string().min(2, {
+    message: "Room name must be at least 2 characters.",
+  }),
+  capacity: z.coerce.number().min(1, {
+    message: "Capacity must be at least 1.",
+  }),
+  location: z.string().min(2, {
+    message: "Location must be at least 2 characters.",
+  }),
+  amenities: z.string().optional(),
+});
+
+type EditRoomFormValues = z.infer<typeof formSchema>;
+
+interface EditRoomFormProps {
+  room: Room;
+  onSuccess: (room: Room) => void;
+  onCancel: () => void;
+}
+
+export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomFormProps) {
+  const { toast } = useToast();
+
+  const form = useForm<EditRoomFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: room.name,
+      capacity: room.capacity,
+      location: room.location,
+      amenities: room.amenities?.map(a => a.name).join(', ') || '',
+    },
+  });
+
+  function onSubmit(data: EditRoomFormValues) {
+    const updatedAmenities = data.amenities
+      ? data.amenities.split(',').map(amenity => ({ name: amenity.trim(), icon: 'Clipboard' })) // Default icon
+      : [];
+
+    const updatedRoom: Room = {
+      ...room,
+      ...data,
+      amenities: updatedAmenities,
+    };
+    
+    toast({
+      title: "Room Updated!",
+      description: `The room "${data.name}" has been successfully updated.`,
+    });
+    onSuccess(updatedRoom);
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Room Name</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Conference Room A" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="capacity"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Capacity</FormLabel>
+              <FormControl>
+                <Input type="number" placeholder="e.g., 10" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="location"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Location</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Floor 2, West Wing" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="amenities"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Amenities</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="e.g., Projector, Whiteboard, Wifi"
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                Enter a comma-separated list of amenities.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <div className="flex justify-end gap-2 pt-4">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit">Save Changes</Button>
+        </div>
+      </form>
+    </Form>
+  );
+}
