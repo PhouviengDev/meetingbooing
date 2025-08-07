@@ -239,12 +239,12 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                       </FormItem>
                     )}
                   />
-                  <div className="flex items-end gap-2">
+                  <div className="flex flex-col sm:flex-row items-end gap-2">
                     <FormField
                       control={form.control}
                       name="endTime"
                       render={({ field }) => (
-                        <FormItem className="flex flex-col flex-1">
+                        <FormItem className="flex flex-col flex-1 w-full">
                           <FormLabel>End Time *</FormLabel>
                           <Popover>
                             <PopoverTrigger asChild>
