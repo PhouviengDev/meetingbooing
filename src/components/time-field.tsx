@@ -17,7 +17,7 @@ import { DateFieldStateOptions } from "@react-stately/datepicker";
 
 interface DateSegmentProps {
   segment: IDateSegment;
-  state: DateFieldState;
+  state: TimeFieldState;
 }
 
 function DateSegment({ segment, state }: DateSegmentProps) {
@@ -30,6 +30,7 @@ function DateSegment({ segment, state }: DateSegmentProps) {
       ref={ref}
       className={cn(
         "focus:rounded-[2px] focus:bg-accent focus:text-accent-foreground focus:outline-none",
+        "tabular-nums",
         segment.isPlaceholder ? "text-muted-foreground" : "",
       )}
     >
