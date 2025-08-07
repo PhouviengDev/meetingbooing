@@ -3,10 +3,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
+import { SidebarTrigger, useSidebar } from './ui/sidebar';
+import { cn } from '@/lib/utils';
 
 export default function Header() {
   const [greeting, setGreeting] = useState('');
   const [currentDate, setCurrentDate] = useState('');
+  const { isMobile } = useSidebar();
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -23,9 +26,12 @@ export default function Header() {
   return (
     <header className="border-b p-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{greeting}</h1>
-          <p className="text-muted-foreground">{currentDate}</p>
+        <div className="flex items-center gap-2">
+           {isMobile && <SidebarTrigger />}
+          <div>
+            <h1 className="text-2xl font-bold">{greeting}</h1>
+            <p className="text-muted-foreground">{currentDate}</p>
+          </div>
         </div>
       </div>
     </header>
