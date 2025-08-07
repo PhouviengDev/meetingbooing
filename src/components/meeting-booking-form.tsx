@@ -12,6 +12,7 @@ import {
   Users,
   MapPin,
   Loader2,
+  List,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -139,10 +140,10 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
               {/* Meeting Details */}
               <div className="space-y-4">
                 <h3 className="flex items-center gap-2 text-lg font-semibold">
-                  <Clock className="h-5 w-5" />
+                  <List className="h-5 w-5" />
                   Meeting Details
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                   <FormField
                     control={form.control}
                     name="title"
@@ -167,6 +168,31 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                     )}
                   />
                 </div>
+                <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Meeting agenda and details"
+                            className="resize-none"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+              </div>
+
+               {/* Timing */}
+              <div className="space-y-4">
+                 <h3 className="flex items-center gap-2 text-lg font-semibold">
+                  <Clock className="h-5 w-5" />
+                  Timing
+                </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                   <FormField
                     control={form.control}
@@ -268,24 +294,8 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                     </div>
                   </div>
                 </div>
-                 <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Description</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder="Meeting agenda and details"
-                            className="resize-none"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
               </div>
+
 
               {/* Room & Location */}
               <div className="space-y-4">
@@ -329,7 +339,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                       name="presenter"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Presenter</FormLabel>
+                          <FormLabel>Presenter *</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
@@ -350,7 +360,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                       name="coordinator"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Coordinator</FormLabel>
+                          <FormLabel>Coordinator *</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
@@ -372,7 +382,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                   name="attendees"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Add Attendees</FormLabel>
+                      <FormLabel>Add Attendees *</FormLabel>
                        <Select onValueChange={(value) => field.onChange([...field.value, value])}>
                           <FormControl>
                             <SelectTrigger>
@@ -403,7 +413,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
 
             </div>
             
-            <div className="flex justify-end gap-2 pt-4">
+            <div className="flex justify-end gap-2 pt-4 border-t">
                 <Button type="button" variant="outline" onClick={onCancel}>
                     Cancel
                 </Button>
@@ -416,5 +426,3 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         </Form>
   );
 }
-
-    
