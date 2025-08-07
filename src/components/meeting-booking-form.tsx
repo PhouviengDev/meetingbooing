@@ -166,78 +166,104 @@ export default function MeetingBookingForm() {
                   />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="startTime"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Start Time *</FormLabel>
-                       <Popover>
-                        <PopoverTrigger asChild>
-                           <FormControl>
-                                <div className="relative">
-                                  <TimeField
+                  <FormField
+                    control={form.control}
+                    name="startTime"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Start Time *</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant={"outline"}
+                                className={cn(
+                                  "w-full justify-start text-left font-normal",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {field.value ? (
+                                  format(field.value, "PPP p")
+                                ) : (
+                                  <span>Pick a date and time</span>
+                                )}
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0 flex">
+                            <Calendar
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1))}
+                              initialFocus
+                            />
+                             <div className="p-3 border-l">
+                                <TimeField
                                     aria-label="Start time"
                                     value={field.value}
                                     onChange={(time: TimeValue) => {
-                                      const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
-                                      field.onChange(newDate);
+                                    const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
+                                    field.onChange(newDate);
                                     }}
-                                  />
-                                  <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                </div>
-                              </FormControl>
-                        </PopoverTrigger>
-                         <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1))}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="endTime"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>End Time *</FormLabel>
-                       <Popover>
-                        <PopoverTrigger asChild>
-                           <FormControl>
-                                <div className="relative">
-                                  <TimeField
+                                />
+                             </div>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="endTime"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>End Time *</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant={"outline"}
+                                className={cn(
+                                  "w-full justify-start text-left font-normal",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {field.value ? (
+                                  format(field.value, "PPP p")
+                                ) : (
+                                  <span>Pick a date and time</span>
+                                )}
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0 flex">
+                            <Calendar
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1))}
+                              initialFocus
+                            />
+                             <div className="p-3 border-l">
+                                <TimeField
                                     aria-label="End time"
                                     value={field.value}
                                     onChange={(time: TimeValue) => {
-                                      const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
-                                      field.onChange(newDate);
+                                    const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
+                                    field.onChange(newDate);
                                     }}
-                                  />
-                                   <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                </div>
-                              </FormControl>
-                        </PopoverTrigger>
-                         <PopoverContent className="w-auto p-0" align="start">
-                           <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1))}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                                />
+                             </div>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
                  <FormField
                     control={form.control}
@@ -387,5 +413,7 @@ export default function MeetingBookingForm() {
         </Form>
   );
 }
+
+    
 
     
