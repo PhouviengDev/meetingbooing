@@ -44,6 +44,7 @@ import CalendarView from '@/components/calendar-view';
 import RoomsView from '@/components/rooms-view';
 import Header from '@/components/header';
 import AdminView from '@/components/admin-view';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 
 function AppSidebar({
@@ -170,6 +171,7 @@ export default function Home() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
+  const isMobile = useIsMobile();
 
   const handleBookMeetingClick = () => {
     setSelectedDateTime(new Date()); // Default to now if opened from header
@@ -190,7 +192,7 @@ export default function Home() {
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col">
-         <Header/>
+         <Header isMobile={isMobile} />
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView onSlotClick={handleSlotClick} />}

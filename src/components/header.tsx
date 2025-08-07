@@ -3,9 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
-import { SidebarTrigger, useSidebar } from './ui/sidebar';
-import { Button } from './ui/button';
-import { Plus } from 'lucide-react';
+import { SidebarTrigger } from './ui/sidebar';
 
 export default function Header({ isMobile }: { isMobile: boolean }) {
   const [greeting, setGreeting] = useState('');
