@@ -1,14 +1,17 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval, getDay, isSameDay, setHours, setMinutes } from 'date-fns';
 import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight, List, View } from 'lucide-react';
+import { ChevronLeft, ChevronRight, List, View, MapPin } from 'lucide-react';
 import { Badge } from './ui/badge';
-import type { Meeting } from '@/lib/types';
+import type { Meeting, Room } from '@/lib/types';
 import { mockMeetings } from './meeting-list'; // Using mock data for now
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
+import { collection, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 interface CalendarViewProps {
   onSlotClick?: (date: Date) => void;
@@ -16,6 +19,16 @@ interface CalendarViewProps {
 
 export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date(2025, 7, 6));
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [selectedRoom, setSelectedRoom] = useState<string>('all');
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'rooms'), (snapshot) => {
+      const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
+      setRooms(roomsData);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const week = eachDayOfInterval({
     start: startOfWeek(currentDate, { weekStartsOn: 1 }), // Monday
@@ -29,7 +42,8 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const meetingDate = new Date(meeting.startTime);
       const meetingHour = meetingDate.getHours();
       const slotHour = parseInt(time.split(':')[0]);
-      return isSameDay(meetingDate, day) && meetingHour === slotHour;
+      const roomMatch = selectedRoom === 'all' || meeting.room.id === selectedRoom;
+      return isSameDay(meetingDate, day) && meetingHour === slotHour && roomMatch;
     });
   };
 
@@ -52,6 +66,20 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          <div className="w-full sm:w-auto">
+             <Select value={selectedRoom} onValueChange={setSelectedRoom}>
+              <SelectTrigger className="w-full sm:w-[200px]">
+                <MapPin className="mr-2 h-4 w-4" />
+                <SelectValue placeholder="Select a room" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Rooms</SelectItem>
+                {rooms.map(room => (
+                  <SelectItem key={room.id} value={room.id}>{room.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <Button variant="outline" size="sm">
             <View className="mr-2 h-4 w-4" />
             Week
