@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, setHours, setMinutes, addHours } from "date-fns";
+import { format, addHours } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -13,8 +13,6 @@ import {
   MapPin,
   Loader2,
 } from "lucide-react";
-import type { TimeValue } from 'react-aria';
-
 
 import { Button } from "@/components/ui/button";
 import {
@@ -44,7 +42,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 import { conflictFreeSchedule } from "@/ai/flows/conflict-free-schedule";
-import { TimeField } from './time-field';
+import { TimePicker } from './time-picker';
 
 const formSchema = z.object({
   title: z.string().min(2, { message: "Title must be at least 2 characters." }),
@@ -200,13 +198,9 @@ export default function MeetingBookingForm() {
                               initialFocus
                             />
                              <div className="p-3 border-l">
-                                <TimeField
-                                    aria-label="Start time"
-                                    value={field.value}
-                                    onChange={(time: TimeValue) => {
-                                    const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
-                                    field.onChange(newDate);
-                                    }}
+                                <TimePicker
+                                    date={field.value}
+                                    setDate={field.onChange}
                                 />
                              </div>
                           </PopoverContent>
@@ -249,13 +243,9 @@ export default function MeetingBookingForm() {
                               initialFocus
                             />
                              <div className="p-3 border-l">
-                                <TimeField
-                                    aria-label="End time"
-                                    value={field.value}
-                                    onChange={(time: TimeValue) => {
-                                    const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
-                                    field.onChange(newDate);
-                                    }}
+                                <TimePicker
+                                    date={field.value}
+                                    setDate={field.onChange}
                                 />
                              </div>
                           </PopoverContent>
@@ -413,7 +403,3 @@ export default function MeetingBookingForm() {
         </Form>
   );
 }
-
-    
-
-    
