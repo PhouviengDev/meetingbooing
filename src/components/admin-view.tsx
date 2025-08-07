@@ -2,6 +2,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import ManageRoomsTable from './manage-rooms-table';
+import ManageAttendeesTable from './manage-attendees-table';
 
 export default function AdminView() {
   return (
@@ -19,6 +20,18 @@ export default function AdminView() {
         </CardHeader>
         <CardContent>
           <ManageRoomsTable />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Manage Attendees</CardTitle>
+          <CardDescription>
+            Here you can view attendee information.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ManageAttendeesTable />
         </CardContent>
       </Card>
     </div>
