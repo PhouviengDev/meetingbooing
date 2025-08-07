@@ -4,23 +4,13 @@
 import React, { useState, useEffect } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { Plus, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import type { Room } from '@/lib/types';
 import RoomCard from './room-card';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
-import AddRoomForm from './add-room-form';
 
 export default function RoomsView() {
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
@@ -28,17 +18,13 @@ export default function RoomsView() {
       const roomsData = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
-        status: 'available', // Default to available
-        meetingsToday: 0, // Default to 0
+        status: doc.data().status || 'available',
+        meetingsToday: 0, // This can be calculated later
       } as Room));
       setRooms(roomsData);
     });
     return () => unsubscribe();
   }, []);
-
-  const handleAddRoomSuccess = () => {
-    setIsDialogOpen(false);
-  };
 
   const filteredRooms = rooms.filter(room =>
     room.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -53,10 +39,6 @@ export default function RoomsView() {
           <h1 className="text-3xl font-bold">Meeting Rooms</h1>
           <p className="text-muted-foreground">Manage and view room availability</p>
         </div>
-        <Button onClick={() => setIsDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Room
-        </Button>
       </header>
       <div className="mb-6">
         <div className="relative">
@@ -74,23 +56,6 @@ export default function RoomsView() {
           <RoomCard key={room.id} room={room} />
         ))}
       </div>
-
-       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Add a New Room</DialogTitle>
-            <DialogDescription>
-              Fill out the details below to add a new meeting room.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4">
-             <AddRoomForm
-                onSuccess={handleAddRoomSuccess}
-                onCancel={() => setIsDialogOpen(false)}
-             />
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
