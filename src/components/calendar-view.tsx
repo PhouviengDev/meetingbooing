@@ -59,8 +59,8 @@ export default function CalendarView() {
       </header>
       <div className="flex-1 grid grid-cols-[auto_1fr] overflow-auto border rounded-lg">
         {/* Time column */}
-        <div className="grid grid-rows-12 border-r">
-          <div className="p-2 text-sm text-muted-foreground border-b flex items-center justify-center">Time</div>
+        <div className="grid border-r">
+          <div className="p-2 text-sm text-muted-foreground border-b flex items-center justify-center h-[77px]">Time</div>
           {timeSlots.map(time => (
             <div key={time} className="p-2 text-sm text-muted-foreground text-right border-b h-20 flex items-center justify-end pr-4">
               {time}
@@ -71,7 +71,7 @@ export default function CalendarView() {
         <div className="grid grid-cols-7">
           {week.map(day => (
             <div key={day.toString()} className="border-r last:border-r-0">
-              <div className="p-2 text-center border-b">
+              <div className="p-2 text-center border-b h-[77px]">
                 <p className="text-sm font-medium">{format(day, 'E')}</p>
                 <p className="text-2xl font-semibold">{format(day, 'd')}</p>
               </div>
