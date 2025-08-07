@@ -57,7 +57,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     const slotHour = parseInt(time.split(':')[0]);
     const slotMinute = parseInt(time.split(':')[1] || '0');
     const slotDateTime = setMinutes(setHours(currentDate, slotHour), slotMinute);
-    const slotDateTimeEnd = addDays(slotDateTime, 0); // copy
 
     return meetings.find(meeting => {
       const meetingStartTime = new Date(meeting.startTime);
@@ -139,7 +138,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
               ) : (
                 rooms.map(room => (
                   <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">
-                    {room.location}
+                    {room.name}
                   </div>
                 ))
               )}
