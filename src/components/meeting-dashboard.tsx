@@ -29,13 +29,13 @@ function StatCard({
   gradient: string;
 }) {
   return (
-    <Card className="p-4 flex items-center shadow-soft bg-card">
+    <Card className="p-3 flex items-center shadow-soft bg-card">
       <div className="flex-1">
-        <p className="text-sm font-medium text-muted-foreground">{title}</p>
-        <p className="text-3xl font-bold">{value}</p>
+        <p className="text-xs font-medium text-muted-foreground">{title}</p>
+        <p className="text-2xl font-bold">{value}</p>
       </div>
       <div
-        className="flex h-12 w-12 items-center justify-center rounded-lg text-white"
+        className="flex h-10 w-10 items-center justify-center rounded-md text-white"
         style={{ background: gradient }}
       >
         {icon}
