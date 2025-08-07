@@ -58,13 +58,13 @@ export default function CalendarView() {
           </div>
         </div>
       </header>
-      <ScrollArea className="flex-1 -mx-6">
-        <div className="grid grid-cols-[auto_1fr] border-t lg:border-t-0 rounded-lg min-w-[700px] px-6">
+      <ScrollArea className="flex-1">
+        <div className="grid grid-cols-[auto_1fr] border-t rounded-lg">
           {/* Time column */}
           <div className="grid border-r">
-            <div className="p-2 text-sm text-muted-foreground border-b flex items-center justify-center h-[77px]"></div>
+            <div className="p-1 text-xs text-muted-foreground border-b flex items-center justify-center h-16"></div>
             {timeSlots.map(time => (
-              <div key={time} className="p-2 text-sm text-muted-foreground text-right border-b h-20 flex items-center justify-end pr-4">
+              <div key={time} className="p-1 text-xs text-muted-foreground text-right border-b h-16 flex items-center justify-end pr-2">
                 {time}
               </div>
             ))}
@@ -73,19 +73,19 @@ export default function CalendarView() {
           <div className="grid grid-cols-7">
             {week.map(day => (
               <div key={day.toString()} className="border-r last:border-r-0">
-                <div className="p-2 text-center border-b h-[77px]">
-                  <p className="text-sm font-medium">{format(day, 'E')}</p>
-                  <p className="text-2xl font-semibold">{format(day, 'd')}</p>
+                <div className="p-1 text-center border-b h-16 flex flex-col justify-center">
+                  <p className="text-xs font-medium">{format(day, 'E')}</p>
+                  <p className="text-lg font-semibold">{format(day, 'd')}</p>
                 </div>
                 <div className="grid grid-rows-12">
                   {timeSlots.map(time => {
                     const meeting = getMeetingForSlot(day, time);
                     return (
-                      <div key={time} className="h-20 border-b relative p-1">
+                      <div key={time} className="h-16 border-b relative p-1">
                         {meeting && (
-                          <div className="bg-background border rounded-lg p-2 text-xs absolute w-[calc(100%-0.5rem)] z-10">
-                            <Badge className="mb-1">{meeting.title}</Badge>
-                            <p className="text-muted-foreground">{meeting.room.name}</p>
+                          <div className="bg-background border rounded-md p-1 text-[10px] absolute w-[calc(100%-0.5rem)] z-10">
+                            <Badge className="mb-1 text-[9px] px-1 py-0">{meeting.title}</Badge>
+                            <p className="text-muted-foreground truncate">{meeting.room.name}</p>
                           </div>
                         )}
                       </div>
