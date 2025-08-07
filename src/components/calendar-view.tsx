@@ -130,59 +130,65 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
         </div>
       </header>
       <ScrollArea className="flex-1">
-        <div className="grid grid-cols-[auto_1fr] border-t rounded-lg">
-          {/* Time column */}
-          <div className="grid border-r">
-             <div className="p-1 text-xs font-semibold text-muted-foreground border-b flex items-center justify-center h-12">
-               <Clock className="w-4 h-4 mr-1"/> Time
+        <div className="grid grid-rows-[auto_1fr] border-t rounded-lg">
+          {/* Time row */}
+          <div className="grid grid-cols-[10rem_1fr] border-b">
+             <div className="p-2 text-xs font-semibold text-muted-foreground border-r flex items-center justify-center h-12">
+               <MapPin className="w-4 h-4 mr-1"/> Room
              </div>
-            {timeSlots.map(time => (
-              <div key={time} className="p-1 text-xs text-muted-foreground text-right border-b h-12 flex items-center justify-end pr-2">
-                {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
-              </div>
-            ))}
+             <div className="grid" style={{ gridTemplateColumns: `repeat(${timeSlots.length}, 6rem)` }}>
+                {timeSlots.map(time => (
+                  <div key={time} className="p-1 text-xs text-muted-foreground text-center border-r h-12 flex items-center justify-center">
+                    {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
+                  </div>
+                ))}
+             </div>
           </div>
-          {/* Rooms columns */}
-          <div className={`grid grid-cols-${rooms.length}`}>
+          {/* Rooms rows */}
+          <div className="grid grid-cols-[10rem_1fr]">
             {isLoading ? (
                 Array.from({length: 4}).map((_, i) => (
-                    <div key={i} className="border-r last:border-r-0 p-2">
-                        <Skeleton className="h-8 w-3/4 mb-4" />
-                        {timeSlots.map(time => <Skeleton key={time} className="h-12 w-full mb-1" />)}
+                    <div key={i} className="contents">
+                        <div className="p-2 border-r border-b">
+                            <Skeleton className="h-8 w-full" />
+                        </div>
+                        <div className="grid" style={{ gridTemplateColumns: `repeat(${timeSlots.length}, 6rem)` }}>
+                            {timeSlots.map(time => <div key={time} className="border-r border-b"><Skeleton key={time} className="h-12 w-full" /></div>)}
+                        </div>
                     </div>
                 ))
             ) : (
                 rooms.map(room => (
-                <div key={room.id} className="border-r last:border-r-0">
-                    <div className="p-1 text-center border-b h-12 flex flex-col justify-center">
-                    <p className="text-sm font-semibold">{room.name}</p>
+                <div key={room.id} className="contents">
+                    <div className="p-2 text-center border-b border-r flex flex-col justify-center">
+                      <p className="text-sm font-semibold">{room.name}</p>
                     </div>
-                    <div className="grid" style={{ gridTemplateRows: `repeat(${timeSlots.length}, minmax(0, 1fr))` }}>
-                    {timeSlots.map((time, index) => {
-                        const { isStart, meeting } = getMeetingDisplayInfo(room, time);
-                        if (!isStart && meeting) {
-                            return null; // This slot is part of an ongoing meeting, so we render nothing.
-                        }
-                        const durationInSlots = meeting ? calculateMeetingDurationInSlots(meeting) : 1;
+                    <div className="grid" style={{ gridTemplateColumns: `repeat(${timeSlots.length}, 6rem)` }}>
+                      {timeSlots.map((time) => {
+                          const { isStart, meeting } = getMeetingDisplayInfo(room, time);
+                          if (!isStart && meeting) {
+                              return null; // This slot is part of an ongoing meeting, so we render nothing.
+                          }
+                          const durationInSlots = meeting ? calculateMeetingDurationInSlots(meeting) : 1;
 
-                        return (
-                        <div 
-                            key={time} 
-                            className="h-12 border-b relative p-1 cursor-pointer hover:bg-accent"
-                            onClick={() => handleSlotClick(room, time)}
-                            style={{ gridRow: `span ${durationInSlots}` }}
-                        >
-                            {meeting && isStart && (
-                            <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-[10px] h-full flex flex-col justify-center">
-                                <Badge className="mb-1 text-[9px] px-1 py-0 w-fit">{meeting.title}</Badge>
-                                <p className="text-muted-foreground text-xs truncate">
-                                    {format(new Date(meeting.startTime), 'p')} - {format(new Date(meeting.endTime), 'p')}
-                                </p>
-                            </div>
-                            )}
-                        </div>
-                        );
-                    })}
+                          return (
+                          <div 
+                              key={time} 
+                              className="h-12 border-b border-r relative p-1 cursor-pointer hover:bg-accent"
+                              onClick={() => handleSlotClick(room, time)}
+                              style={{ gridColumn: `span ${durationInSlots}` }}
+                          >
+                              {meeting && isStart && (
+                              <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-[10px] h-full flex flex-col justify-center">
+                                  <Badge className="mb-1 text-[9px] px-1 py-0 w-fit">{meeting.title}</Badge>
+                                  <p className="text-muted-foreground text-xs truncate">
+                                      {format(new Date(meeting.startTime), 'p')} - {format(new Date(meeting.endTime), 'p')}
+                                  </p>
+                              </div>
+                              )}
+                          </div>
+                          );
+                      })}
                     </div>
                 </div>
                 ))
@@ -194,5 +200,3 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </div>
   );
 }
-
-    
