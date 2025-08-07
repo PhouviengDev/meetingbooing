@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/dialog';
 import EditRoomForm from './edit-room-form';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from './ui/badge';
 
 export default function ManageRoomsTable() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -83,6 +84,7 @@ export default function ManageRoomsTable() {
               <TableHead>Room Name</TableHead>
               <TableHead>Capacity</TableHead>
               <TableHead>Location</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -92,6 +94,11 @@ export default function ManageRoomsTable() {
                 <TableCell className="font-medium">{room.name}</TableCell>
                 <TableCell>{room.capacity}</TableCell>
                 <TableCell>{room.location}</TableCell>
+                <TableCell>
+                  <Badge variant={room.status === 'occupied' ? 'destructive' : 'default'} className={room.status === 'available' ? 'bg-green-500 text-white' : ''}>
+                    {room.status === 'occupied' ? 'Booked' : 'Available'}
+                  </Badge>
+                </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
