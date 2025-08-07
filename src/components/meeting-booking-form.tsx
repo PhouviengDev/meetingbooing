@@ -183,17 +183,6 @@ export default function MeetingBookingForm() {
   }
 
   return (
-    <Card className="w-full shadow-lg border-none bg-card/80 backdrop-blur-xl">
-      <CardHeader>
-        <CardTitle className="text-2xl font-bold flex items-center gap-2">
-          <CalendarIcon className="h-6 w-6" />
-          New Meeting
-        </CardTitle>
-        <CardDescription>
-          Fill in the details to book a new meeting.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="space-y-4">
@@ -422,6 +411,7 @@ export default function MeetingBookingForm() {
                         {alternativeSuggestions.map((alt, i) => (
                             <Card key={i} className="p-3 bg-amber-50 border border-amber-200">
                                  <p className="font-semibold">{format(new Date(alt.startTime), "PPP 'at' p")}</p>
+
                                  <p className="text-xs text-muted-foreground">{alt.reason}</p>
                             </Card>
                         ))}
@@ -436,7 +426,5 @@ export default function MeetingBookingForm() {
             </Button>
           </form>
         </Form>
-      </CardContent>
-    </Card>
   );
 }
