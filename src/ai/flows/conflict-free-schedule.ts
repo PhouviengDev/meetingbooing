@@ -76,7 +76,7 @@ const checkRoomAvailability = ai.defineTool(
     if (attendees.length > 0) {
         const attendeeConflictQuery = query(
             meetingsRef,
-            where('attendees', 'array-contains-any', attendees),
+            where('attendees', 'array-contains-any', attendees.map(email => ({ email }))), // This now correctly queries the nested object
             where('startTime', '<', endTimestamp),
             where('endTime', '>', startTimestamp)
         );
@@ -84,12 +84,24 @@ const checkRoomAvailability = ai.defineTool(
 
         if (!attendeeConflictSnapshot.empty) {
             // Find which attendee has a conflict
-            // This is a simplified check. A real-world scenario might need more complex logic
-            // to pinpoint the exact conflicting attendee and meeting.
-            return {
-                isAvailable: false,
-                conflictDetails: 'One or more attendees have a conflicting meeting at the selected time.',
-            };
+            const conflictingMeetings = attendeeConflictSnapshot.docs.map(doc => doc.data());
+            const conflictingAttendees = new Set<string>();
+
+            conflictingMeetings.forEach(meeting => {
+                meeting.attendees.forEach((attendee: {email: string, name: string}) => {
+                    if (attendees.includes(attendee.email)) {
+                        conflictingAttendees.add(attendee.name);
+                    }
+                });
+            });
+
+            if (conflictingAttendees.size > 0) {
+                const names = Array.from(conflictingAttendees).join(', ');
+                return {
+                    isAvailable: false,
+                    conflictDetails: `One or more attendees have a conflicting meeting at the selected time: ${names}.`,
+                };
+            }
         }
     }
 

@@ -3,6 +3,7 @@
 export interface Attendee {
   name: string;
   avatarUrl: string;
+  email: string;
 }
 
 export interface Amenity {

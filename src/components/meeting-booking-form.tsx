@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, addHours, differenceInMinutes, isBefore } from "date-fns";
+import { format, addHours, differenceInMinutes, isBefore, startOfMinute } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -51,7 +51,7 @@ import { TimePicker } from './time-picker';
 const formSchema = z.object({
   title: z.string().min(1, { message: "A title is required." }),
   startTime: z.date({ required_error: "A start time is required." }).refine((date) => {
-    return !isBefore(date, new Date());
+    return !isBefore(date, startOfMinute(new Date()));
   }, {
     message: "You cannot book a meeting in the past. Please select a future time.",
   }),
@@ -127,18 +127,34 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
     const meetingData = {
       ...values,
       room: roomDetails,
-      attendees: values.attendees.map(email => employees.find(e => e.email === email) || { name: email, avatarUrl: '' }),
+      attendees: values.attendees.map(email => {
+          const employee = employees.find(e => e.email === email);
+          return {
+              name: employee?.name || email,
+              email: email,
+              avatarUrl: employee?.avatarUrl || ''
+          };
+      }),
       startTime: values.startTime,
       endTime: values.endTime
     };
+    
+    const presenterEmployee = employees.find(e => e.email === values.presenter);
+    const coordinatorEmployee = employees.find(e => e.email === values.coordinator);
+    
+    // Add presenter and coordinator to attendees list if not already present
+    const allAttendeeEmails = new Set(values.attendees);
+    if (presenterEmployee) allAttendeeEmails.add(presenterEmployee.email);
+    if (coordinatorEmployee) allAttendeeEmails.add(coordinatorEmployee.email);
+
 
     try {
       const result = await conflictFreeSchedule({
-        meetingSize: values.attendees.length,
+        meetingSize: allAttendeeEmails.size,
         meetingType: values.title, // Use title as meeting type
         preferredSlotStart: values.startTime.toISOString(),
         preferredSlotEnd: values.endTime.toISOString(),
-        attendees: values.attendees,
+        attendees: Array.from(allAttendeeEmails),
         requiredAmenities: [], // This can be extended later
         roomId: values.room,
       });
