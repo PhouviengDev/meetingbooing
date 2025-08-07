@@ -25,9 +25,9 @@ export default function Header() {
   }, []);
 
   return (
-    <header className="bg-muted p-4">
+    <header className="bg-muted p-4 border-b">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4">
            {isMobile && <SidebarTrigger />}
           <div>
             <h1 className="text-2xl font-bold">{greeting}</h1>
