@@ -26,13 +26,13 @@ function StatCard({
   gradient: string;
 }) {
   return (
-    <Card className="p-4 flex items-center bg-card border-border/50" style={{ backgroundImage: gradient }}>
+    <Card className="p-4 flex items-center text-white border-border/50" style={{ backgroundImage: gradient }}>
       <div className="flex-1">
-        <p className="text-sm text-foreground/80">{title}</p>
-        <p className="text-2xl font-bold text-foreground">{value}</p>
+        <p className="text-sm text-white/80">{title}</p>
+        <p className="text-2xl font-bold">{value}</p>
       </div>
       <div
-        className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10"
+        className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/20"
       >
         {icon}
       </div>
@@ -71,7 +71,7 @@ export default function MeetingDashboard() {
       </div>
 
       <div className="lg:col-span-2">
-        <Card className="bg-card/50">
+        <Card>
           <CardHeader>
             <CardTitle>Today's Meetings</CardTitle>
           </CardHeader>
@@ -82,7 +82,7 @@ export default function MeetingDashboard() {
       </div>
 
       <div className="space-y-6 lg:col-span-1">
-        <Card className="bg-card/50">
+        <Card>
           <CardHeader>
             <CardTitle>Upcoming</CardTitle>
           </CardHeader>
