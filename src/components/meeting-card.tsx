@@ -8,7 +8,9 @@ import {
   Users,
 } from 'lucide-react';
 import React from 'react';
-import { Badge } from './ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+
 
 interface MeetingCardProps {
   meeting: Meeting;
@@ -34,13 +36,29 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                     <Building className="inline-block h-4 w-4 mr-1" />
                     {meeting.room.name}
                 </span>
-                 <span>
+                 <span className="flex items-center">
                     <Users className="inline-block h-4 w-4 mr-1" />
                     {meeting.attendees.length} attendees
                 </span>
             </div>
         </div>
-         <Badge variant="secondary" className="bg-primary/10 text-primary">Chairman</Badge>
+         <div className="flex items-center -space-x-2">
+            <TooltipProvider>
+                {meeting.attendees.map((attendee, index) => (
+                    <Tooltip key={index}>
+                        <TooltipTrigger asChild>
+                            <Avatar className="h-8 w-8 border-2 border-background">
+                                <AvatarImage src={attendee.avatarUrl} alt={attendee.name} />
+                                <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{attendee.name}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                ))}
+            </TooltipProvider>
+        </div>
     </div>
 
   );

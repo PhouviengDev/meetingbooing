@@ -22,11 +22,14 @@ export default function Countdown({ startTime }: CountdownProps) {
       return 'In progress';
     };
 
-    setTimeLeft(calculateTimeLeft());
+    const update = () => {
+      const value = calculateTimeLeft();
+      setTimeLeft(value);
+    }
 
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft());
-    }, 1000 * 60); // Update every minute
+    update();
+
+    const timer = setInterval(update, 1000 * 60); // Update every minute
 
     return () => clearInterval(timer);
   }, [startTime]);
