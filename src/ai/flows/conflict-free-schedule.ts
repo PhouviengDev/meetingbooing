@@ -86,21 +86,29 @@ const checkRoomAvailability = ai.defineTool(
 
         if (!attendeeConflictSnapshot.empty) {
             const conflictingAttendees = new Set<string>();
+            let hasConflict = false;
 
             attendeeConflictSnapshot.docs.forEach(doc => {
                 const meeting = doc.data();
-                meeting.attendees.forEach((attendee: {email: string, name: string}) => {
-                    if (attendees.includes(attendee.email)) {
-                        conflictingAttendees.add(attendee.name || attendee.email);
-                    }
-                });
+                
+                // An attendee conflict only matters if it is NOT in the same room we are trying to book.
+                // If it is in the same room, the room conflict check above would have already caught it.
+                // This logic allows booking a different room even if attendees are busy elsewhere.
+                if (meeting.room.id !== roomId) {
+                    meeting.attendees.forEach((attendee: {email: string, name: string}) => {
+                        if (attendees.includes(attendee.email)) {
+                            conflictingAttendees.add(attendee.name || attendee.email);
+                        }
+                    });
+                }
             });
 
             if (conflictingAttendees.size > 0) {
-                const names = Array.from(conflictingAttendees).join(', ');
-                return {
-                    isAvailable: false,
-                    conflictDetails: `One or more attendees have a conflicting meeting at the selected time: ${names}.`,
+                 const names = Array.from(conflictingAttendees).join(', ');
+                 // Just return a warning about the attendees, but allow booking.
+                 return {
+                    isAvailable: true, 
+                    conflictDetails: `Note: The following attendees have a conflicting meeting at the same time in a different room: ${names}.`,
                 };
             }
         }
@@ -131,7 +139,9 @@ const scheduleMeetingPrompt = ai.definePrompt({
 
   Use the checkRoomAvailability tool to confirm there are no conflicts for the given room, time, and attendees.
   
-  If there are any conflicts or the room is unavailable, explain the conflict details in the conflictDetails field.
+  If the tool returns isAvailable as false, then there is a hard conflict. Explain the conflict details in the conflictDetails field.
+  
+  If the tool returns isAvailable as true, the booking can proceed. If there are any conflictDetails from the tool (like a soft warning about attendees), include them.
   
   Otherwise, confirm the meeting details by returning the recommendedRoom, startTime, and endTime.
   The recommendedRoom should be the name of the room associated with the provided roomId.

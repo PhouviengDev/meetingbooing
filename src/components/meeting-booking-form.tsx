@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -46,6 +47,7 @@ import type { Room, Employee } from '@/lib/types';
 
 import { conflictFreeSchedule } from "@/ai/flows/conflict-free-schedule";
 import { TimePicker } from './time-picker';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "A title is required." }),
@@ -74,6 +76,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
   const [isLoading, setIsLoading] = useState(false);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [conflictError, setConflictError] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -141,6 +144,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
+    setConflictError(null);
 
     const roomDetails = rooms.find(r => r.id === values.room) || { id: 'custom', name: values.room };
 
@@ -179,30 +183,31 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         roomId: values.room,
       });
 
-      if (result.conflictDetails) {
-        toast({
-          variant: "destructive",
-          title: "Booking Conflict",
-          description: result.conflictDetails,
-        });
+      // Check if there's a hard conflict (room is unavailable)
+      const isRoomConflict = result.conflictDetails?.toLowerCase().includes('room is already booked');
+
+      if (result.conflictDetails && isRoomConflict) {
+        setConflictError(result.conflictDetails);
       } else {
         await addDoc(collection(db, "meetings"), meetingData);
         
+        let toastDescription = `Room ${roomDetails.name} booked from ${format(values.startTime, 'p')} to ${format(values.endTime, 'p')}.`;
+        if (result.conflictDetails && !isRoomConflict) {
+            // Append attendee warnings to the success message
+            toastDescription += ` ${result.conflictDetails}`;
+        }
+        
         toast({
           title: "Meeting Booked!",
-          description: `Room ${roomDetails.name} booked from ${format(values.startTime, 'p')} to ${format(values.endTime, 'p')}.`,
+          description: toastDescription,
         });
+
         form.reset();
         onCancel();
       }
     } catch (error: any) {
       console.error("Error booking meeting: ", error);
-      
-      toast({
-        variant: "destructive",
-        title: "Booking Failed",
-        description: error.message || "An unexpected error occurred while saving the meeting.",
-      });
+      setConflictError(error.message || "An unexpected error occurred while saving the meeting.");
     } finally {
       setIsLoading(false);
     }
@@ -211,6 +216,12 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        {conflictError && (
+          <Alert variant="destructive">
+            <AlertTitle>Booking Conflict</AlertTitle>
+            <AlertDescription>{conflictError}</AlertDescription>
+          </Alert>
+        )}
         <FormField
           control={form.control}
           name="title"
