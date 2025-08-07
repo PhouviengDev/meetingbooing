@@ -190,9 +190,6 @@ function Header() {
           <h1 className="text-2xl font-bold">Good Morning</h1>
           <p className="text-muted-foreground">{date}</p>
         </div>
-        <Button onClick={() => setIsDialogOpen(true)}>
-          <Plus className="mr-2" /> Book Meeting
-        </Button>
       </header>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
