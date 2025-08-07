@@ -10,7 +10,6 @@ import { Plus } from 'lucide-react';
 export default function Header() {
   const [greeting, setGreeting] = useState('');
   const [currentDate, setCurrentDate] = useState('');
-  const { isMobile } = useSidebar();
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -28,7 +27,7 @@ export default function Header() {
     <header className="bg-muted p-4 border-b">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-           {isMobile && <SidebarTrigger />}
+           <SidebarTrigger className="md:hidden" />
           <div>
             <h1 className="text-2xl font-bold">{greeting}</h1>
             <p className="text-muted-foreground">{currentDate}</p>
