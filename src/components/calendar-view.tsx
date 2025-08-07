@@ -78,15 +78,10 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const meetingStartTime = new Date(meeting.startTime);
       const slotHour = parseInt(time.split(':')[0]);
       const slotMinutes = parseInt(time.split(':')[1] || '0');
-      const slotDateTime = setMinutes(setHours(currentDate, slotHour), slotMinutes);
       
-      // The previous 30-minute slot
-      const prevSlotDateTime = new Date(slotDateTime.getTime() - 30 * 60 * 1000);
+      // A meeting block starts if its start time falls within this slot's 30-minute window
+      const isStart = meetingStartTime.getHours() === slotHour && Math.floor(meetingStartTime.getMinutes() / 30) === Math.floor(slotMinutes / 30);
 
-      // A meeting block starts in this slot if the meeting start time is *after* the previous slot's time
-      // and *before or at* this slot's time. This covers all start times within this 30-min block.
-      const isStart = meetingStartTime >= prevSlotDateTime && meetingStartTime <= slotDateTime;
-      
       return { isStart, meeting };
   };
 
@@ -103,7 +98,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const startTime = new Date(meeting.startTime);
       const endTime = new Date(meeting.endTime);
       const durationInMinutes = (endTime.getTime() - startTime.getTime()) / (1000 * 60);
-      return Math.ceil(durationInMinutes / 30);
+      return Math.max(1, Math.ceil(durationInMinutes / 30));
   }
 
   return (
@@ -163,19 +158,18 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                       const { isStart, meeting } = getMeetingDisplayInfo(room, time);
                       const meetingInSlot = getMeetingForSlot(room, time);
 
-                      // We only render a meeting card if it's the starting slot for that meeting.
                       if (meetingInSlot && !isStart) {
-                        return null; // This slot is covered by an ongoing meeting, so render nothing.
+                        return null; 
                       }
                       
                       const durationInSlots = isStart && meetingInSlot ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
                       
                       return (
                         <div 
-                          key={room.id} 
+                          key={`${room.id}-${time}`} 
                           className="border-r relative p-1 cursor-pointer hover:bg-accent min-h-[3.5rem]"
                           onClick={() => handleSlotClick(room, time)}
-                          style={{ gridRow: `span ${durationInSlots}` }}
+                          style={{ gridRowEnd: `span ${durationInSlots}` }}
                         >
                           {isStart && meetingInSlot && (
                             <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-xs h-full flex flex-col justify-center">
