@@ -55,11 +55,8 @@ const checkRoomAvailability = ai.defineTool(
     const startTimestamp = Timestamp.fromDate(new Date(startTime));
     const endTimestamp = Timestamp.fromDate(new Date(endTime));
     
-    // Check for room conflicts
     const meetingsRef = collection(db, 'meetings');
     
-    // Firestore doesn't support range filters on multiple fields.
-    // We need to perform two separate queries and combine the results.
     // Query 1: Meetings that start during the requested slot.
     const startConflictQuery = query(
       meetingsRef,
