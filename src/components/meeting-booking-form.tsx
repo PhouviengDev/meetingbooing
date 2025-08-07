@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, addHours, differenceInMinutes } from "date-fns";
+import { format, addHours, differenceInMinutes, isBefore } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -116,6 +116,15 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
   }, [selectedDateTime, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (isBefore(values.startTime, new Date())) {
+      toast({
+        variant: "destructive",
+        title: "Invalid Start Time",
+        description: "You cannot book a meeting in the past. Please select a future time.",
+      });
+      return;
+    }
+
     setIsLoading(true);
 
     const roomDetails = rooms.find(r => r.id === values.room) || { id: 'custom', name: values.room };
