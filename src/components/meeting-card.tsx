@@ -26,22 +26,22 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
     const startTime = new Date(meeting.startTime);
     const endTime = new Date(meeting.endTime);
     setMeetingTime(`${format(startTime, 'p')} - ${format(endTime, 'p')}`);
-    setDuration(formatDistanceToNow(startTime, { addSuffix: false }));
+    setDuration(formatDistanceToNow(startTime, { addSuffix: true }));
   }, [meeting.startTime, meeting.endTime]);
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden border-primary/20">
         <CardContent className="p-6">
             <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-purple-600 border-purple-200 bg-purple-50">{meeting.type}</Badge>
-                    <Badge variant="outline" className="text-yellow-600 border-yellow-200 bg-yellow-50">upcoming</Badge>
+                    <Badge variant="outline" className="text-primary border-primary/50 bg-primary/10">{meeting.type}</Badge>
+                    <Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">Upcoming</Badge>
                 </div>
                 <span className="text-sm text-muted-foreground">{duration}</span>
             </div>
 
             <div className="space-y-2 mb-6">
-                <h3 className="text-xl font-bold">{meeting.title}</h3>
+                <h3 className="text-xl font-bold text-primary">{meeting.title}</h3>
                 <p className="text-muted-foreground">{meeting.description}</p>
             </div>
 
