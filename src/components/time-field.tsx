@@ -1,28 +1,14 @@
 
 "use client"
 
-import { DateFieldState, DateSegment as IDateSegment, TimeFieldState, useDateField, useDateSegment, useTimeField } from "react-aria";
-import {
-  DateInput,
-  DatePickerStateOptions,
-  Time,
-  useDatePickerState,
-  useTimeFieldState,
-} from "react-stately";
+import { useTimeField, useLocale, useDateSegment } from "react-aria";
+import { useTimeFieldState } from "react-stately";
 import { cn } from "@/lib/utils";
-import { CalendarIcon } from "lucide-react";
 import React from "react";
-import { TimeValue } from "react-aria";
-import { DateFieldStateOptions } from "@react-stately/datepicker";
-import { TimePicker } from "@react-aria/datepicker";
+import type { TimeValue } from "react-aria";
 import { getHours, getMinutes } from "date-fns";
 
-interface DateSegmentProps {
-  segment: IDateSegment;
-  state: TimeFieldState;
-}
-
-function DateSegment({ segment, state }: DateSegmentProps) {
+function TimeSegment({ segment, state }: { segment: any; state: any }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const { segmentProps } = useDateSegment(segment, state, ref);
 
@@ -30,6 +16,9 @@ function DateSegment({ segment, state }: DateSegmentProps) {
     <div
       {...segmentProps}
       ref={ref}
+      style={{
+        ...segmentProps.style,
+      }}
       className={cn(
         "focus:rounded-[2px] focus:bg-accent focus:text-accent-foreground focus:outline-none",
         "tabular-nums",
@@ -41,19 +30,22 @@ function DateSegment({ segment, state }: DateSegmentProps) {
   );
 }
 
-function TimeField({value, onChange}:{value?: Date, onChange?: (time: TimeValue)=>void}) {
+function TimeField(props: {value?: Date, onChange?: (time: TimeValue)=>void, "aria-label": string}) {
+    const { locale } = useLocale();
     const state = useTimeFieldState({
-        value: value ? {hour: getHours(value), minute: getMinutes(value), second: 0, millisecond: 0} : undefined,
-        onChange
+        ...props,
+        value: props.value ? {hour: getHours(props.value), minute: getMinutes(props.value), second: 0, millisecond: 0} : null,
+        locale,
     });
+
     const ref = React.useRef<HTMLDivElement>(null);
-    const { labelProps, fieldProps } = useTimeField({}, state, ref);
+    const { labelProps, fieldProps } = useTimeField(props, state, ref);
   
     return (
-      <div className="flex flex-col items-start">
+      <div className="flex flex-col items-start w-full">
         <div {...fieldProps} ref={ref} className="inline-flex h-10 w-full flex-1 rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus:outline-none items-center">
           {state.segments.map((segment, i) => (
-            <DateSegment key={i} segment={segment} state={state} />
+            <TimeSegment key={i} segment={segment} state={state} />
           ))}
         </div>
       </div>
@@ -61,3 +53,5 @@ function TimeField({value, onChange}:{value?: Date, onChange?: (time: TimeValue)
   }
 
 export { TimeField };
+
+    

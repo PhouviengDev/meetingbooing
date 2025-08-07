@@ -10,14 +10,10 @@ import {
   Calendar as CalendarIcon,
   Clock,
   Users,
-  Building,
-  Loader2,
-  Sparkles,
-  Search,
   MapPin,
-  User,
+  Loader2,
 } from "lucide-react";
-import { TimeValue } from 'react-aria';
+import type { TimeValue } from 'react-aria';
 
 
 import { Button } from "@/components/ui/button";
@@ -48,8 +44,6 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 import { conflictFreeSchedule } from "@/ai/flows/conflict-free-schedule";
-import { suggestRooms } from "@/ai/flows/suggest-rooms";
-import { suggestAlternativeTimes } from "@/ai/flows/alternative-suggestions";
 import { TimeField } from './time-field';
 
 const formSchema = z.object({
@@ -76,6 +70,10 @@ export default function MeetingBookingForm() {
       attendees: [],
       startTime: new Date(),
       endTime: addHours(new Date(), 1),
+      meetingType: "team-meeting",
+      presenter: "user1@example.com",
+      coordinator: "user1@example.com",
+      room: "andromeda"
     },
   });
 
@@ -174,26 +172,23 @@ export default function MeetingBookingForm() {
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>Start Time *</FormLabel>
-                      <Popover>
+                       <Popover>
                         <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant={"outline"}
-                              className={cn(
-                                "w-full justify-start text-left font-normal",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              <CalendarIcon className="mr-2 h-4 w-4" />
-                              {field.value ? (
-                                format(field.value, "MM/dd/yyyy hh:mm a")
-                              ) : (
-                                <span>mm/dd/yyyy --:-- --</span>
-                              )}
-                            </Button>
-                          </FormControl>
+                           <FormControl>
+                                <div className="relative">
+                                  <TimeField
+                                    aria-label="Start time"
+                                    value={field.value}
+                                    onChange={(time: TimeValue) => {
+                                      const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
+                                      field.onChange(newDate);
+                                    }}
+                                  />
+                                  <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                </div>
+                              </FormControl>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
+                         <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
                             selected={field.value}
@@ -201,16 +196,6 @@ export default function MeetingBookingForm() {
                             disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1))}
                             initialFocus
                           />
-                          <div className="p-3 border-t border-border">
-                            <TimeField
-                              aria-label="Time"
-                              value={field.value}
-                              onChange={(time: TimeValue) => {
-                                const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
-                                field.onChange(newDate);
-                              }}
-                            />
-                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />
@@ -223,43 +208,30 @@ export default function MeetingBookingForm() {
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>End Time *</FormLabel>
-                      <Popover>
+                       <Popover>
                         <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant={"outline"}
-                              className={cn(
-                                "w-full justify-start text-left font-normal",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              <CalendarIcon className="mr-2 h-4 w-4" />
-                              {field.value ? (
-                                format(field.value, "MM/dd/yyyy hh:mm a")
-                              ) : (
-                                <span>mm/dd/yyyy --:-- --</span>
-                              )}
-                            </Button>
-                          </FormControl>
+                           <FormControl>
+                                <div className="relative">
+                                  <TimeField
+                                    aria-label="End time"
+                                    value={field.value}
+                                    onChange={(time: TimeValue) => {
+                                      const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
+                                      field.onChange(newDate);
+                                    }}
+                                  />
+                                   <Clock className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                </div>
+                              </FormControl>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
+                         <PopoverContent className="w-auto p-0" align="start">
+                           <Calendar
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
                             disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1))}
                             initialFocus
                           />
-                           <div className="p-3 border-t border-border">
-                            <TimeField
-                              aria-label="Time"
-                              value={field.value}
-                              onChange={(time: TimeValue) => {
-                                const newDate = setMinutes(setHours(field.value || new Date(), time.hour), time.minute);
-                                field.onChange(newDate);
-                              }}
-                            />
-                          </div>
                         </PopoverContent>
                       </Popover>
                       <FormMessage />
@@ -415,3 +387,5 @@ export default function MeetingBookingForm() {
         </Form>
   );
 }
+
+    
