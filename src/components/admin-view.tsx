@@ -15,12 +15,18 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import AddRoomForm from './add-room-form';
+import AddEmployeeForm from './add-employee-form';
 
 export default function AdminView() {
   const [isAddRoomDialogOpen, setIsAddRoomDialogOpen] = useState(false);
+  const [isAddEmployeeDialogOpen, setIsAddEmployeeDialogOpen] = useState(false);
 
   const handleAddRoomSuccess = () => {
     setIsAddRoomDialogOpen(false);
+  };
+
+  const handleAddEmployeeSuccess = () => {
+    setIsAddEmployeeDialogOpen(false);
   };
 
   return (
@@ -49,11 +55,17 @@ export default function AdminView() {
         </Card>
 
         <Card>
-          <CardHeader>
-            <CardTitle>Manage Employees</CardTitle>
-            <CardDescription>
-              Here you can view employee information.
-            </CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Manage Employees</CardTitle>
+              <CardDescription>
+                Here you can view employee information.
+              </CardDescription>
+            </div>
+             <Button onClick={() => setIsAddEmployeeDialogOpen(true)} size="sm">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Employee
+            </Button>
           </CardHeader>
           <CardContent>
             <ManageEmployeesTable />
@@ -73,6 +85,22 @@ export default function AdminView() {
             <AddRoomForm
               onSuccess={handleAddRoomSuccess}
               onCancel={() => setIsAddRoomDialogOpen(false)}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isAddEmployeeDialogOpen} onOpenChange={setIsAddEmployeeDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add a New Employee</DialogTitle>
+            <DialogDescription>
+              Fill out the details below to add a new employee.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <AddEmployeeForm
+              onSuccess={handleAddEmployeeSuccess}
+              onCancel={() => setIsAddEmployeeDialogOpen(false)}
             />
           </div>
         </DialogContent>
