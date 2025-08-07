@@ -55,12 +55,12 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                     <span>{meeting.room.name}</span>
                 </div>
                  <div className="flex items-center gap-3">
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                    <span>{meeting.attendees.length} attendees</span>
-                </div>
-                 <div className="flex items-center gap-3">
                     <User className="h-4 w-4 text-muted-foreground" />
                     <span>Presenter: {meeting.presenter}</span>
+                </div>
+                 <div className="flex items-center gap-3">
+                    <Users className="h-4 w-4 text-muted-foreground" />
+                    <span>{meeting.attendees.length} attendees</span>
                 </div>
             </div>
 
