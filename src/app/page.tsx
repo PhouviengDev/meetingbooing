@@ -177,7 +177,7 @@ export default function Home() {
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col">
-        <Header onBookMeetingClick={handleBookMeetingClick} showBookMeetingButton={currentView !== 'rooms' && currentView !== 'calendar'}/>
+        <Header onBookMeetingClick={handleBookMeetingClick} showBookMeetingButton={currentView !== 'rooms' && currentView !== 'calendar' && currentView !== 'dashboard'}/>
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView onSlotClick={handleSlotClick} />}
