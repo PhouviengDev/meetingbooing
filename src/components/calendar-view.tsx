@@ -78,12 +78,14 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const meetingStartTime = new Date(meeting.startTime);
       const slotHour = parseInt(time.split(':')[0]);
       const slotMinutes = parseInt(time.split(':')[1] || '0');
+      const slotDateTime = setMinutes(setHours(currentDate, slotHour), slotMinutes);
       
-      const meetingStartHour = getHours(meetingStartTime);
-      const meetingStartMinute = getMinutes(meetingStartTime);
+      // The previous 30-minute slot
+      const prevSlotDateTime = new Date(slotDateTime.getTime() - 30 * 60 * 1000);
 
-      // A meeting is the start of a display block if its start time falls within the current 30-min slot.
-      const isStart = meetingStartHour === slotHour && (meetingStartMinute >= slotMinutes && meetingStartMinute < slotMinutes + 30);
+      // A meeting block starts in this slot if the meeting start time is *after* the previous slot's time
+      // and *before or at* this slot's time. This covers all start times within this 30-min block.
+      const isStart = meetingStartTime >= prevSlotDateTime && meetingStartTime <= slotDateTime;
       
       return { isStart, meeting };
   };
