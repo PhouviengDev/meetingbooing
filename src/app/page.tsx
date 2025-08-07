@@ -11,6 +11,8 @@ import {
   Plus,
   Settings,
   User,
+  Home as HomeIcon,
+  Users
 } from 'lucide-react';
 import {
   Sidebar,
@@ -39,6 +41,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import CalendarView from '@/components/calendar-view';
+import RoomsView from '@/components/rooms-view';
 
 function AppSidebar({
   currentView,
@@ -103,8 +106,13 @@ function AppSidebar({
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Rooms" href="#">
-              <User />
+            <SidebarMenuButton
+              tooltip="Rooms"
+              href="#"
+              isActive={currentView === 'rooms'}
+              onClick={() => setCurrentView('rooms')}
+            >
+              <HomeIcon />
               Rooms
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -214,6 +222,7 @@ export default function Home() {
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView />}
+          {currentView === 'rooms' && <RoomsView />}
         </main>
       </SidebarInset>
     </SidebarProvider>
