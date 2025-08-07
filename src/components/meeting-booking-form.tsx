@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, addHours } from "date-fns";
+import { format, addHours, differenceInMinutes } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -77,6 +77,10 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       room: "andromeda"
     },
   });
+
+  const [startTime, endTime] = form.watch(['startTime', 'endTime']);
+
+  const duration = startTime && endTime ? differenceInMinutes(endTime, startTime) : 0;
 
   useEffect(() => {
     if (selectedDateTime) {
@@ -163,7 +167,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                     )}
                   />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                   <FormField
                     control={form.control}
                     name="startTime"
@@ -209,51 +213,60 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                       </FormItem>
                     )}
                   />
-                   <FormField
-                    control={form.control}
-                    name="endTime"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-col">
-                        <FormLabel>End Time *</FormLabel>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant={"outline"}
-                                className={cn(
-                                  "w-full justify-start text-left font-normal",
-                                  !field.value && "text-muted-foreground"
-                                )}
-                              >
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {field.value ? (
-                                  format(field.value, "PPP p")
-                                ) : (
-                                  <span>Pick a date and time</span>
-                                )}
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0 flex">
-                            <Calendar
-                              mode="single"
-                              selected={field.value}
-                              onSelect={field.onChange}
-                              disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1))}
-                              initialFocus
-                            />
-                             <div className="p-3 border-l">
-                                <TimePicker
-                                    date={field.value}
-                                    setDate={field.onChange}
-                                />
-                             </div>
-                          </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <div className="flex items-end gap-2">
+                    <FormField
+                      control={form.control}
+                      name="endTime"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col flex-1">
+                          <FormLabel>End Time *</FormLabel>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant={"outline"}
+                                  className={cn(
+                                    "w-full justify-start text-left font-normal",
+                                    !field.value && "text-muted-foreground"
+                                  )}
+                                >
+                                  <CalendarIcon className="mr-2 h-4 w-4" />
+                                  {field.value ? (
+                                    format(field.value, "PPP p")
+                                  ) : (
+                                    <span>Pick a date and time</span>
+                                  )}
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0 flex">
+                              <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1))}
+                                initialFocus
+                              />
+                              <div className="p-3 border-l">
+                                  <TimePicker
+                                      date={field.value}
+                                      setDate={field.onChange}
+                                  />
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <div className="flex flex-col items-center justify-center pb-2">
+                        <Input
+                            readOnly
+                            value={`${duration > 0 ? duration : 0} min`}
+                            className="w-24 text-center bg-muted"
+                        />
+                    </div>
+                  </div>
                 </div>
                  <FormField
                     control={form.control}
