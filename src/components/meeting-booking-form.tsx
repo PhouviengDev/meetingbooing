@@ -354,7 +354,7 @@ export default function MeetingBookingForm() {
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select coordinator" />
-                              </Trigger>
+                              </SelectTrigger>
                             </FormControl>
                             <SelectContent>
                                <SelectItem value="user1@example.com">User 1</SelectItem>
