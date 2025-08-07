@@ -140,6 +140,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         preferredSlotEnd: values.endTime.toISOString(),
         attendees: values.attendees,
         requiredAmenities: [], // This can be extended later
+        roomId: values.room,
       });
 
       if (result.conflictDetails) {
