@@ -57,21 +57,20 @@ const checkRoomAvailability = ai.defineTool(
     
     const meetingsRef = collection(db, 'meetings');
     
+    // Query for room conflicts
     const roomConflictQuery = query(
         meetingsRef,
         where('room.id', '==', roomId),
         where('startTime', '<', endTimestamp),
     );
-
     const roomConflictSnapshot = await getDocs(roomConflictQuery);
-    const conflictingMeetings = roomConflictSnapshot.docs.map(doc => doc.data());
-
-    const roomIsBooked = conflictingMeetings.some(meeting => {
+    const conflictingMeetings = roomConflictSnapshot.docs.filter(doc => {
+        const meeting = doc.data();
         const meetingEndTime = (meeting.endTime as Timestamp).toDate();
         return meetingEndTime > startTimestamp.toDate();
     });
 
-    if (roomIsBooked) {
+    if (conflictingMeetings.length > 0) {
       return {
         isAvailable: false,
         conflictDetails: 'The selected room is already booked for the chosen time slot.',
@@ -79,6 +78,7 @@ const checkRoomAvailability = ai.defineTool(
     }
     
     if (attendees.length > 0) {
+        // Query for attendee conflicts, but only if they are in a different room
         const attendeeConflictQuery = query(
             meetingsRef,
             where('attendees', 'array-contains-any', attendees.map(email => ({email}))),
@@ -88,8 +88,17 @@ const checkRoomAvailability = ai.defineTool(
         const attendeeConflictSnapshot = await getDocs(attendeeConflictQuery);
 
         const conflictingAttendeeMeetings = attendeeConflictSnapshot.docs
-            .map(doc => doc.data())
+            .map(doc => {
+                const data = doc.data();
+                // We also need to check if the meeting is in a different room
+                // If it's the same room, we've already handled it above
+                if (data.room.id !== roomId) {
+                    return data;
+                }
+                return null;
+            })
             .filter(meeting => {
+                if (!meeting) return false;
                 const meetingEndTime = (meeting.endTime as Timestamp).toDate();
                 return meetingEndTime > startTimestamp.toDate();
             });
