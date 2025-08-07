@@ -227,9 +227,9 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Meeting Title</FormLabel>
+              <FormLabel>Meeting Type</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Quarterly Review" {...field} />
+                <Input placeholder="e.g., Presentation, Team Meeting" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
