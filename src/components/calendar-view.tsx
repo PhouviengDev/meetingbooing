@@ -2,15 +2,15 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval, getDay, isSameDay, setHours, setMinutes } from 'date-fns';
+import { format, addDays, setHours, setMinutes, isSameDay, startOfHour } from 'date-fns';
 import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight, List, View, MapPin } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, Clock } from 'lucide-react';
 import { Badge } from './ui/badge';
 import type { Meeting, Room } from '@/lib/types';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Skeleton } from './ui/skeleton';
 
 interface CalendarViewProps {
   onSlotClick?: (date: Date) => void;
@@ -20,12 +20,13 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [rooms, setRooms] = useState<Room[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [selectedRoom, setSelectedRoom] = useState<string>('all');
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribeRooms = onSnapshot(collection(db, 'rooms'), (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
       setRooms(roomsData);
+      setIsLoading(false);
     });
 
     const unsubscribeMeetings = onSnapshot(collection(db, 'meetings'), (snapshot) => {
@@ -47,70 +48,82 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     }
   }, []);
 
-  const week = eachDayOfInterval({
-    start: startOfWeek(currentDate, { weekStartsOn: 1 }), // Monday
-    end: endOfWeek(currentDate, { weekStartsOn: 1 }),
-  });
+  const timeSlots = Array.from({ length: 12 }, (_, i) => {
+    const hour = 8 + i;
+    return [`${hour}:00`, `${hour}:30`];
+  }).flat();
 
-  const timeSlots = Array.from({ length: 12 }, (_, i) => `${8 + i}:00`);
 
-  const getMeetingForSlot = (day: Date, time: string) => {
+  const getMeetingForSlot = (room: Room, time: string) => {
+    const slotTime = parseInt(time.split(':')[0]);
+    const slotMinutes = parseInt(time.split(':')[1] || '0');
+
     return meetings.find(meeting => {
-      const meetingDate = new Date(meeting.startTime);
-      const meetingHour = meetingDate.getHours();
-      const slotHour = parseInt(time.split(':')[0]);
-      const roomMatch = selectedRoom === 'all' || (meeting.room as Room)?.id === selectedRoom;
-      return isSameDay(meetingDate, day) && meetingHour === slotHour && roomMatch;
+      const meetingStartTime = new Date(meeting.startTime);
+      const meetingEndTime = new Date(meeting.endTime);
+      
+      const meetingStartHour = meetingStartTime.getHours();
+      const meetingStartMinutes = meetingStartTime.getMinutes();
+
+      const sameDay = isSameDay(meetingStartTime, currentDate);
+      const roomMatch = meeting.room.id === room.id;
+      
+      // Check if the slot is within the meeting's duration
+      const slotDateTime = setMinutes(setHours(currentDate, slotTime), slotMinutes);
+      const meetingStartsAtSlot = meetingStartHour === slotTime && meetingStartMinutes === slotMinutes;
+      const slotIsWithinMeeting = slotDateTime >= meetingStartTime && slotDateTime < meetingEndTime;
+
+      return sameDay && roomMatch && (meetingStartsAtSlot || slotIsWithinMeeting);
     });
   };
+  
+  const getMeetingDisplayInfo = (room: Room, time: string) => {
+      const meeting = getMeetingForSlot(room, time);
+      if (!meeting) return { isStart: false, meeting: null };
+      
+      const meetingStartTime = new Date(meeting.startTime);
+      const slotHour = parseInt(time.split(':')[0]);
+      const slotMinutes = parseInt(time.split(':')[1] || '0');
+      
+      const isStart = meetingStartTime.getHours() === slotHour && meetingStartTime.getMinutes() === slotMinutes;
+      
+      return { isStart, meeting };
+  };
 
-  const handleSlotClick = (day: Date, time: string) => {
+
+  const handleSlotClick = (room: Room, time: string) => {
     if (onSlotClick) {
       const hour = parseInt(time.split(':')[0]);
       const minute = parseInt(time.split(':')[1] || '0');
-      const selectedDate = setMinutes(setHours(day, hour), minute);
+      const selectedDate = setMinutes(setHours(currentDate, hour), minute);
       onSlotClick(selectedDate);
     }
   }
+  
+  const calculateMeetingDurationInSlots = (meeting: Meeting) => {
+      const startTime = new Date(meeting.startTime);
+      const endTime = new Date(meeting.endTime);
+      const durationInMinutes = (endTime.getTime() - startTime.getTime()) / (1000 * 60);
+      return Math.ceil(durationInMinutes / 30); // 30 minutes per slot
+  }
+
 
   return (
     <div className="flex flex-col h-full">
       <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4">
         <div>
-          <h1 className="text-2xl font-bold">Calendar</h1>
-          <p className="text-muted-foreground">
-            {format(week[0], 'MMM d')} - {format(week[6], 'MMM d, yyyy')}
+          <h1 className="text-2xl font-bold">Room Schedule</h1>
+           <p className="text-muted-foreground">
+            {format(currentDate, 'eeee, MMMM d, yyyy')}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="w-full sm:w-auto">
-             <Select value={selectedRoom} onValueChange={setSelectedRoom}>
-              <SelectTrigger className="w-full sm:w-[200px]">
-                <MapPin className="mr-2 h-4 w-4" />
-                <SelectValue placeholder="Select a room" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Rooms</SelectItem>
-                {rooms.map(room => (
-                  <SelectItem key={room.id} value={room.id}>{room.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Button variant="outline" size="sm">
-            <View className="mr-2 h-4 w-4" />
-            Week
-          </Button>
-          <Button variant="ghost" size="sm">
-            <List className="mr-2 h-4 w-4" />
-            List
-          </Button>
           <div className="flex items-center gap-2 ml-auto md:ml-4">
-            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -7))}>
+            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <Button variant="ghost" onClick={() => setCurrentDate(new Date())}>Today</Button>
-            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 7))}>
+            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 1))}>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -120,42 +133,60 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
         <div className="grid grid-cols-[auto_1fr] border-t rounded-lg">
           {/* Time column */}
           <div className="grid border-r">
-            <div className="p-1 text-xs text-muted-foreground border-b flex items-center justify-center h-16"></div>
+             <div className="p-1 text-xs font-semibold text-muted-foreground border-b flex items-center justify-center h-12">
+               <Clock className="w-4 h-4 mr-1"/> Time
+             </div>
             {timeSlots.map(time => (
-              <div key={time} className="p-1 text-xs text-muted-foreground text-right border-b h-16 flex items-center justify-end pr-2">
-                {time}
+              <div key={time} className="p-1 text-xs text-muted-foreground text-right border-b h-12 flex items-center justify-end pr-2">
+                {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
               </div>
             ))}
           </div>
-          {/* Days columns */}
-          <div className="grid grid-cols-7">
-            {week.map(day => (
-              <div key={day.toString()} className="border-r last:border-r-0">
-                <div className="p-1 text-center border-b h-16 flex flex-col justify-center">
-                  <p className="text-xs font-medium">{format(day, 'E')}</p>
-                  <p className="text-lg font-semibold">{format(day, 'd')}</p>
+          {/* Rooms columns */}
+          <div className={`grid grid-cols-${rooms.length}`}>
+            {isLoading ? (
+                Array.from({length: 4}).map((_, i) => (
+                    <div key={i} className="border-r last:border-r-0 p-2">
+                        <Skeleton className="h-8 w-3/4 mb-4" />
+                        {timeSlots.map(time => <Skeleton key={time} className="h-12 w-full mb-1" />)}
+                    </div>
+                ))
+            ) : (
+                rooms.map(room => (
+                <div key={room.id} className="border-r last:border-r-0">
+                    <div className="p-1 text-center border-b h-12 flex flex-col justify-center">
+                    <p className="text-sm font-semibold">{room.name}</p>
+                    </div>
+                    <div className="grid" style={{ gridTemplateRows: `repeat(${timeSlots.length}, minmax(0, 1fr))` }}>
+                    {timeSlots.map((time, index) => {
+                        const { isStart, meeting } = getMeetingDisplayInfo(room, time);
+                        if (!isStart && meeting) {
+                            return null; // This slot is part of an ongoing meeting, so we render nothing.
+                        }
+                        const durationInSlots = meeting ? calculateMeetingDurationInSlots(meeting) : 1;
+
+                        return (
+                        <div 
+                            key={time} 
+                            className="h-12 border-b relative p-1 cursor-pointer hover:bg-accent"
+                            onClick={() => handleSlotClick(room, time)}
+                            style={{ gridRow: `span ${durationInSlots}` }}
+                        >
+                            {meeting && isStart && (
+                            <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-[10px] h-full flex flex-col justify-center">
+                                <Badge className="mb-1 text-[9px] px-1 py-0 w-fit">{meeting.title}</Badge>
+                                <p className="text-muted-foreground text-xs truncate">
+                                    {format(new Date(meeting.startTime), 'p')} - {format(new Date(meeting.endTime), 'p')}
+                                </p>
+                            </div>
+                            )}
+                        </div>
+                        );
+                    })}
+                    </div>
                 </div>
-                <div className="grid grid-rows-12">
-                  {timeSlots.map(time => {
-                    const meeting = getMeetingForSlot(day, time);
-                    return (
-                      <div 
-                        key={time} 
-                        className="h-16 border-b relative p-1 cursor-pointer hover:bg-accent"
-                        onClick={() => handleSlotClick(day, time)}
-                      >
-                        {meeting && (
-                          <div className="bg-background border rounded-md p-1 text-[10px] absolute w-[calc(100%-0.5rem)] z-10">
-                            <Badge className="mb-1 text-[9px] px-1 py-0">{meeting.title}</Badge>
-                            <p className="text-muted-foreground truncate">{(meeting.room as Room)?.name || 'N/A'}</p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+                ))
+            )}
           </div>
         </div>
         <ScrollBar orientation="horizontal" />
@@ -163,3 +194,5 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </div>
   );
 }
+
+    
