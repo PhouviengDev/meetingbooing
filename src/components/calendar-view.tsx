@@ -2,9 +2,9 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { format, addDays, setHours, setMinutes, isSameDay, startOfHour } from 'date-fns';
+import { format, addDays, setHours, setMinutes, isSameDay } from 'date-fns';
 import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight, MapPin, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Badge } from './ui/badge';
 import type { Meeting, Room } from '@/lib/types';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
@@ -53,7 +53,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     return [`${hour}:00`, `${hour}:30`];
   }).flat();
 
-
   const getMeetingForSlot = (room: Room, time: string) => {
     const slotTime = parseInt(time.split(':')[0]);
     const slotMinutes = parseInt(time.split(':')[1] || '0');
@@ -68,7 +67,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const sameDay = isSameDay(meetingStartTime, currentDate);
       const roomMatch = meeting.room.id === room.id;
       
-      // Check if the slot is within the meeting's duration
       const slotDateTime = setMinutes(setHours(currentDate, slotTime), slotMinutes);
       const meetingStartsAtSlot = meetingStartHour === slotTime && meetingStartMinutes === slotMinutes;
       const slotIsWithinMeeting = slotDateTime >= meetingStartTime && slotDateTime < meetingEndTime;
@@ -90,7 +88,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       return { isStart, meeting };
   };
 
-
   const handleSlotClick = (room: Room, time: string) => {
     if (onSlotClick) {
       const hour = parseInt(time.split(':')[0]);
@@ -104,9 +101,8 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const startTime = new Date(meeting.startTime);
       const endTime = new Date(meeting.endTime);
       const durationInMinutes = (endTime.getTime() - startTime.getTime()) / (1000 * 60);
-      return Math.ceil(durationInMinutes / 30); // 30 minutes per slot
+      return Math.ceil(durationInMinutes / 30);
   }
-
 
   return (
     <div className="flex flex-col h-full">
@@ -130,70 +126,67 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
         </div>
       </header>
       <ScrollArea className="flex-1">
-        <div className="grid grid-rows-[auto_1fr] border-t rounded-lg">
-          {/* Time row */}
-          <div className="grid grid-cols-[10rem_1fr] border-b">
-             <div className="p-2 text-xs font-semibold text-muted-foreground border-r flex items-center justify-center h-12">
-               <MapPin className="w-4 h-4 mr-1"/> Room
-             </div>
-             <div className="grid" style={{ gridTemplateColumns: `repeat(${timeSlots.length}, 6rem)` }}>
-                {timeSlots.map(time => (
-                  <div key={time} className="p-1 text-xs text-muted-foreground text-center border-r h-12 flex items-center justify-center">
-                    {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
-                  </div>
-                ))}
-             </div>
-          </div>
-          {/* Rooms rows */}
-          <div className="grid grid-cols-[10rem_1fr]">
-            {isLoading ? (
-                Array.from({length: 4}).map((_, i) => (
-                    <div key={i} className="contents">
-                        <div className="p-2 border-r border-b">
-                            <Skeleton className="h-8 w-full" />
-                        </div>
-                        <div className="grid" style={{ gridTemplateColumns: `repeat(${timeSlots.length}, 6rem)` }}>
-                            {timeSlots.map(time => <div key={time} className="border-r border-b"><Skeleton key={time} className="h-12 w-full" /></div>)}
-                        </div>
-                    </div>
-                ))
-            ) : (
+        <div className="border-t rounded-lg bg-card">
+          {/* Header Row */}
+          <div className="grid grid-cols-[6rem_1fr] border-b sticky top-0 bg-card z-10">
+            <div className="p-2 font-semibold text-muted-foreground border-r flex items-center justify-center">
+              <Clock className="w-4 h-4 mr-2"/> Time
+            </div>
+            <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(10rem, 1fr))` }}>
+              {isLoading ? (
+                Array.from({length: 4}).map((_, i) => <Skeleton key={i} className="h-12 w-full border-r" />)
+              ) : (
                 rooms.map(room => (
-                <div key={room.id} className="contents">
-                    <div className="p-2 text-center border-b border-r flex flex-col justify-center">
-                      <p className="text-sm font-semibold">{room.name}</p>
-                    </div>
-                    <div className="grid" style={{ gridTemplateColumns: `repeat(${timeSlots.length}, 6rem)` }}>
-                      {timeSlots.map((time) => {
-                          const { isStart, meeting } = getMeetingDisplayInfo(room, time);
-                          if (!isStart && meeting) {
-                              return null; // This slot is part of an ongoing meeting, so we render nothing.
-                          }
-                          const durationInSlots = meeting ? calculateMeetingDurationInSlots(meeting) : 1;
-
-                          return (
-                          <div 
-                              key={time} 
-                              className="h-12 border-b border-r relative p-1 cursor-pointer hover:bg-accent"
-                              onClick={() => handleSlotClick(room, time)}
-                              style={{ gridColumn: `span ${durationInSlots}` }}
-                          >
-                              {meeting && isStart && (
-                              <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-[10px] h-full flex flex-col justify-center">
-                                  <Badge className="mb-1 text-[9px] px-1 py-0 w-fit">{meeting.title}</Badge>
-                                  <p className="text-muted-foreground text-xs truncate">
-                                      {format(new Date(meeting.startTime), 'p')} - {format(new Date(meeting.endTime), 'p')}
-                                  </p>
-                              </div>
-                              )}
-                          </div>
-                          );
-                      })}
-                    </div>
-                </div>
+                  <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">
+                    {room.name}
+                  </div>
                 ))
-            )}
+              )}
+            </div>
           </div>
+
+          {/* Time Slot Rows */}
+          {timeSlots.map(time => (
+            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch min-h-[4rem]">
+              <div className="p-2 text-xs text-muted-foreground text-center border-r flex items-center justify-center">
+                {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
+              </div>
+              <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(10rem, 1fr))` }}>
+                {isLoading ? (
+                    Array.from({length: rooms.length || 4}).map((_, i) => (
+                        <div key={i} className="border-r p-1"><Skeleton className="h-full w-full" /></div>
+                    ))
+                ) : (
+                    rooms.map(room => {
+                      const { isStart, meeting } = getMeetingDisplayInfo(room, time);
+                      if (!isStart && meeting) {
+                        return null; // Render nothing for slots covered by an ongoing meeting
+                      }
+                      
+                      const durationInSlots = meeting ? calculateMeetingDurationInSlots(meeting) : 1;
+                      
+                      return (
+                        <div 
+                          key={room.id} 
+                          className="border-r relative p-1 cursor-pointer hover:bg-accent"
+                          onClick={() => handleSlotClick(room, time)}
+                          style={{ gridRow: `span ${durationInSlots}` }}
+                        >
+                          {meeting && isStart && (
+                            <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-[10px] h-full flex flex-col justify-center">
+                              <Badge className="mb-1 text-[9px] px-1 py-0 w-fit">{meeting.title}</Badge>
+                              <p className="text-muted-foreground text-xs truncate">
+                                  {format(new Date(meeting.startTime), 'p')} - {format(new Date(meeting.endTime), 'p')}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                )}
+              </div>
+            </div>
+          ))}
         </div>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
