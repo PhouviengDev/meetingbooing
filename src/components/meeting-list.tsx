@@ -5,13 +5,13 @@ import type { Meeting } from '@/lib/types';
 
 // Using static dates to prevent hydration errors.
 // In a real app, this data would be fetched from a server.
-const now = new Date(2025, 7, 6, 12, 0, 0); // Using a fixed date: Aug 6, 2025 12:00:00
-const mockMeetings: Meeting[] = [
+const now = new Date(2025, 7, 6, 10, 0, 0); // Using a fixed date: Aug 6, 2025 10:00:00
+export const mockMeetings: Meeting[] = [
   {
     id: '1',
     title: 'Quarterly Business Review',
-    startTime: new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-    endTime: new Date(now.getTime() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
+    startTime: new Date(now.getTime()).toISOString(), // 10:00 AM
+    endTime: new Date(now.getTime() + 1 * 60 * 60 * 1000).toISOString(), // 11:00 AM
     room: { id: 'C1', name: 'Collaboration Hub' },
     attendees: [
       { name: 'Alice', avatarUrl: 'https://i.pravatar.cc/150?u=alice' },

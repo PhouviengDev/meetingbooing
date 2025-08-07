@@ -4,31 +4,9 @@
 import type { Meeting } from '@/lib/types';
 import { format } from 'date-fns';
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from './ui/button';
-import Countdown from './countdown';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
-import {
   Building,
-  CalendarDays,
-  ChevronDown,
-  Clock,
-  Edit,
-  Trash2,
   Users,
-  Video,
 } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import React from 'react';
 import { Badge } from './ui/badge';
 
@@ -45,10 +23,6 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
       'p'
     )}`);
   }, [meeting.startTime, meeting.endTime]);
-
-  const meetingDate = format(new Date(meeting.startTime), 'eeee, MMMM do');
-  // Simplified check for who can edit/cancel
-  const canModify = true; 
 
   return (
     <div className="flex items-center gap-4 p-4 rounded-lg hover:bg-muted/50">

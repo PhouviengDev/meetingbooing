@@ -38,8 +38,15 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import CalendarView from '@/components/calendar-view';
 
-function AppSidebar() {
+function AppSidebar({
+  currentView,
+  setCurrentView,
+}: {
+  currentView: string;
+  setCurrentView: (view: string) => void;
+}) {
   const { open, setOpen } = useSidebar();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -67,7 +74,8 @@ function AppSidebar() {
             <SidebarMenuButton
               tooltip="Dashboard"
               href="#"
-              isActive
+              isActive={currentView === 'dashboard'}
+              onClick={() => setCurrentView('dashboard')}
             >
               <LayoutDashboard />
               Dashboard
@@ -84,7 +92,12 @@ function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Calendar" href="#">
+            <SidebarMenuButton
+              tooltip="Calendar"
+              href="#"
+              isActive={currentView === 'calendar'}
+              onClick={() => setCurrentView('calendar')}
+            >
               <Calendar />
               Calendar
             </SidebarMenuButton>
@@ -191,13 +204,16 @@ function Header() {
 }
 
 export default function Home() {
+  const [currentView, setCurrentView] = useState('dashboard');
+
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col bg-background">
         <Header />
         <main className="flex-1 overflow-auto p-6">
-          <MeetingDashboard />
+          {currentView === 'dashboard' && <MeetingDashboard />}
+          {currentView === 'calendar' && <CalendarView />}
         </main>
       </SidebarInset>
     </SidebarProvider>
