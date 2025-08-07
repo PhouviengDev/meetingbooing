@@ -177,13 +177,21 @@ export default function Home() {
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col">
-        <Header onBookMeetingClick={handleBookMeetingClick} showBookMeetingButton={currentView !== 'rooms' && currentView !== 'calendar' && currentView !== 'dashboard'}/>
+        <Header />
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView onSlotClick={handleSlotClick} />}
           {currentView === 'rooms' && <RoomsView />}
           {currentView === 'book' && <MeetingBookingForm selectedDateTime={selectedDateTime} onCancel={closeDialog} />}
         </main>
+         <Button
+          onClick={handleBookMeetingClick}
+          className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-lg"
+          size="icon"
+        >
+          <Plus className="h-8 w-8" />
+          <span className="sr-only">Create Meeting</span>
+        </Button>
       </SidebarInset>
        <Dialog open={isDialogOpen} onOpenChange={closeDialog}>
         <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
