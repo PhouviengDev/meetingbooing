@@ -132,7 +132,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
             <div className="p-2 font-semibold text-muted-foreground border-r flex items-center justify-center">
               <Clock className="w-4 h-4 mr-2"/> Time
             </div>
-            <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(10rem, 1fr))` }}>
+            <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(8rem, 1fr))` }}>
               {isLoading ? (
                 Array.from({length: 4}).map((_, i) => <Skeleton key={i} className="h-12 w-full border-r" />)
               ) : (
@@ -151,7 +151,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
               <div className="p-2 text-xs text-muted-foreground text-center border-r flex items-center justify-center">
                 {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
               </div>
-              <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(10rem, 1fr))` }}>
+              <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(8rem, 1fr))` }}>
                 {isLoading ? (
                     Array.from({length: rooms.length || 4}).map((_, i) => (
                         <div key={i} className="border-r p-1"><Skeleton className="h-full w-full" /></div>
