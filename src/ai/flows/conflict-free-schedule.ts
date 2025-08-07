@@ -12,7 +12,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { db } from '@/lib/firebase'; // Import the initialized Firestore instance
-import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, Timestamp, or } from 'firebase/firestore';
 
 
 const ConflictFreeScheduleInputSchema = z.object({
@@ -57,15 +57,40 @@ const checkRoomAvailability = ai.defineTool(
     
     // Check for room conflicts
     const meetingsRef = collection(db, 'meetings');
-    const roomConflictQuery = query(
+    
+    // Firestore doesn't support range filters on multiple fields.
+    // We need to perform two separate queries and combine the results.
+    // Query 1: Meetings that start during the requested slot.
+    const startConflictQuery = query(
       meetingsRef,
       where('room.id', '==', roomId),
-      where('startTime', '<', endTimestamp),
-      where('endTime', '>', startTimestamp)
+      where('startTime', '>=', startTimestamp),
+      where('startTime', '<', endTimestamp)
+    );
+
+    // Query 2: Meetings that end during the requested slot.
+    const endConflictQuery = query(
+      meetingsRef,
+      where('room.id', '==', roomId),
+      where('endTime', '>', startTimestamp),
+      where('endTime', '<=', endTimestamp)
     );
     
-    const roomConflictSnapshot = await getDocs(roomConflictQuery);
-    if (!roomConflictSnapshot.empty) {
+    // Query 3: Meetings that completely encompass the requested slot.
+     const overlapConflictQuery = query(
+      meetingsRef,
+      where('room.id', '==', roomId),
+      where('startTime', '<=', startTimestamp),
+      where('endTime', '>=', endTimestamp)
+    );
+
+    const [startConflictSnapshot, endConflictSnapshot, overlapConflictSnapshot] = await Promise.all([
+        getDocs(startConflictQuery),
+        getDocs(endConflictQuery),
+        getDocs(overlapConflictQuery),
+    ]);
+
+    if (!startConflictSnapshot.empty || !endConflictSnapshot.empty || !overlapConflictSnapshot.empty) {
       return {
         isAvailable: false,
         conflictDetails: 'The selected room is already booked for the chosen time slot.',
@@ -74,12 +99,16 @@ const checkRoomAvailability = ai.defineTool(
     
     // Check for attendee conflicts
     if (attendees.length > 0) {
+        const attendeeEmails = attendees.map(email => email);
+
+        // We can't use a range filter on more than one field. So we check for overlaps.
         const attendeeConflictQuery = query(
             meetingsRef,
-            where('attendees', 'array-contains-any', attendees.map(email => ({ email }))), // This now correctly queries the nested object
+            where('attendees', 'array-contains-any', attendeeEmails.map(e => ({email: e}))),
             where('startTime', '<', endTimestamp),
             where('endTime', '>', startTimestamp)
         );
+
         const attendeeConflictSnapshot = await getDocs(attendeeConflictQuery);
 
         if (!attendeeConflictSnapshot.empty) {
