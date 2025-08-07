@@ -21,6 +21,11 @@ export interface Room {
   meetingsToday?: number;
 }
 
+export interface Person {
+    name: string;
+    email: string;
+}
+
 export interface Meeting {
   id: string;
   title: string;
@@ -33,8 +38,8 @@ export interface Meeting {
     location?: string;
   };
   attendees: Attendee[];
-  coordinator: string;
-  presenter: string;
+  coordinator: Person;
+  presenter: Person;
   type: string;
   isOnlineMeeting: boolean;
   joinUrl?: string;

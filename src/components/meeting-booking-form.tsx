@@ -147,25 +147,33 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
     setConflictError(null);
 
     const roomDetails = rooms.find(r => r.id === values.room) || { id: 'custom', name: values.room };
-
-    const meetingData = {
-      ...values,
-      room: roomDetails,
-      attendees: values.attendees.map(email => {
-          const employee = employees.find(e => e.email === email);
-          return {
-              name: employee?.name || email,
-              email: email,
-              avatarUrl: employee?.avatarUrl || ''
-          };
-      }),
-      startTime: Timestamp.fromDate(values.startTime),
-      endTime: Timestamp.fromDate(values.endTime),
-      createdAt: Timestamp.now()
-    };
-    
     const presenterEmployee = employees.find(e => e.email === values.presenter);
     const coordinatorEmployee = employees.find(e => e.email === values.coordinator);
+
+    const meetingData = {
+      title: values.title,
+      description: values.description,
+      startTime: Timestamp.fromDate(values.startTime),
+      endTime: Timestamp.fromDate(values.endTime),
+      room: roomDetails,
+      attendees: values.attendees.map(email => {
+        const employee = employees.find(e => e.email === email);
+        return {
+          name: employee?.name || email,
+          email: email,
+          avatarUrl: employee?.avatarUrl || ''
+        };
+      }),
+      presenter: {
+        name: presenterEmployee?.name || values.presenter,
+        email: values.presenter
+      },
+      coordinator: {
+        name: coordinatorEmployee?.name || values.coordinator,
+        email: values.coordinator
+      },
+      createdAt: Timestamp.now()
+    };
     
     // Add presenter and coordinator to attendees list if not already present
     const allAttendeeEmails = new Set(values.attendees);

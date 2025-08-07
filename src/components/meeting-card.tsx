@@ -39,7 +39,11 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
     <Card className="overflow-hidden shadow-soft">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-lg font-semibold flex items-center gap-2">
-          {meeting.title}
+            <span
+                className="bg-gradient-to-r from-orange-400 to-yellow-400 bg-clip-text text-transparent"
+            >
+                {meeting.title}
+            </span>
         </CardTitle>
         <Button variant="ghost" size="icon" className="text-muted-foreground">
             <RefreshCw className="w-5 h-5"/>
@@ -62,11 +66,11 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                 </div>
                 <div className="flex items-center gap-2">
                     <Mic className="h-4 w-4" />
-                    <span>{meeting.presenter}</span>
+                    <span>{meeting.presenter.name}</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <UserCog className="h-4 w-4" />
-                    <span>{meeting.coordinator}</span>
+                    <span>{meeting.coordinator.name}</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <Users className="h-4 w-4" />

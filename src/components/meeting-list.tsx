@@ -20,13 +20,13 @@ export const mockMeetings: Meeting[] = [
     endTime: new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString(), // 12:00 PM
     room: { id: 'B1', name: 'Boardroom A' },
     attendees: [
-      { name: 'Alice', avatarUrl: 'https://i.pravatar.cc/150?u=alice' },
-      { name: 'Bob', avatarUrl: 'https://i.pravatar.cc/150?u=bob' },
-      { name: 'Charlie', avatarUrl: 'https://i.pravatar.cc/150?u=charlie' },
-      { name: 'David', avatarUrl: 'https://i.pravatar.cc/150?u=david' },
+      { name: 'Alice', avatarUrl: 'https://i.pravatar.cc/150?u=alice', email: 'alice@example.com' },
+      { name: 'Bob', avatarUrl: 'https://i.pravatar.cc/150?u=bob', email: 'bob@example.com' },
+      { name: 'Charlie', avatarUrl: 'https://i.pravatar.cc/150?u=charlie', email: 'charlie@example.com' },
+      { name: 'David', avatarUrl: 'https://i.pravatar.cc/150?u=david', email: 'david@example.com' },
     ],
-    coordinator: 'Alice',
-    presenter: 'John Doe',
+    coordinator: {name: 'Alice', email: 'alice@example.com'},
+    presenter: {name: 'John Doe', email: 'john@example.com'},
     type: 'Chairman',
     isOnlineMeeting: false,
   }
