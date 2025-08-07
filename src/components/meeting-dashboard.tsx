@@ -3,20 +3,16 @@ import React from 'react';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import MeetingList from './meeting-list';
 import {
   AlarmClock,
-  Building2,
   CalendarCheck2,
   CalendarClock,
   Users,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
 function StatCard({
   title,
@@ -41,44 +37,6 @@ function StatCard({
       >
         {icon}
       </div>
-    </Card>
-  );
-}
-
-function RoomStatusCard() {
-  const rooms = [
-    { name: 'Collaboration Hub', floor: 8, center: 'Center', status: 'occupied' },
-    { name: 'Executive Boardroom', floor: 20, wing: 'West Wing', status: 'available' },
-    { name: 'Innovation Lab', floor: 12, wing: 'East Wing', status: 'available' },
-    { name: 'Quick Sync', floor: 4, area: 'Pod Area', status: 'available' },
-    { name: 'Training Center', floor: 30, wing: 'South Wing', status: 'available' },
-  ];
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Building2 className="size-5" />
-          Room Status
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {rooms.map((room) => (
-          <div key={room.name} className="flex items-center justify-between">
-            <div>
-              <p className="font-semibold">{room.name}</p>
-              <p className="text-sm text-muted-foreground">
-                {room.floor && `Floor ${room.floor}`}
-                {room.center && `, ${room.center}`}
-                {room.wing && `, ${room.wing}`}
-                {room.area && `, ${room.area}`}
-              </p>
-            </div>
-            <Badge variant={room.status === 'occupied' ? 'destructive' : 'default'} className={room.status === 'available' ? 'bg-green-500' : ''}>
-              {room.status}
-            </Badge>
-          </div>
-        ))}
-      </CardContent>
     </Card>
   );
 }
@@ -134,7 +92,6 @@ export default function MeetingDashboard() {
             No upcoming meetings
           </CardContent>
         </Card>
-        <RoomStatusCard />
       </div>
     </div>
   );
