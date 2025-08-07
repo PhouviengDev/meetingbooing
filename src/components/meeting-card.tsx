@@ -67,7 +67,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                         {displayedAttendees.map((attendee, index) => (
                            <Tooltip key={index}>
                               <TooltipTrigger asChild>
-                                <Avatar className="h-6 w-6 border-2 border-card">
+                                <Avatar className="h-6 w-6 border-2 border-card transition-transform duration-200 hover:scale-[2] hover:z-10">
                                   <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
                                   <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
