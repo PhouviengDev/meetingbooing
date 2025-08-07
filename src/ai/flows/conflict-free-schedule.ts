@@ -57,7 +57,6 @@ const checkRoomAvailability = ai.defineTool(
     
     const meetingsRef = collection(db, 'meetings');
     
-    // We can't use a range filter on more than one field. So we check for overlaps.
     const roomConflictQuery = query(
         meetingsRef,
         where('room.id', '==', roomId),
@@ -79,9 +78,7 @@ const checkRoomAvailability = ai.defineTool(
       };
     }
     
-    // Check for attendee conflicts
     if (attendees.length > 0) {
-        // We can't use a range filter on more than one field. So we check for overlaps.
         const attendeeConflictQuery = query(
             meetingsRef,
             where('attendees', 'array-contains-any', attendees.map(email => ({email}))),
@@ -99,7 +96,6 @@ const checkRoomAvailability = ai.defineTool(
 
 
         if (conflictingAttendeeMeetings.length > 0) {
-            // Find which attendee has a conflict
             const conflictingAttendees = new Set<string>();
 
             conflictingAttendeeMeetings.forEach(meeting => {
