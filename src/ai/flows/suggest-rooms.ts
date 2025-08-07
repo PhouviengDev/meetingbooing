@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { db } from '@/lib/firebase'; // Import the initialized Firestore instance
 
 const SuggestRoomsInputSchema = z.object({
   meetingSize: z
@@ -60,7 +61,7 @@ const checkRoomAvailability = ai.defineTool({
   }),
 }, async (input) => {
   // TODO: Implement the logic to check room availability against a database or external service.
-  // This is a placeholder implementation.
+  // Access Firestore with the 'db' object.
   console.log("TODO: implement checkRoomAvailability.  input=", input);
   return {
     isAvailable: true, // Assume the room is available for now.

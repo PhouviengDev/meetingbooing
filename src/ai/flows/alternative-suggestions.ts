@@ -12,6 +12,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { db } from '@/lib/firebase'; // Import the initialized Firestore instance
 
 const SuggestAlternativeTimesInputSchema = z.object({
   meetingDurationMinutes: z.number().describe('The duration of the meeting in minutes.'),
@@ -48,6 +49,7 @@ const checkMeetingConflict = ai.defineTool({
   outputSchema: z.boolean().describe('Returns true if there is a conflict, false otherwise.'),
 }, async (input) => {
   // TODO: Implement the actual conflict checking logic here.
+  // Access Firestore with the 'db' object.
   // This is a placeholder implementation.
   // Assume there's a conflict if the start time is in the past.
   const startTime = new Date(input.startTime);

@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { db } from '@/lib/firebase'; // Import the initialized Firestore instance
 
 const ConflictFreeScheduleInputSchema = z.object({
   meetingSize: z.number().describe('The number of attendees for the meeting.'),
@@ -48,7 +49,7 @@ const checkRoomAvailability = ai.defineTool(
   },
   async input => {
     // TODO: Implement the room availability check logic here using Firebase data.
-    // For now, return a dummy response.
+    // Access Firestore with the 'db' object.
     return {
       isAvailable: true,
       conflictDetails: undefined,
@@ -75,7 +76,7 @@ const findBestFitRoom = ai.defineTool(
   },
   async input => {
     // TODO: Implement the logic to find the best-fit room using Firebase data and the checkRoomAvailability tool.
-    // For now, return a dummy response.
+    // Access Firestore with the 'db' object.
     return {
       roomName: 'Conference Room A',
       startTime: input.preferredSlotStart,
