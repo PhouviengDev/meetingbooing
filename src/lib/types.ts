@@ -1,3 +1,4 @@
+
 export interface Attendee {
   name: string;
   avatarUrl: string;
@@ -11,8 +12,8 @@ export interface Room {
 export interface Meeting {
   id: string;
   title: string;
-  startTime: Date;
-  endTime: Date;
+  startTime: string;
+  endTime: string;
   room: Room;
   attendees: Attendee[];
   coordinator: string;

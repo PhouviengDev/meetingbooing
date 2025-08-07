@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -12,10 +13,11 @@ export default function Countdown({ startTime }: CountdownProps) {
   const [timeLeft, setTimeLeft] = useState('');
 
   useEffect(() => {
+    const targetTime = new Date(startTime);
     const calculateTimeLeft = () => {
       const now = new Date();
-      if (startTime > now) {
-        return formatDistanceToNowStrict(startTime, { addSuffix: true });
+      if (targetTime > now) {
+        return formatDistanceToNowStrict(targetTime, { addSuffix: true });
       }
       return 'In progress';
     };

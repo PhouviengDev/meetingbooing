@@ -1,7 +1,8 @@
+
 "use client";
 
 import type { Meeting } from '@/lib/types';
-import { format, formatDistanceToNowStrict } from 'date-fns';
+import { format } from 'date-fns';
 import {
   Card,
   CardContent,
@@ -27,25 +28,24 @@ import {
   Users,
   Video,
 } from 'lucide-react';
-import { Badge } from './ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import React from 'react';
 
 interface MeetingCardProps {
   meeting: Meeting;
 }
 
 export default function MeetingCard({ meeting }: MeetingCardProps) {
-  const meetingDate = format(meeting.startTime, 'eeee, MMMM do');
-  const meetingTime = `${format(meeting.startTime, 'p')} - ${format(
-    meeting.endTime,
-    'p'
-  )}`;
-  const duration = formatDistanceToNowStrict(meeting.startTime, {
-    addSuffix: false,
-    unit: 'minute',
-    roundingMethod: 'ceil',
-  });
+  const [meetingTime, setMeetingTime] = React.useState('');
+  
+  React.useEffect(() => {
+    setMeetingTime(`${format(new Date(meeting.startTime), 'p')} - ${format(
+      new Date(meeting.endTime),
+      'p'
+    )}`);
+  }, [meeting.startTime, meeting.endTime]);
 
+  const meetingDate = format(new Date(meeting.startTime), 'eeee, MMMM do');
   // Simplified check for who can edit/cancel
   const canModify = true; 
 
@@ -54,7 +54,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
       <CardHeader className="pb-4">
         <div className="flex justify-between items-start">
           <CardTitle className="text-xl font-semibold">{meeting.title}</CardTitle>
-          <Countdown startTime={meeting.startTime} />
+          <Countdown startTime={new Date(meeting.startTime)} />
         </div>
         <div className="flex items-center text-sm text-muted-foreground gap-6 pt-2">
           <div className="flex items-center gap-2">
