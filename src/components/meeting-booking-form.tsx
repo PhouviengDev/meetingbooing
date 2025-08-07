@@ -75,7 +75,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       endTime: selectedDateTime ? addHours(selectedDateTime, 1) : addHours(new Date(), 1),
       presenter: "user1@example.com",
       coordinator: "user1@example.com",
-      room: "andromeda"
+      room: "Meeting Room Floor 2"
     },
   });
 
@@ -235,6 +235,14 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                                </div>
                             </PopoverContent>
                           </Popover>
+                           <div className="flex flex-col space-y-2 pt-2">
+                              <FormLabel>Duration</FormLabel>
+                              <Input
+                                  readOnly
+                                  value={`${duration > 0 ? duration : 0} min`}
+                                  className="text-center bg-muted"
+                              />
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -284,14 +292,6 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                         </FormItem>
                       )}
                     />
-                     <div className="flex flex-col space-y-2">
-                        <FormLabel>Duration</FormLabel>
-                        <Input
-                            readOnly
-                            value={`${duration > 0 ? duration : 0} min`}
-                            className="text-center bg-muted"
-                        />
-                    </div>
                 </div>
               </div>
 
@@ -315,9 +315,12 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="andromeda">Andromeda</SelectItem>
-                            <SelectItem value="orion">Orion</SelectItem>
-                            <SelectItem value="cassiopeia">Cassiopeia</SelectItem>
+                            <SelectItem value="Meeting Room Floor 2">Meeting Room Floor 2</SelectItem>
+                            <SelectItem value="Meeting Room Floor 4">Meeting Room Floor 4</SelectItem>
+                            <SelectItem value="Meeting Room Floor 5">Meeting Room Floor 5</SelectItem>
+                            <SelectItem value="Meeting Room Floor 6">Meeting Room Floor 6</SelectItem>
+                            <SelectItem value="Meeting Room Floor 7">Meeting Room Floor 7</SelectItem>
+                            <SelectItem value="Microsoft Teams Meeting">Microsoft Teams Meeting</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
