@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import type { Room } from "@/lib/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -33,6 +34,7 @@ const formSchema = z.object({
     message: "Location must be at least 2 characters.",
   }),
   amenities: z.string().optional(),
+  status: z.enum(['available', 'occupied']).optional(),
 });
 
 type EditRoomFormValues = z.infer<typeof formSchema>;
@@ -53,6 +55,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
       capacity: room.capacity,
       location: room.location,
       amenities: room.amenities?.map(a => a.name).join(', ') || '',
+      status: room.status || 'available',
     },
   });
 
@@ -69,6 +72,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
         capacity: data.capacity,
         location: data.location,
         amenities: updatedAmenities,
+        status: data.status,
       };
 
       await updateDoc(roomRef, updatedRoomData);
@@ -145,6 +149,27 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
               <FormDescription>
                 Enter a comma-separated list of amenities.
               </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="status"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Status</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a status" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="available">Available</SelectItem>
+                  <SelectItem value="occupied">Booked</SelectItem>
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}
