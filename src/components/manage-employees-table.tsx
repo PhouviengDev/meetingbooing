@@ -31,6 +31,7 @@ import {
 import EditEmployeeForm from './edit-employee-form';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from './ui/scroll-area';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 
 export default function ManageEmployeesTable() {
@@ -85,6 +86,7 @@ export default function ManageEmployeesTable() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Image</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -93,6 +95,12 @@ export default function ManageEmployeesTable() {
             <TableBody>
               {employees.map((employee) => (
                 <TableRow key={employee.id}>
+                  <TableCell>
+                    <Avatar>
+                      <AvatarImage src={employee.avatarUrl} alt={employee.name} />
+                      <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                  </TableCell>
                   <TableCell className="font-medium">{employee.name}</TableCell>
                   <TableCell>{employee.email}</TableCell>
                   <TableCell className="text-right">
