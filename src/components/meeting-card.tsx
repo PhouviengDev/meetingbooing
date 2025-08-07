@@ -41,7 +41,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
       </CardHeader>
         <CardContent className="p-6 pt-0">
             <div className="space-y-2 mb-4">
-                <h3 className="text-lg font-semibold">{meeting.title}</h3>
+                <h3 className="text-lg font-semibold bg-gradient-to-r from-primary to-amber-500 bg-clip-text text-transparent">{meeting.title}</h3>
                 <p className="text-sm text-muted-foreground">{meeting.description}</p>
             </div>
 
