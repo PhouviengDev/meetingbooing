@@ -6,7 +6,7 @@ export interface Attendee {
 }
 
 export interface Amenity {
-  name: string;
+  name:string;
   icon: string;
 }
 
@@ -33,4 +33,10 @@ export interface Meeting {
   type: string;
   isOnlineMeeting: boolean;
   joinUrl?: string;
+}
+
+export interface Employee {
+  id: string;
+  name: string;
+  email: string;
 }

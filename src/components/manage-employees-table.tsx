@@ -18,12 +18,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-
-interface Employee {
-    id: string;
-    name: string;
-    email: string;
-}
+import type { Employee } from '@/lib/types';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import EditEmployeeForm from './edit-employee-form';
 
 const mockEmployees: Employee[] = [
   {
@@ -50,8 +53,30 @@ const mockEmployees: Employee[] = [
 
 export default function ManageEmployeesTable() {
   const [employees, setEmployees] = React.useState<Employee[]>(mockEmployees);
+  const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+  const [selectedEmployee, setSelectedEmployee] = React.useState<Employee | null>(null);
+
+  const handleDelete = (employeeId: string) => {
+    // In a real app, you'd also call a function to delete from Firestore
+    setEmployees(employees.filter(employee => employee.id !== employeeId));
+    console.log(`Deleted employee ${employeeId}`);
+  };
+
+  const handleEditClick = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleEditSuccess = (updatedEmployee: Employee) => {
+    // In a real app, you'd also call a function to update in Firestore
+    setEmployees(employees.map(employee => employee.id === updatedEmployee.id ? updatedEmployee : employee));
+    setIsEditDialogOpen(false);
+    setSelectedEmployee(null);
+  };
+
 
   return (
+    <>
       <div className="border rounded-lg">
         <Table>
           <TableHeader>
@@ -75,10 +100,10 @@ export default function ManageEmployeesTable() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleEditClick(employee)}>
                         Edit
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive">
+                      <DropdownMenuItem onClick={() => handleDelete(employee.id)} className="text-destructive">
                         Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -89,5 +114,25 @@ export default function ManageEmployeesTable() {
           </TableBody>
         </Table>
       </div>
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Employee</DialogTitle>
+            <DialogDescription>
+              Update the details for the employee below.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            {selectedEmployee && (
+              <EditEmployeeForm
+                employee={selectedEmployee}
+                onSuccess={handleEditSuccess}
+                onCancel={() => setIsEditDialogOpen(false)}
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
