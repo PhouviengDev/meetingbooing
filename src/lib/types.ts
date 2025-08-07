@@ -27,7 +27,11 @@ export interface Meeting {
   description: string;
   startTime: string;
   endTime:string;
-  room: Room;
+  room: {
+    id: string;
+    name: string;
+    location?: string;
+  };
   attendees: Attendee[];
   coordinator: string;
   presenter: string;

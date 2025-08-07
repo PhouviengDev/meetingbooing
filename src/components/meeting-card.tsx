@@ -53,7 +53,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                 </div>
                 <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4" />
-                    <span>{meeting.room.name}</span>
+                    <span>{meeting.room.name} ({meeting.room.location})</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <Users className="h-4 w-4" />
