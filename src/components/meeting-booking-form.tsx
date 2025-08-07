@@ -50,7 +50,11 @@ import { TimePicker } from './time-picker';
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "A title is required." }),
-  startTime: z.date({ required_error: "A start time is required." }),
+  startTime: z.date({ required_error: "A start time is required." }).refine((date) => {
+    return !isBefore(date, new Date());
+  }, {
+    message: "You cannot book a meeting in the past. Please select a future time.",
+  }),
   endTime: z.date({ required_error: "An end time is required." }),
   description: z.string().optional(),
   room: z.string().min(1, { message: "A room is required." }),
@@ -116,15 +120,6 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
   }, [selectedDateTime, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (isBefore(values.startTime, new Date())) {
-      toast({
-        variant: "destructive",
-        title: "Invalid Start Time",
-        description: "You cannot book a meeting in the past. Please select a future time.",
-      });
-      return;
-    }
-
     setIsLoading(true);
 
     const roomDetails = rooms.find(r => r.id === values.room) || { id: 'custom', name: values.room };
