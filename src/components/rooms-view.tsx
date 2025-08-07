@@ -28,9 +28,8 @@ export default function RoomsView() {
       const roomsData = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
-        // Mock data for status and meetingsToday until we have real logic for it
-        status: Math.random() > 0.5 ? 'occupied' : 'available',
-        meetingsToday: Math.floor(Math.random() * 5),
+        status: 'available', // Default to available
+        meetingsToday: 0, // Default to 0
       } as Room));
       setRooms(roomsData);
     });
