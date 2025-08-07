@@ -62,15 +62,11 @@ const checkRoomAvailability = ai.defineTool(
         meetingsRef,
         where('room.id', '==', roomId),
         where('startTime', '<', endTimestamp),
+        where('endTime', '>', startTimestamp)
     );
     const roomConflictSnapshot = await getDocs(roomConflictQuery);
-    const conflictingMeetings = roomConflictSnapshot.docs.filter(doc => {
-        const meeting = doc.data();
-        const meetingEndTime = (meeting.endTime as Timestamp).toDate();
-        return meetingEndTime > startTimestamp.toDate();
-    });
 
-    if (conflictingMeetings.length > 0) {
+    if (!roomConflictSnapshot.empty) {
       return {
         isAvailable: false,
         conflictDetails: 'The selected room is already booked for the chosen time slot.',
@@ -78,36 +74,21 @@ const checkRoomAvailability = ai.defineTool(
     }
     
     if (attendees.length > 0) {
-        // Query for attendee conflicts, but only if they are in a different room
+        // Query for attendee conflicts
         const attendeeConflictQuery = query(
             meetingsRef,
             where('attendees', 'array-contains-any', attendees.map(email => ({email}))),
-            where('startTime', '<', endTimestamp)
+            where('startTime', '<', endTimestamp),
+            where('endTime', '>', startTimestamp)
         );
 
         const attendeeConflictSnapshot = await getDocs(attendeeConflictQuery);
 
-        const conflictingAttendeeMeetings = attendeeConflictSnapshot.docs
-            .map(doc => {
-                const data = doc.data();
-                // We also need to check if the meeting is in a different room
-                // If it's the same room, we've already handled it above
-                if (data.room.id !== roomId) {
-                    return data;
-                }
-                return null;
-            })
-            .filter(meeting => {
-                if (!meeting) return false;
-                const meetingEndTime = (meeting.endTime as Timestamp).toDate();
-                return meetingEndTime > startTimestamp.toDate();
-            });
-
-
-        if (conflictingAttendeeMeetings.length > 0) {
+        if (!attendeeConflictSnapshot.empty) {
             const conflictingAttendees = new Set<string>();
 
-            conflictingAttendeeMeetings.forEach(meeting => {
+            attendeeConflictSnapshot.docs.forEach(doc => {
+                const meeting = doc.data();
                 meeting.attendees.forEach((attendee: {email: string, name: string}) => {
                     if (attendees.includes(attendee.email)) {
                         conflictingAttendees.add(attendee.name || attendee.email);
@@ -124,7 +105,6 @@ const checkRoomAvailability = ai.defineTool(
             }
         }
     }
-
 
     return {
       isAvailable: true,

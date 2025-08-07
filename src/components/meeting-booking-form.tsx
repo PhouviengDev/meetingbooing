@@ -13,7 +13,7 @@ import {
   Loader2,
   List,
 } from "lucide-react";
-import { collection, addDoc, onSnapshot, query, where, getDocs } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, query, where, getDocs, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
@@ -60,6 +60,9 @@ const formSchema = z.object({
   presenter: z.string().min(1, { message: "A presenter is required." }),
   coordinator: z.string().min(1, { message: "A coordinator is required." }),
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
+}).refine(data => data.endTime > data.startTime, {
+    message: "End time must be after start time.",
+    path: ["endTime"],
 });
 
 interface MeetingBookingFormProps {
@@ -124,8 +127,8 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       const q = query(
         meetingsRef,
         where('room.id', '==', roomId),
-        where('startTime', '<', endTime),
-        where('endTime', '>', startTime)
+        where('startTime', '<', Timestamp.fromDate(endTime)),
+        where('endTime', '>', Timestamp.fromDate(startTime))
       );
       
       const querySnapshot = await getDocs(q);
@@ -152,9 +155,9 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
               avatarUrl: employee?.avatarUrl || ''
           };
       }),
-      startTime: values.startTime,
-      endTime: values.endTime,
-      createdAt: new Date()
+      startTime: Timestamp.fromDate(values.startTime),
+      endTime: Timestamp.fromDate(values.endTime),
+      createdAt: Timestamp.now()
     };
     
     const presenterEmployee = employees.find(e => e.email === values.presenter);
@@ -166,18 +169,6 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
     if (coordinatorEmployee) allAttendeeEmails.add(coordinatorEmployee.email);
 
     try {
-      // First check room availability
-      const isRoomAvailable = await checkRoomAvailability(values.room, values.startTime, values.endTime);
-      
-      if (!isRoomAvailable) {
-        toast({
-          variant: "destructive",
-          title: "Room Not Available",
-          description: "The selected room is already booked for this time slot.",
-        });
-        return;
-      }
-
       const result = await conflictFreeSchedule({
         meetingSize: allAttendeeEmails.size,
         meetingType: values.title,
@@ -207,33 +198,11 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
     } catch (error: any) {
       console.error("Error booking meeting: ", error);
       
-      if (error.code === 'failed-precondition') {
-        toast({
-          variant: "destructive",
-          title: "Index Required",
-          description: (
-            <div>
-              <p>Firestore needs an index for this query.</p>
-              <a 
-                href={error.message.includes('https://') ? 
-                  error.message.match(/https:\/\/[^\s]+/)[0] : 
-                  'https://console.firebase.google.com/project/_/firestore/indexes'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-500 underline"
-              >
-                Click here to create the required index
-              </a>
-            </div>
-          ),
-        });
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Booking Failed",
-          description: error.message || "An unexpected error occurred while saving the meeting.",
-        });
-      }
+      toast({
+        variant: "destructive",
+        title: "Booking Failed",
+        description: error.message || "An unexpected error occurred while saving the meeting.",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -241,8 +210,256 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {/* ... (rest of your form JSX remains exactly the same) ... */}
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Meeting Title</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Quarterly Review" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="startTime"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Start Time</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full pl-3 text-left font-normal",
+                          !field.value && "text-muted-foreground"
+                        )}
+                      >
+                        {field.value ? (
+                          format(field.value, "PPP p")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={field.value}
+                      onSelect={field.onChange}
+                      disabled={(date) => date < new Date()}
+                      initialFocus
+                    />
+                    <div className="p-4 border-t">
+                      <TimePicker date={field.value} setDate={field.onChange} />
+                    </div>
+                  </PopoverContent>
+                </Popover>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="endTime"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>End Time</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full pl-3 text-left font-normal",
+                          !field.value && "text-muted-foreground"
+                        )}
+                      >
+                        {field.value ? (
+                          format(field.value, "PPP p")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={field.value}
+                      onSelect={field.onChange}
+                       disabled={(date) => date < new Date()}
+                      initialFocus
+                    />
+                     <div className="p-4 border-t">
+                      <TimePicker date={field.value} setDate={field.onChange} />
+                    </div>
+                  </PopoverContent>
+                </Popover>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+         <FormField
+            control={form.control}
+            name="room"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Location</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <MapPin className="mr-2 h-4 w-4" />
+                      <SelectValue placeholder="Select a room" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {rooms.map((room) => (
+                      <SelectItem key={room.id} value={room.id}>
+                        {room.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+         <FormField
+          control={form.control}
+          name="attendees"
+          render={({ field }) => (
+            <FormItem>
+               <FormLabel>Attendees</FormLabel>
+                <Popover>
+                    <PopoverTrigger asChild>
+                         <Button variant="outline" className="w-full justify-start text-muted-foreground">
+                            <Users className="mr-2 h-4 w-4" />
+                            {field.value?.length > 0 ? `${field.value.length} selected` : 'Select attendees'}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-64 max-h-64 overflow-y-auto p-0">
+                         <div className="p-2">
+                             {employees.map((employee) => (
+                                <div key={employee.id} className="flex items-center space-x-2 p-2">
+                                     <Input
+                                        type="checkbox"
+                                        id={`attendee-${employee.id}`}
+                                        checked={field.value.includes(employee.email)}
+                                        onChange={(e) => {
+                                            const newAttendees = e.target.checked
+                                                ? [...field.value, employee.email]
+                                                : field.value.filter((email) => email !== employee.email);
+                                            field.onChange(newAttendees);
+                                        }}
+                                        className="h-4 w-4"
+                                    />
+                                    <label htmlFor={`attendee-${employee.id}`} className="text-sm font-medium leading-none">
+                                        {employee.name}
+                                    </label>
+                                </div>
+                            ))}
+                        </div>
+                    </PopoverContent>
+                </Popover>
+                <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <FormField
+                control={form.control}
+                name="presenter"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Presenter</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <Users className="mr-2 h-4 w-4" />
+                          <SelectValue placeholder="Select a presenter" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {employees.map((employee) => (
+                          <SelectItem key={employee.id} value={employee.email}>
+                            {employee.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="coordinator"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Coordinator</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                           <Users className="mr-2 h-4 w-4" />
+                          <SelectValue placeholder="Select a coordinator" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {employees.map((employee) => (
+                          <SelectItem key={employee.id} value={employee.email}>
+                            {employee.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+        </div>
+
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Description</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="Provide a brief description or agenda for the meeting."
+                  className="resize-none"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="flex justify-end gap-2 pt-4">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isLoading}>
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Book Meeting
+          </Button>
+        </div>
       </form>
     </Form>
   );
