@@ -11,7 +11,7 @@ import {
   Plus,
   Settings,
   User,
-  Home as HomeIcon,
+  HomeIcon,
   Users
 } from 'lucide-react';
 import {
@@ -42,6 +42,8 @@ import {
 } from '@/components/ui/dialog';
 import CalendarView from '@/components/calendar-view';
 import RoomsView from '@/components/rooms-view';
+import Header from '@/components/header';
+
 
 function AppSidebar({
   currentView,
@@ -177,6 +179,7 @@ export default function Home() {
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col bg-background">
+        <Header />
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView />}

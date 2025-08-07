@@ -1,19 +1,32 @@
-import React from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Building2 } from 'lucide-react';
+
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { format } from 'date-fns';
 
 export default function Header() {
+  const [greeting, setGreeting] = useState('');
+  const [currentDate, setCurrentDate] = useState('');
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) {
+      setGreeting('Good Morning');
+    } else if (hour < 18) {
+      setGreeting('Good Afternoon');
+    } else {
+      setGreeting('Good Evening');
+    }
+    setCurrentDate(format(new Date(), 'eeee, MMMM d, yyyy'));
+  }, []);
+
   return (
-    <header className="border-b border-border/40 bg-card/20 backdrop-blur-lg">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-8">
-        <div className="flex items-center gap-3">
-          <Building2 className="h-7 w-7 text-primary" />
-          <h1 className="text-xl font-bold text-foreground">MeetingBooking</h1>
+    <header className="border-b p-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">{greeting}</h1>
+          <p className="text-muted-foreground">{currentDate}</p>
         </div>
-        <Avatar>
-          <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" />
-          <AvatarFallback>U</AvatarFallback>
-        </Avatar>
       </div>
     </header>
   );
