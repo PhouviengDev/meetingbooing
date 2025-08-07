@@ -2,18 +2,20 @@
 "use client";
 
 import type { Meeting } from '@/lib/types';
-import { format, formatDistanceToNow } from 'date-fns';
+import { format } from 'date-fns';
 import {
   Clock,
   MapPin,
-  Users,
-  User,
-  RefreshCw
+  RefreshCw,
+  Users
 } from 'lucide-react';
 import React from 'react';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+
 
 interface MeetingCardProps {
   meeting: Meeting;
@@ -27,6 +29,9 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
     const endTime = new Date(meeting.endTime);
     setMeetingTime(`${format(startTime, 'HH:mm')} - ${format(endTime, 'HH:mm')}`);
   }, [meeting.startTime, meeting.endTime]);
+  
+  const displayedAttendees = meeting.attendees.slice(0, 3);
+  const remainingAttendees = meeting.attendees.length > 3 ? meeting.attendees.length - 3 : 0;
 
   return (
     <Card className="overflow-hidden shadow-soft">
@@ -57,7 +62,28 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                 </div>
                  <div className="flex items-center gap-2">
                     <Users className="h-4 w-4" />
-                    <span>{meeting.attendees.length} attendees</span>
+                    <div className="flex -space-x-2">
+                       <TooltipProvider>
+                        {displayedAttendees.map((attendee, index) => (
+                           <Tooltip key={index}>
+                              <TooltipTrigger asChild>
+                                <Avatar className="h-6 w-6 border-2 border-card">
+                                  <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                  <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>{attendee.name}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                        ))}
+                      </TooltipProvider>
+                      {remainingAttendees > 0 && (
+                        <Avatar className="h-6 w-6 border-2 border-card">
+                          <AvatarFallback>+{remainingAttendees}</AvatarFallback>
+                        </Avatar>
+                      )}
+                    </div>
                 </div>
               </div>
                <Badge variant="outline" className="font-medium">{meeting.type}</Badge>
