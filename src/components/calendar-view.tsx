@@ -58,11 +58,11 @@ export default function CalendarView() {
           </div>
         </div>
       </header>
-      <ScrollArea className="flex-1">
-        <div className="grid grid-cols-[auto_1fr] border rounded-lg min-w-[700px]">
+      <ScrollArea className="flex-1 -mx-6">
+        <div className="grid grid-cols-[auto_1fr] border-t lg:border-t-0 rounded-lg min-w-[700px] px-6">
           {/* Time column */}
           <div className="grid border-r">
-            <div className="p-2 text-sm text-muted-foreground border-b flex items-center justify-center h-[77px]">Time</div>
+            <div className="p-2 text-sm text-muted-foreground border-b flex items-center justify-center h-[77px]"></div>
             {timeSlots.map(time => (
               <div key={time} className="p-2 text-sm text-muted-foreground text-right border-b h-20 flex items-center justify-end pr-4">
                 {time}
