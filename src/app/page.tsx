@@ -133,14 +133,14 @@ function AppSidebar() {
         </div>
       </SidebarFooter>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Create New Meeting</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">Book a Meeting</DialogTitle>
             <DialogDescription>
-              Fill in the details to book a new meeting.
+             Schedule your next meeting with smart conflict detection
             </DialogDescription>
           </DialogHeader>
-          <div className="px-1 py-4">
+          <div className="py-4">
             <MeetingBookingForm />
           </div>
         </DialogContent>
@@ -174,14 +174,14 @@ function Header() {
         </Button>
       </header>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Create New Meeting</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">Book a Meeting</DialogTitle>
             <DialogDescription>
-              Fill in the details to book a new meeting.
+              Schedule your next meeting with smart conflict detection
             </DialogDescription>
           </DialogHeader>
-          <div className="px-1 py-4">
+          <div className="py-4">
             <MeetingBookingForm />
           </div>
         </DialogContent>
