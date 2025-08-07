@@ -29,7 +29,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
   }, [meeting.startTime, meeting.endTime]);
 
   return (
-    <Card className="overflow-hidden shadow-soft text-white" style={{background: 'linear-gradient(to right, #4f46e5, #7c3aed)'}}>
+    <Card className="overflow-hidden shadow-soft text-white" style={{background: 'linear-gradient(to right, #f97316, #facc15)'}}>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-lg font-semibold flex items-center gap-2">
             <Clock className="w-5 h-5 text-white/80" />
