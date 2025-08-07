@@ -90,17 +90,6 @@ function AppSidebar({
               Dashboard
             </SidebarMenuButton>
           </SidebarMenuItem>
-           <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Book Meeting"
-              href="#"
-              isActive={currentView === 'book'}
-              onClick={() => handleMenuClick('book')}
-            >
-              <Plus />
-              Book Meeting
-            </SidebarMenuButton>
-          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Calendar"
