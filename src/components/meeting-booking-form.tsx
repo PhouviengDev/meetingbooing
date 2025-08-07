@@ -46,7 +46,6 @@ import { TimePicker } from './time-picker';
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "A title is required." }),
-  meetingType: z.string().min(1, { message: "Meeting type is required." }),
   startTime: z.date({ required_error: "A start time is required." }),
   endTime: z.date({ required_error: "An end time is required." }),
   description: z.string().optional(),
@@ -73,7 +72,6 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       attendees: [],
       startTime: selectedDateTime || new Date(),
       endTime: selectedDateTime ? addHours(selectedDateTime, 1) : addHours(new Date(), 1),
-      meetingType: "team-meeting",
       presenter: "user1@example.com",
       coordinator: "user1@example.com",
       room: "andromeda"
@@ -96,7 +94,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
     try {
       const result = await conflictFreeSchedule({
         meetingSize: values.attendees.length,
-        meetingType: values.meetingType,
+        meetingType: values.title, // Use title as meeting type
         preferredSlotStart: values.startTime.toISOString(),
         preferredSlotEnd: values.endTime.toISOString(),
         attendees: values.attendees,
@@ -116,6 +114,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
           description: `Room ${result.recommendedRoom} booked from ${format(new Date(result.startTime), 'p')} to ${format(new Date(result.endTime), 'p')}.`,
         });
         form.reset();
+        onCancel();
       }
     } catch (error) {
       console.error(error);
@@ -157,30 +156,6 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                             <SelectItem value="Vice Chairman Committee">Vice Chairman Committee</SelectItem>
                             <SelectItem value="Director Committee">Director Committee</SelectItem>
                             <SelectItem value="Department and Section Committee">Department and Section Committee</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="meetingType"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Meeting Type *</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select meeting type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="presentation">Presentation</SelectItem>
-                            <SelectItem value="team-meeting">Team Meeting</SelectItem>
-                            <SelectItem value="workshop">Workshop</SelectItem>
-                            <SelectItem value="1-on-1">1-on-1</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -428,3 +403,5 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         </Form>
   );
 }
+
+    

@@ -182,7 +182,6 @@ export default function Home() {
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView onSlotClick={handleSlotClick} />}
           {currentView === 'rooms' && <RoomsView />}
-          {currentView === 'book' && <MeetingBookingForm selectedDateTime={selectedDateTime} onCancel={closeDialog} />}
         </main>
          <Button
           onClick={handleBookMeetingClick}
@@ -193,7 +192,7 @@ export default function Home() {
           <span className="sr-only">Create Meeting</span>
         </Button>
       </SidebarInset>
-       <Dialog open={isDialogOpen} onOpenChange={closeDialog}>
+       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">Book a Meeting</DialogTitle>
@@ -209,3 +208,5 @@ export default function Home() {
     </SidebarProvider>
   );
 }
+
+    
