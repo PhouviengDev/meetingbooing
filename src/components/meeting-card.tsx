@@ -2,15 +2,17 @@
 "use client";
 
 import type { Meeting } from '@/lib/types';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import {
-  Building,
+  Clock,
+  MapPin,
   Users,
+  User,
 } from 'lucide-react';
 import React from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
-
+import { Button } from './ui/button';
+import { Badge } from './ui/badge';
+import { Card, CardContent } from './ui/card';
 
 interface MeetingCardProps {
   meeting: Meeting;
@@ -18,48 +20,56 @@ interface MeetingCardProps {
 
 export default function MeetingCard({ meeting }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
+  const [duration, setDuration] = React.useState('');
   
   React.useEffect(() => {
-    setMeetingTime(`${format(new Date(meeting.startTime), 'p')} - ${format(
-      new Date(meeting.endTime),
-      'p'
-    )}`);
+    const startTime = new Date(meeting.startTime);
+    const endTime = new Date(meeting.endTime);
+    setMeetingTime(`${format(startTime, 'p')} - ${format(endTime, 'p')}`);
+    setDuration(formatDistanceToNow(startTime, { addSuffix: false }));
   }, [meeting.startTime, meeting.endTime]);
 
   return (
-    <div className="flex items-center gap-4 p-4 rounded-lg hover:bg-muted/50">
-        <div className="flex-1 space-y-1">
-            <p className="font-semibold">{meeting.title}</p>
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                <span>{meetingTime}</span>
-                <span>
-                    <Building className="inline-block h-4 w-4 mr-1" />
-                    {meeting.room.name}
-                </span>
-                 <span className="flex items-center">
-                    <Users className="inline-block h-4 w-4 mr-1" />
-                    {meeting.attendees.length} attendees
-                </span>
+    <Card className="overflow-hidden">
+        <CardContent className="p-6">
+            <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-purple-600 border-purple-200 bg-purple-50">{meeting.type}</Badge>
+                    <Badge variant="outline" className="text-yellow-600 border-yellow-200 bg-yellow-50">upcoming</Badge>
+                </div>
+                <span className="text-sm text-muted-foreground">{duration}</span>
             </div>
-        </div>
-         <div className="flex items-center -space-x-2">
-            <TooltipProvider>
-                {meeting.attendees.map((attendee, index) => (
-                    <Tooltip key={index}>
-                        <TooltipTrigger asChild>
-                            <Avatar className="h-8 w-8 border-2 border-background">
-                                <AvatarImage src={attendee.avatarUrl} alt={attendee.name} />
-                                <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>{attendee.name}</p>
-                        </TooltipContent>
-                    </Tooltip>
-                ))}
-            </TooltipProvider>
-        </div>
-    </div>
+
+            <div className="space-y-2 mb-6">
+                <h3 className="text-xl font-bold">{meeting.title}</h3>
+                <p className="text-muted-foreground">{meeting.description}</p>
+            </div>
+
+            <div className="space-y-3 text-sm text-foreground">
+                <div className="flex items-center gap-3">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    <span>{meetingTime}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                    <MapPin className="h-4 w-4 text-muted-foreground" />
+                    <span>{meeting.room.name}</span>
+                </div>
+                 <div className="flex items-center gap-3">
+                    <Users className="h-4 w-4 text-muted-foreground" />
+                    <span>{meeting.attendees.length} attendees</span>
+                </div>
+                 <div className="flex items-center gap-3">
+                    <User className="h-4 w-4 text-muted-foreground" />
+                    <span>Presenter: {meeting.presenter}</span>
+                </div>
+            </div>
+
+            <div className="mt-6 pt-6 border-t flex justify-end gap-2">
+                <Button variant="ghost">Edit</Button>
+                <Button variant="link" className="text-red-600">Cancel</Button>
+            </div>
+        </CardContent>
+    </Card>
 
   );
 }

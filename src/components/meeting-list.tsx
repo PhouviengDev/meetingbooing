@@ -9,18 +9,21 @@ const now = new Date(2025, 7, 6, 10, 0, 0); // Using a fixed date: Aug 6, 2025 1
 export const mockMeetings: Meeting[] = [
   {
     id: '1',
-    title: 'Quarterly Business Review',
+    title: 'Q4 Strategic Planning Session',
+    description: 'Quarterly strategic planning session to review progress and set goals for Q4.',
     startTime: new Date(now.getTime()).toISOString(), // 10:00 AM
-    endTime: new Date(now.getTime() + 1 * 60 * 60 * 1000).toISOString(), // 11:00 AM
-    room: { id: 'C1', name: 'Collaboration Hub' },
+    endTime: new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString(), // 12:00 PM
+    room: { id: 'B1', name: 'Boardroom A' },
     attendees: [
       { name: 'Alice', avatarUrl: 'https://i.pravatar.cc/150?u=alice' },
       { name: 'Bob', avatarUrl: 'https://i.pravatar.cc/150?u=bob' },
       { name: 'Charlie', avatarUrl: 'https://i.pravatar.cc/150?u=charlie' },
+      { name: 'David', avatarUrl: 'https://i.pravatar.cc/150?u=david' },
     ],
     coordinator: 'Alice',
-    isOnlineMeeting: true,
-    joinUrl: 'https://meet.google.com/xyz-abc-def',
+    presenter: 'John Doe',
+    type: 'Chairman',
+    isOnlineMeeting: false,
   }
 ];
 
@@ -29,7 +32,7 @@ export default function MeetingList() {
   const meetings = mockMeetings;
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-4">
       {meetings.length > 0 ? (
         meetings.map((meeting) => (
           <MeetingCard key={meeting.id} meeting={meeting} />

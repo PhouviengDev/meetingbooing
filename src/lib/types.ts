@@ -23,11 +23,14 @@ export interface Room {
 export interface Meeting {
   id: string;
   title: string;
+  description: string;
   startTime: string;
   endTime:string;
   room: Room;
   attendees: Attendee[];
   coordinator: string;
+  presenter: string;
+  type: string;
   isOnlineMeeting: boolean;
   joinUrl?: string;
 }
