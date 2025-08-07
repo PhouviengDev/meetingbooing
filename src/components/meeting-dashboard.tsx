@@ -18,22 +18,21 @@ function StatCard({
   title,
   value,
   icon,
-  color,
+  gradient,
 }: {
   title: string;
   value: number;
   icon: React.ReactNode;
-  color: string;
+  gradient: string;
 }) {
   return (
-    <Card className="flex items-center p-4">
+    <Card className="p-4 flex items-center bg-card border-border/50" style={{ backgroundImage: gradient }}>
       <div className="flex-1">
-        <p className="text-sm text-muted-foreground">{title}</p>
-        <p className="text-2xl font-bold">{value}</p>
+        <p className="text-sm text-foreground/80">{title}</p>
+        <p className="text-2xl font-bold text-foreground">{value}</p>
       </div>
       <div
-        className="flex h-10 w-10 items-center justify-center rounded-lg"
-        style={{ backgroundColor: color }}
+        className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10"
       >
         {icon}
       </div>
@@ -49,30 +48,30 @@ export default function MeetingDashboard() {
           title="Today's Meetings"
           value={1}
           icon={<CalendarCheck2 className="text-white" />}
-          color="#8B5CF6"
+          gradient="linear-gradient(to right, #8B5CF6, #EC4899)"
         />
         <StatCard
           title="This Week"
           value={1}
           icon={<CalendarClock className="text-white" />}
-          color="#EC4899"
+          gradient="linear-gradient(to right, #EC4899, #F59E0B)"
         />
         <StatCard
           title="Active Rooms"
           value={5}
           icon={<Users className="text-white" />}
-          color="#10B981"
+          gradient="linear-gradient(to right, #10B981, #3B82F6)"
         />
         <StatCard
           title="In Progress"
           value={1}
           icon={<AlarmClock className="text-white" />}
-          color="#F59E0B"
+          gradient="linear-gradient(to right, #F59E0B, #EF4444)"
         />
       </div>
 
       <div className="lg:col-span-2">
-        <Card>
+        <Card className="bg-card/50">
           <CardHeader>
             <CardTitle>Today's Meetings</CardTitle>
           </CardHeader>
@@ -83,7 +82,7 @@ export default function MeetingDashboard() {
       </div>
 
       <div className="space-y-6 lg:col-span-1">
-        <Card>
+        <Card className="bg-card/50">
           <CardHeader>
             <CardTitle>Upcoming</CardTitle>
           </CardHeader>
