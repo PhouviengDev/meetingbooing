@@ -29,23 +29,23 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
   }, [meeting.startTime, meeting.endTime]);
 
   return (
-    <Card className="overflow-hidden shadow-soft">
+    <Card className="overflow-hidden shadow-soft text-white" style={{background: 'linear-gradient(to right, #4f46e5, #7c3aed)'}}>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-lg font-semibold flex items-center gap-2">
-            <Clock className="w-5 h-5 text-muted-foreground" />
+            <Clock className="w-5 h-5 text-white/80" />
             Today's Meetings
         </CardTitle>
-        <Button variant="ghost" size="icon">
-            <RefreshCw className="w-5 h-5 text-muted-foreground"/>
+        <Button variant="ghost" size="icon" className="text-white/80 hover:text-white hover:bg-white/10">
+            <RefreshCw className="w-5 h-5"/>
         </Button>
       </CardHeader>
         <CardContent className="p-6 pt-0">
             <div className="space-y-2 mb-4">
-                <h3 className="text-lg font-semibold text-foreground">{meeting.title}</h3>
-                <p className="text-sm text-muted-foreground">{meeting.description}</p>
+                <h3 className="text-lg font-semibold text-white">{meeting.title}</h3>
+                <p className="text-sm text-white/80">{meeting.description}</p>
             </div>
 
-            <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
+            <div className="flex items-center justify-between text-sm text-white/80 mb-4">
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4" />
@@ -60,7 +60,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                     <span>{meeting.attendees.length} attendees</span>
                 </div>
               </div>
-               <Badge variant="outline" className="font-medium bg-purple-100 text-purple-700 border-purple-200">{meeting.type}</Badge>
+               <Badge variant="outline" className="font-medium bg-white/20 text-white border-white/30">{meeting.type}</Badge>
             </div>
         </CardContent>
     </Card>
