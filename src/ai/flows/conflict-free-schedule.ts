@@ -57,38 +57,22 @@ const checkRoomAvailability = ai.defineTool(
     
     const meetingsRef = collection(db, 'meetings');
     
-    // To avoid composite indexes, we perform two separate queries.
-    // Query 1: Find meetings that start during the requested slot.
-    const startConflictQuery = query(
-      meetingsRef,
-      where('room.id', '==', roomId),
-      where('startTime', '>=', startTimestamp),
-      where('startTime', '<', endTimestamp)
-    );
-    
-    // Query 2: Find meetings that end during the requested slot (but don't start in it).
-    const endConflictQuery = query(
-      meetingsRef,
-      where('room.id', '==', roomId),
-      where('endTime', '>', startTimestamp),
-      where('endTime', '<=', endTimestamp)
-    );
-
-    // Query 3: Find meetings that completely encompass the requested slot.
-     const overlapConflictQuery = query(
+    // We can't use a range filter on more than one field. So we check for overlaps.
+    const roomConflictQuery = query(
         meetingsRef,
         where('room.id', '==', roomId),
-        where('startTime', '<=', startTimestamp),
-        where('endTime', '>=', endTimestamp)
-      );
+        where('startTime', '<', endTimestamp),
+    );
 
-    const [startConflictSnapshot, endConflictSnapshot, overlapConflictSnapshot] = await Promise.all([
-        getDocs(startConflictQuery),
-        getDocs(endConflictQuery),
-        getDocs(overlapConflictQuery),
-    ]);
+    const roomConflictSnapshot = await getDocs(roomConflictQuery);
+    const conflictingMeetings = roomConflictSnapshot.docs.map(doc => doc.data());
 
-    if (!startConflictSnapshot.empty || !endConflictSnapshot.empty || !overlapConflictSnapshot.empty) {
+    const roomIsBooked = conflictingMeetings.some(meeting => {
+        const meetingEndTime = (meeting.endTime as Timestamp).toDate();
+        return meetingEndTime > startTimestamp.toDate();
+    });
+
+    if (roomIsBooked) {
       return {
         isAvailable: false,
         conflictDetails: 'The selected room is already booked for the chosen time slot.',
@@ -97,27 +81,31 @@ const checkRoomAvailability = ai.defineTool(
     
     // Check for attendee conflicts
     if (attendees.length > 0) {
-        const attendeeEmails = attendees.map(email => email);
-
         // We can't use a range filter on more than one field. So we check for overlaps.
         const attendeeConflictQuery = query(
             meetingsRef,
-            where('attendees', 'array-contains-any', attendeeEmails.map(e => ({email: e}))),
-            where('startTime', '<', endTimestamp),
-            where('endTime', '>', startTimestamp)
+            where('attendees', 'array-contains-any', attendees.map(email => ({email}))),
+            where('startTime', '<', endTimestamp)
         );
 
         const attendeeConflictSnapshot = await getDocs(attendeeConflictQuery);
 
-        if (!attendeeConflictSnapshot.empty) {
+        const conflictingAttendeeMeetings = attendeeConflictSnapshot.docs
+            .map(doc => doc.data())
+            .filter(meeting => {
+                const meetingEndTime = (meeting.endTime as Timestamp).toDate();
+                return meetingEndTime > startTimestamp.toDate();
+            });
+
+
+        if (conflictingAttendeeMeetings.length > 0) {
             // Find which attendee has a conflict
-            const conflictingMeetings = attendeeConflictSnapshot.docs.map(doc => doc.data());
             const conflictingAttendees = new Set<string>();
 
-            conflictingMeetings.forEach(meeting => {
+            conflictingAttendeeMeetings.forEach(meeting => {
                 meeting.attendees.forEach((attendee: {email: string, name: string}) => {
                     if (attendees.includes(attendee.email)) {
-                        conflictingAttendees.add(attendee.name);
+                        conflictingAttendees.add(attendee.name || attendee.email);
                     }
                 });
             });
