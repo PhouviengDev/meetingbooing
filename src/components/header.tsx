@@ -7,7 +7,7 @@ import { SidebarTrigger, useSidebar } from './ui/sidebar';
 import { Button } from './ui/button';
 import { Plus } from 'lucide-react';
 
-export default function Header() {
+export default function Header({ isMobile }: { isMobile: boolean }) {
   const [greeting, setGreeting] = useState('');
   const [currentDate, setCurrentDate] = useState('');
 
@@ -27,7 +27,7 @@ export default function Header() {
     <header className="bg-muted p-4 border-b">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-           <SidebarTrigger className="md:hidden" />
+           {isMobile && <SidebarTrigger />}
           <div>
             <h1 className="text-2xl font-bold">{greeting}</h1>
             <p className="text-muted-foreground">{currentDate}</p>

@@ -12,7 +12,8 @@ import {
   Settings,
   User,
   HomeIcon,
-  Users
+  Users,
+  Shield,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -42,6 +43,7 @@ import {
 import CalendarView from '@/components/calendar-view';
 import RoomsView from '@/components/rooms-view';
 import Header from '@/components/header';
+import AdminView from '@/components/admin-view';
 
 
 function AppSidebar({
@@ -112,6 +114,17 @@ function AppSidebar({
               Rooms
             </SidebarMenuButton>
           </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Admin"
+              href="#"
+              isActive={currentView === 'admin'}
+              onClick={() => handleMenuClick('admin')}
+            >
+              <Shield />
+              Admin
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
 
         <SidebarMenu className="mt-auto">
@@ -157,6 +170,17 @@ export default function Home() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  React.useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
 
   const handleBookMeetingClick = () => {
     setSelectedDateTime(new Date()); // Default to now if opened from header
@@ -177,11 +201,12 @@ export default function Home() {
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col">
-        <Header />
+         <Header isMobile={isMobile} />
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView onSlotClick={handleSlotClick} />}
           {currentView === 'rooms' && <RoomsView />}
+          {currentView === 'admin' && <AdminView />}
         </main>
          <Button
           onClick={handleBookMeetingClick}
@@ -208,5 +233,3 @@ export default function Home() {
     </SidebarProvider>
   );
 }
-
-    
