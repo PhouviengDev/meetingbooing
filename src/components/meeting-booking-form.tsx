@@ -14,7 +14,7 @@ import {
   Loader2,
   List,
 } from "lucide-react";
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import type { Room, Employee } from '@/lib/types';
 
 import { conflictFreeSchedule } from "@/ai/flows/conflict-free-schedule";
 import { TimePicker } from './time-picker';
@@ -65,6 +66,8 @@ interface MeetingBookingFormProps {
 
 export default function MeetingBookingForm({ selectedDateTime, onCancel }: MeetingBookingFormProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -75,11 +78,28 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       attendees: [],
       startTime: selectedDateTime || new Date(),
       endTime: selectedDateTime ? addHours(selectedDateTime, 1) : addHours(new Date(), 1),
-      presenter: "user1@example.com",
-      coordinator: "user1@example.com",
-      room: "Meeting Room Floor 2"
+      presenter: "",
+      coordinator: "",
+      room: ""
     },
   });
+
+  useEffect(() => {
+    const roomsUnsub = onSnapshot(collection(db, 'rooms'), (snapshot) => {
+      const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
+      setRooms(roomsData);
+    });
+
+    const employeesUnsub = onSnapshot(collection(db, 'employees'), (snapshot) => {
+      const employeesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Employee));
+      setEmployees(employeesData);
+    });
+
+    return () => {
+      roomsUnsub();
+      employeesUnsub();
+    }
+  }, []);
 
   const [startTime, endTime] = form.watch(['startTime', 'endTime']);
 
@@ -97,6 +117,16 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
+
+    const roomDetails = rooms.find(r => r.id === values.room) || { id: 'custom', name: values.room };
+
+    const meetingData = {
+      ...values,
+      room: roomDetails,
+      attendees: values.attendees.map(email => employees.find(e => e.email === email) || { name: email, avatarUrl: '' }),
+      startTime: values.startTime,
+      endTime: values.endTime
+    };
 
     try {
       const result = await conflictFreeSchedule({
@@ -116,10 +146,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         });
 
       } else {
-         await addDoc(collection(db, "meetings"), {
-          ...values,
-          createdAt: serverTimestamp()
-        });
+         await addDoc(collection(db, "meetings"), meetingData);
         
         toast({
           title: "Meeting Booked!",
@@ -322,11 +349,9 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="Meeting Room Floor 2">Meeting Room Floor 2</SelectItem>
-                            <SelectItem value="Meeting Room Floor 4">Meeting Room Floor 4</SelectItem>
-                            <SelectItem value="Meeting Room Floor 5">Meeting Room Floor 5</SelectItem>
-                            <SelectItem value="Meeting Room Floor 6">Meeting Room Floor 6</SelectItem>
-                            <SelectItem value="Meeting Room Floor 7">Meeting Room Floor 7</SelectItem>
+                             {rooms.map(room => (
+                              <SelectItem key={room.id} value={room.id}>{room.name}</SelectItem>
+                            ))}
                             <SelectItem value="Microsoft Teams Meeting">Microsoft Teams Meeting</SelectItem>
                           </SelectContent>
                         </Select>
@@ -356,8 +381,9 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="user1@example.com">User 1</SelectItem>
-                              <SelectItem value="user2@example.com">User 2</SelectItem>
+                               {employees.map(employee => (
+                                <SelectItem key={employee.id} value={employee.email}>{employee.name}</SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -377,8 +403,9 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                               <SelectItem value="user1@example.com">User 1</SelectItem>
-                              <SelectItem value="user2@example.com">User 2</SelectItem>
+                               {employees.map(employee => (
+                                <SelectItem key={employee.id} value={employee.email}>{employee.name}</SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -399,15 +426,15 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                             <SelectItem value="user1@example.com">User 1</SelectItem>
-                             <SelectItem value="user2@example.com">User 2</SelectItem>
-                             <SelectItem value="user3@example.com">User 3</SelectItem>
+                             {employees.map(employee => (
+                                <SelectItem key={employee.id} value={employee.email}>{employee.name}</SelectItem>
+                              ))}
                           </SelectContent>
                         </Select>
                          <div className="flex flex-wrap gap-2 pt-2">
                           {field.value.map((attendee) => (
                             <div key={attendee} className="flex items-center gap-2 bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-sm">
-                              {attendee}
+                              {employees.find(e => e.email === attendee)?.name || attendee}
                               <button type="button" onClick={() => field.onChange(field.value.filter(a => a !== attendee))} className="text-muted-foreground hover:text-foreground">
                                 &times;
                               </button>

@@ -1,7 +1,9 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { collection, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import {
   Table,
   TableBody,
@@ -27,39 +29,41 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import EditEmployeeForm from './edit-employee-form';
+import { useToast } from '@/hooks/use-toast';
 
-const mockEmployees: Employee[] = [
-  {
-    id: '1',
-    name: 'Alice Johnson',
-    email: 'alice.j@example.com',
-  },
-  {
-    id: '2',
-    name: 'Bob Williams',
-    email: 'bob.w@example.com',
-  },
-  {
-    id: '3',
-    name: 'Charlie Brown',
-    email: 'charlie.b@example.com',
-  },
-  {
-    id: '4',
-    name: 'David Miller',
-    email: 'david.m@example.com',
-  },
-];
 
 export default function ManageEmployeesTable() {
-  const [employees, setEmployees] = React.useState<Employee[]>(mockEmployees);
+  const [employees, setEmployees] = useState<Employee[]>([]);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [selectedEmployee, setSelectedEmployee] = React.useState<Employee | null>(null);
+  const { toast } = useToast();
 
-  const handleDelete = (employeeId: string) => {
-    // In a real app, you'd also call a function to delete from Firestore
-    setEmployees(employees.filter(employee => employee.id !== employeeId));
-    console.log(`Deleted employee ${employeeId}`);
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'employees'), (snapshot) => {
+      const employeesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Employee));
+      setEmployees(employeesData);
+    });
+    return () => unsubscribe();
+  }, []);
+
+
+  const handleDelete = async (employeeId: string) => {
+    if (window.confirm('Are you sure you want to delete this employee?')) {
+      try {
+        await deleteDoc(doc(db, 'employees', employeeId));
+        toast({
+          title: 'Employee Deleted',
+          description: 'The employee has been successfully deleted.',
+        });
+      } catch (error) {
+        console.error('Error deleting employee: ', error);
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Could not delete the employee.',
+        });
+      }
+    }
   };
 
   const handleEditClick = (employee: Employee) => {
@@ -67,9 +71,7 @@ export default function ManageEmployeesTable() {
     setIsEditDialogOpen(true);
   };
 
-  const handleEditSuccess = (updatedEmployee: Employee) => {
-    // In a real app, you'd also call a function to update in Firestore
-    setEmployees(employees.map(employee => employee.id === updatedEmployee.id ? updatedEmployee : employee));
+  const handleEditSuccess = () => {
     setIsEditDialogOpen(false);
     setSelectedEmployee(null);
   };

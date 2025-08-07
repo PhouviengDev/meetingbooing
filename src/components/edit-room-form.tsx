@@ -4,6 +4,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -37,7 +39,7 @@ type EditRoomFormValues = z.infer<typeof formSchema>;
 
 interface EditRoomFormProps {
   room: Room;
-  onSuccess: (room: Room) => void;
+  onSuccess: () => void;
   onCancel: () => void;
 }
 
@@ -54,22 +56,36 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
     },
   });
 
-  function onSubmit(data: EditRoomFormValues) {
-    const updatedAmenities = data.amenities
-      ? data.amenities.split(',').map(amenity => ({ name: amenity.trim(), icon: 'Clipboard' })) // Default icon
-      : [];
+  async function onSubmit(data: EditRoomFormValues) {
+    try {
+      const roomRef = doc(db, 'rooms', room.id);
 
-    const updatedRoom: Room = {
-      ...room,
-      ...data,
-      amenities: updatedAmenities,
-    };
-    
-    toast({
-      title: "Room Updated!",
-      description: `The room "${data.name}" has been successfully updated.`,
-    });
-    onSuccess(updatedRoom);
+      const updatedAmenities = data.amenities
+        ? data.amenities.split(',').map(amenity => ({ name: amenity.trim(), icon: 'Clipboard' })) // Default icon
+        : [];
+
+      const updatedRoomData = {
+        name: data.name,
+        capacity: data.capacity,
+        location: data.location,
+        amenities: updatedAmenities,
+      };
+
+      await updateDoc(roomRef, updatedRoomData);
+      
+      toast({
+        title: "Room Updated!",
+        description: `The room "${data.name}" has been successfully updated.`,
+      });
+      onSuccess();
+    } catch (error) {
+       console.error("Error updating room: ", error);
+       toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not update the room. Please try again.",
+      });
+    }
   }
 
   return (

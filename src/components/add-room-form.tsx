@@ -4,6 +4,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { collection, addDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -36,7 +38,7 @@ const formSchema = z.object({
 type AddRoomFormValues = z.infer<typeof formSchema>;
 
 interface AddRoomFormProps {
-  onSuccess: (room: Omit<Room, 'id'>) => void;
+  onSuccess: () => void;
   onCancel: () => void;
 }
 
@@ -53,21 +55,34 @@ export default function AddRoomForm({ onSuccess, onCancel }: AddRoomFormProps) {
     },
   });
 
-  function onSubmit(data: AddRoomFormValues) {
-    const newAmenities = data.amenities
-      ? data.amenities.split(',').map(amenity => ({ name: amenity.trim(), icon: 'Clipboard' })) // Default icon
-      : [];
+  async function onSubmit(data: AddRoomFormValues) {
+    try {
+      const newAmenities = data.amenities
+        ? data.amenities.split(',').map(amenity => ({ name: amenity.trim(), icon: 'Clipboard' })) // Default icon
+        : [];
 
-    const newRoom = {
-      ...data,
-      amenities: newAmenities,
-    };
-    
-    toast({
-      title: "Room Added!",
-      description: `The room "${data.name}" has been successfully created.`,
-    });
-    onSuccess(newRoom);
+      const newRoomData = {
+        name: data.name,
+        capacity: data.capacity,
+        location: data.location,
+        amenities: newAmenities,
+      };
+
+      await addDoc(collection(db, "rooms"), newRoomData);
+
+      toast({
+        title: "Room Added!",
+        description: `The room "${data.name}" has been successfully created.`,
+      });
+      onSuccess();
+    } catch (error) {
+      console.error("Error adding room: ", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not add the room. Please try again.",
+      });
+    }
   }
 
   return (

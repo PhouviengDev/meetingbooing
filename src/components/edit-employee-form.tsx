@@ -4,6 +4,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -31,7 +33,7 @@ type EditEmployeeFormValues = z.infer<typeof formSchema>;
 
 interface EditEmployeeFormProps {
   employee: Employee;
-  onSuccess: (employee: Employee) => void;
+  onSuccess: () => void;
   onCancel: () => void;
 }
 
@@ -46,17 +48,24 @@ export default function EditEmployeeForm({ employee, onSuccess, onCancel }: Edit
     },
   });
 
-  function onSubmit(data: EditEmployeeFormValues) {
-    const updatedEmployee: Employee = {
-      ...employee,
-      ...data,
-    };
-    
-    toast({
-      title: "Employee Updated!",
-      description: `The details for "${data.name}" have been successfully updated.`,
-    });
-    onSuccess(updatedEmployee);
+  async function onSubmit(data: EditEmployeeFormValues) {
+    try {
+      const employeeRef = doc(db, 'employees', employee.id);
+      await updateDoc(employeeRef, data);
+      
+      toast({
+        title: "Employee Updated!",
+        description: `The details for "${data.name}" have been successfully updated.`,
+      });
+      onSuccess();
+    } catch (error) {
+      console.error("Error updating employee: ", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not update the employee. Please try again.",
+      });
+    }
   }
 
   return (

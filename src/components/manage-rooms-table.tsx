@@ -1,7 +1,9 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { collection, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import {
   Table,
   TableBody,
@@ -27,49 +29,39 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import EditRoomForm from './edit-room-form';
-
-const mockRooms: Room[] = [
-  {
-    id: '1',
-    name: 'Collaboration Hub',
-    capacity: 8,
-    location: 'Floor 3, Center',
-  },
-  {
-    id: '2',
-    name: 'Executive Boardroom',
-    capacity: 20,
-    location: 'Floor 10, West Wing',
-  },
-  {
-    id: '3',
-    name: 'Innovation Lab',
-    capacity: 12,
-    location: 'Floor 5, East Wing',
-  },
-  {
-    id: '4',
-    name: 'Quick Sync',
-    capacity: 4,
-    location: 'Floor 7, Pod Area',
-  },
-  {
-    id: '5',
-    name: 'Training Center',
-    capacity: 30,
-    location: 'Floor 2, South Wing',
-  },
-];
+import { useToast } from '@/hooks/use-toast';
 
 export default function ManageRoomsTable() {
-  const [rooms, setRooms] = React.useState<Room[]>(mockRooms);
-  const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
-  const [selectedRoom, setSelectedRoom] = React.useState<Room | null>(null);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
+  const { toast } = useToast();
 
-  const handleDelete = (roomId: string) => {
-    // In a real app, you'd also call a function to delete from Firestore
-    setRooms(rooms.filter(room => room.id !== roomId));
-    console.log(`Deleted room ${roomId}`);
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'rooms'), (snapshot) => {
+      const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
+      setRooms(roomsData);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleDelete = async (roomId: string) => {
+    if (window.confirm('Are you sure you want to delete this room?')) {
+      try {
+        await deleteDoc(doc(db, 'rooms', roomId));
+        toast({
+          title: 'Room Deleted',
+          description: 'The room has been successfully deleted.',
+        });
+      } catch (error) {
+        console.error('Error deleting room: ', error);
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Could not delete the room.',
+        });
+      }
+    }
   };
 
   const handleEditClick = (room: Room) => {
@@ -77,9 +69,7 @@ export default function ManageRoomsTable() {
     setIsEditDialogOpen(true);
   };
 
-  const handleEditSuccess = (updatedRoom: Room) => {
-    // In a real app, you'd also call a function to update in Firestore
-    setRooms(rooms.map(room => room.id === updatedRoom.id ? updatedRoom : room));
+  const handleEditSuccess = () => {
     setIsEditDialogOpen(false);
     setSelectedRoom(null);
   };

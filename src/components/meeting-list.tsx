@@ -1,7 +1,12 @@
 
-import React from 'react';
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import MeetingCard from './meeting-card';
 import type { Meeting } from '@/lib/types';
+import { Skeleton } from './ui/skeleton';
 
 // Using static dates to prevent hydration errors.
 // In a real app, this data would be fetched from a server.
@@ -27,9 +32,39 @@ export const mockMeetings: Meeting[] = [
   }
 ];
 
+
 export default function MeetingList() {
-  // In a real app, this would come from props or a data fetching hook
-  const meetings = mockMeetings;
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const q = query(collection(db, "meetings"), orderBy("startTime", "desc"));
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const meetingsData: Meeting[] = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        meetingsData.push({
+          id: doc.id,
+          ...data,
+          // Firestore timestamps need to be converted to strings for the component
+          startTime: data.startTime?.toDate?.().toISOString() || new Date().toISOString(),
+          endTime: data.endTime?.toDate?.().toISOString() || new Date().toISOString(),
+        } as Meeting);
+      });
+      setMeetings(meetingsData);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
