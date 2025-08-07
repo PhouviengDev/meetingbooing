@@ -26,10 +26,10 @@ function StatCard({
   gradient: string;
 }) {
   return (
-    <Card className="p-4 flex items-center text-white border-border/50" style={{ backgroundImage: gradient }}>
+    <Card className="p-4 flex items-center text-white shadow-soft" style={{ background: gradient }}>
       <div className="flex-1">
-        <p className="text-sm text-white/80">{title}</p>
-        <p className="text-2xl font-bold">{value}</p>
+        <p className="text-sm font-medium text-white/90">{title}</p>
+        <p className="text-3xl font-bold">{value}</p>
       </div>
       <div
         className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/20"
@@ -48,32 +48,32 @@ export default function MeetingDashboard() {
           title="Today's Meetings"
           value={1}
           icon={<CalendarCheck2 className="text-white" />}
-          gradient="linear-gradient(to right, #8B5CF6, #EC4899)"
+          gradient="linear-gradient(to right, #6D28D9, #A78BFA)"
         />
         <StatCard
           title="This Week"
           value={1}
           icon={<CalendarClock className="text-white" />}
-          gradient="linear-gradient(to right, #EC4899, #F59E0B)"
+          gradient="linear-gradient(to right, #DB2777, #F9A8D4)"
         />
         <StatCard
           title="Active Rooms"
           value={5}
           icon={<Users className="text-white" />}
-          gradient="linear-gradient(to right, #10B981, #3B82F6)"
+          gradient="linear-gradient(to right, #059669, #6EE7B7)"
         />
         <StatCard
           title="In Progress"
           value={1}
           icon={<AlarmClock className="text-white" />}
-          gradient="linear-gradient(to right, #F59E0B, #EF4444)"
+          gradient="linear-gradient(to right, #D97706, #FBBF24)"
         />
       </div>
 
       <div className="lg:col-span-2">
-        <Card>
+        <Card className="shadow-soft">
           <CardHeader>
-            <CardTitle>Today's Meetings</CardTitle>
+            <CardTitle className="text-2xl font-bold">Today's Meetings</CardTitle>
           </CardHeader>
           <CardContent>
             <MeetingList />
@@ -82,9 +82,9 @@ export default function MeetingDashboard() {
       </div>
 
       <div className="space-y-6 lg:col-span-1">
-        <Card>
+        <Card className="shadow-soft">
           <CardHeader>
-            <CardTitle>Upcoming</CardTitle>
+            <CardTitle className="text-2xl font-bold">Upcoming</CardTitle>
           </CardHeader>
           <CardContent className="text-center text-muted-foreground">
             <CalendarCheck2 className="mx-auto mb-2 size-8" />

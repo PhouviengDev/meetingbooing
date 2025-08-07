@@ -30,36 +30,36 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
   }, [meeting.startTime, meeting.endTime]);
 
   return (
-    <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-card to-secondary/50">
+    <Card className="overflow-hidden shadow-soft">
         <CardContent className="p-6">
             <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-primary border-primary/50 bg-primary/10">{meeting.type}</Badge>
-                    <Badge variant="outline" className="text-amber-400 border-amber-400/30 bg-amber-400/10">Upcoming</Badge>
+                    <Badge variant="outline">{meeting.type}</Badge>
+                    <Badge variant="secondary">Upcoming</Badge>
                 </div>
                 <span className="text-sm text-muted-foreground">{duration}</span>
             </div>
 
             <div className="space-y-2 mb-6">
-                <h3 className="text-xl font-bold text-primary">{meeting.title}</h3>
+                <h3 className="text-2xl font-bold text-foreground">{meeting.title}</h3>
                 <p className="text-muted-foreground">{meeting.description}</p>
             </div>
 
             <div className="space-y-3 text-sm text-foreground">
                 <div className="flex items-center gap-3">
-                    <Clock className="h-4 w-4 text-primary" />
+                    <Clock className="h-4 w-4 text-muted-foreground" />
                     <span>{meetingTime}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                    <MapPin className="h-4 w-4 text-primary" />
+                    <MapPin className="h-4 w-4 text-muted-foreground" />
                     <span>{meeting.room.name}</span>
                 </div>
                  <div className="flex items-center gap-3">
-                    <User className="h-4 w-4 text-primary" />
+                    <User className="h-4 w-4 text-muted-foreground" />
                     <span>Presenter: {meeting.presenter}</span>
                 </div>
                  <div className="flex items-center gap-3">
-                    <Users className="h-4 w-4 text-primary" />
+                    <Users className="h-4 w-4 text-muted-foreground" />
                     <span>{meeting.attendees.length} attendees</span>
                 </div>
             </div>
