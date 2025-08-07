@@ -37,14 +37,14 @@ export default function AdminView() {
           <p className="text-muted-foreground">Manage your rooms and settings.</p>
         </header>
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <CardTitle>Manage Rooms</CardTitle>
               <CardDescription>
                 Here you can view, add, edit, or delete meeting rooms.
               </CardDescription>
             </div>
-            <Button onClick={() => setIsAddRoomDialogOpen(true)} size="sm">
+            <Button onClick={() => setIsAddRoomDialogOpen(true)} size="sm" className="w-full md:w-auto">
               <Plus className="mr-2 h-4 w-4" />
               Add Room
             </Button>
@@ -55,14 +55,14 @@ export default function AdminView() {
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <CardTitle>Manage Employees</CardTitle>
               <CardDescription>
                 Here you can view employee information.
               </CardDescription>
             </div>
-             <Button onClick={() => setIsAddEmployeeDialogOpen(true)} size="sm">
+             <Button onClick={() => setIsAddEmployeeDialogOpen(true)} size="sm" className="w-full md:w-auto">
               <Plus className="mr-2 h-4 w-4" />
               Add Employee
             </Button>
