@@ -26,7 +26,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -53,17 +52,11 @@ function AppSidebar({
   setCurrentView: (view: string) => void;
 }) {
   const { setOpenMobile } = useSidebar();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const handleMenuClick = (view: string) => {
     setCurrentView(view);
     setOpenMobile(false);
   };
-
-  const handleBookingClick = () => {
-    setIsDialogOpen(true);
-    setOpenMobile(false);
-  }
 
   return (
     <Sidebar
@@ -94,16 +87,6 @@ function AppSidebar({
             >
               <LayoutDashboard />
               Dashboard
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Book Meeting"
-              href="#"
-              onClick={handleBookingClick}
-            >
-              <Plus />
-              Book Meeting
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
@@ -165,7 +148,26 @@ function AppSidebar({
           </Button>
         </div>
       </SidebarFooter>
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+    </Sidebar>
+  );
+}
+
+export default function Home() {
+  const [currentView, setCurrentView] = useState('dashboard');
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  return (
+    <SidebarProvider>
+      <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
+      <SidebarInset className="flex flex-col bg-background">
+        <Header onBookMeetingClick={() => setIsDialogOpen(true)} />
+        <main className="flex-1 overflow-auto p-6">
+          {currentView === 'dashboard' && <MeetingDashboard />}
+          {currentView === 'calendar' && <CalendarView />}
+          {currentView === 'rooms' && <RoomsView />}
+        </main>
+      </SidebarInset>
+       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">Book a Meeting</DialogTitle>
@@ -178,24 +180,6 @@ function AppSidebar({
           </div>
         </DialogContent>
       </Dialog>
-    </Sidebar>
-  );
-}
-
-export default function Home() {
-  const [currentView, setCurrentView] = useState('dashboard');
-
-  return (
-    <SidebarProvider>
-      <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
-      <SidebarInset className="flex flex-col bg-background">
-        <Header />
-        <main className="flex-1 overflow-auto p-6">
-          {currentView === 'dashboard' && <MeetingDashboard />}
-          {currentView === 'calendar' && <CalendarView />}
-          {currentView === 'rooms' && <RoomsView />}
-        </main>
-      </SidebarInset>
     </SidebarProvider>
   );
 }

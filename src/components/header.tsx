@@ -4,9 +4,10 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { SidebarTrigger, useSidebar } from './ui/sidebar';
-import { cn } from '@/lib/utils';
+import { Button } from './ui/button';
+import { Plus } from 'lucide-react';
 
-export default function Header() {
+export default function Header({ onBookMeetingClick }: { onBookMeetingClick: () => void }) {
   const [greeting, setGreeting] = useState('');
   const [currentDate, setCurrentDate] = useState('');
   const { isMobile } = useSidebar();
@@ -33,6 +34,10 @@ export default function Header() {
             <p className="text-muted-foreground">{currentDate}</p>
           </div>
         </div>
+        <Button onClick={onBookMeetingClick}>
+          <Plus className="mr-2 h-4 w-4" />
+          Book Meeting
+        </Button>
       </div>
     </header>
   );
