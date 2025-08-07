@@ -170,44 +170,6 @@ function AppSidebar({
   );
 }
 
-function Header() {
-  const [date, setDate] = useState('');
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  React.useEffect(() => {
-    setDate(new Date().toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    }));
-  }, []);
-
-  return (
-    <>
-      <header className="flex h-16 items-center justify-between px-6">
-        <div>
-          <h1 className="text-2xl font-bold">Good Morning</h1>
-          <p className="text-muted-foreground">{date}</p>
-        </div>
-      </header>
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-bold">Book a Meeting</DialogTitle>
-            <DialogDescription>
-              Schedule your next meeting with smart conflict detection
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4">
-            <MeetingBookingForm />
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
-
 export default function Home() {
   const [currentView, setCurrentView] = useState('dashboard');
 
@@ -215,7 +177,6 @@ export default function Home() {
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col bg-background">
-        <Header />
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView />}
