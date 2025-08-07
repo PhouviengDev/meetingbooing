@@ -45,7 +45,7 @@ import { conflictFreeSchedule } from "@/ai/flows/conflict-free-schedule";
 import { TimePicker } from './time-picker';
 
 const formSchema = z.object({
-  title: z.string().min(2, { message: "Title must be at least 2 characters." }),
+  title: z.string().min(1, { message: "A title is required." }),
   meetingType: z.string().min(1, { message: "Meeting type is required." }),
   startTime: z.date({ required_error: "A start time is required." }),
   endTime: z.date({ required_error: "An end time is required." }),
@@ -146,9 +146,19 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Meeting Title *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter meeting title" {...field} />
-                        </FormControl>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a title" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Chairman Committee">Chairman Committee</SelectItem>
+                            <SelectItem value="Vice Chairman Committee">Vice Chairman Committee</SelectItem>
+                            <SelectItem value="Director Committee">Director Committee</SelectItem>
+                            <SelectItem value="Department and Section Committee">Department and Section Committee</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
