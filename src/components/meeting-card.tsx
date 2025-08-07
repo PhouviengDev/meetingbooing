@@ -7,7 +7,9 @@ import {
   Clock,
   MapPin,
   RefreshCw,
-  Users
+  Users,
+  Mic,
+  UserCog,
 } from 'lucide-react';
 import React from 'react';
 import { Button } from './ui/button';
@@ -37,8 +39,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
     <Card className="overflow-hidden shadow-soft">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-lg font-semibold flex items-center gap-2">
-            <Clock className="w-5 h-5 text-muted-foreground" />
-            {meeting.title}
+          {meeting.title}
         </CardTitle>
         <Button variant="ghost" size="icon" className="text-muted-foreground">
             <RefreshCw className="w-5 h-5"/>
@@ -50,7 +51,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
             </div>
 
             <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 flex-wrap">
                 <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4" />
                     <span>{meetingTime}</span>
@@ -58,6 +59,14 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
                 <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4" />
                     <span>{meeting.room.name} ({meeting.room.location})</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Mic className="h-4 w-4" />
+                    <span>{meeting.presenter}</span>
+                </div>
+                 <div className="flex items-center gap-2">
+                    <UserCog className="h-4 w-4" />
+                    <span>{meeting.coordinator}</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <Users className="h-4 w-4" />
