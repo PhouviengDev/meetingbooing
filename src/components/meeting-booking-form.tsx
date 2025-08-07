@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -56,7 +56,11 @@ const formSchema = z.object({
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
 });
 
-export default function MeetingBookingForm() {
+interface MeetingBookingFormProps {
+  selectedDateTime: Date | null;
+}
+
+export default function MeetingBookingForm({ selectedDateTime }: MeetingBookingFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -66,14 +70,24 @@ export default function MeetingBookingForm() {
       title: "",
       description: "",
       attendees: [],
-      startTime: new Date(),
-      endTime: addHours(new Date(), 1),
+      startTime: selectedDateTime || new Date(),
+      endTime: selectedDateTime ? addHours(selectedDateTime, 1) : addHours(new Date(), 1),
       meetingType: "team-meeting",
       presenter: "user1@example.com",
       coordinator: "user1@example.com",
       room: "andromeda"
     },
   });
+
+  useEffect(() => {
+    if (selectedDateTime) {
+      form.reset({
+        ...form.getValues(),
+        startTime: selectedDateTime,
+        endTime: addHours(selectedDateTime, 1),
+      });
+    }
+  }, [selectedDateTime, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);

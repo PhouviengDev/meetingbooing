@@ -155,19 +155,35 @@ function AppSidebar({
 export default function Home() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
+
+  const handleBookMeetingClick = () => {
+    setSelectedDateTime(new Date()); // Default to now if opened from header
+    setIsDialogOpen(true);
+  };
+
+  const handleSlotClick = (date: Date) => {
+    setSelectedDateTime(date);
+    setIsDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setIsDialogOpen(false);
+    setSelectedDateTime(null); // Reset after closing
+  }
 
   return (
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col bg-background">
-        <Header onBookMeetingClick={() => setIsDialogOpen(true)} />
+        <Header onBookMeetingClick={handleBookMeetingClick} />
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
-          {currentView === 'calendar' && <CalendarView />}
+          {currentView === 'calendar' && <CalendarView onSlotClick={handleSlotClick} />}
           {currentView === 'rooms' && <RoomsView />}
         </main>
       </SidebarInset>
-       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+       <Dialog open={isDialogOpen} onOpenChange={closeDialog}>
         <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">Book a Meeting</DialogTitle>
@@ -176,7 +192,7 @@ export default function Home() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
-            <MeetingBookingForm />
+            <MeetingBookingForm selectedDateTime={selectedDateTime} />
           </div>
         </DialogContent>
       </Dialog>

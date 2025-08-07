@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval, getDay, isSameDay } from 'date-fns';
+import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval, getDay, isSameDay, setHours, setMinutes } from 'date-fns';
 import { Button } from './ui/button';
 import { ChevronLeft, ChevronRight, List, View } from 'lucide-react';
 import { Badge } from './ui/badge';
@@ -10,7 +10,11 @@ import type { Meeting } from '@/lib/types';
 import { mockMeetings } from './meeting-list'; // Using mock data for now
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
 
-export default function CalendarView() {
+interface CalendarViewProps {
+  onSlotClick?: (date: Date) => void;
+}
+
+export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date(2025, 7, 6));
 
   const week = eachDayOfInterval({
@@ -28,6 +32,15 @@ export default function CalendarView() {
       return isSameDay(meetingDate, day) && meetingHour === slotHour;
     });
   };
+
+  const handleSlotClick = (day: Date, time: string) => {
+    if (onSlotClick) {
+      const hour = parseInt(time.split(':')[0]);
+      const minute = parseInt(time.split(':')[1]);
+      const selectedDate = setMinutes(setHours(day, hour), minute);
+      onSlotClick(selectedDate);
+    }
+  }
 
   return (
     <div className="flex flex-col h-full">
@@ -81,7 +94,11 @@ export default function CalendarView() {
                   {timeSlots.map(time => {
                     const meeting = getMeetingForSlot(day, time);
                     return (
-                      <div key={time} className="h-16 border-b relative p-1">
+                      <div 
+                        key={time} 
+                        className="h-16 border-b relative p-1 cursor-pointer hover:bg-accent"
+                        onClick={() => handleSlotClick(day, time)}
+                      >
                         {meeting && (
                           <div className="bg-background border rounded-md p-1 text-[10px] absolute w-[calc(100%-0.5rem)] z-10">
                             <Badge className="mb-1 text-[9px] px-1 py-0">{meeting.title}</Badge>
