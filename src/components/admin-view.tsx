@@ -1,19 +1,24 @@
 
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
+import ManageRoomsTable from './manage-rooms-table';
 
 export default function AdminView() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-6">Admin Panel</h1>
+    <div className="space-y-6">
+      <header>
+        <h1 className="text-3xl font-bold">Admin Panel</h1>
+        <p className="text-muted-foreground">Manage your rooms and settings.</p>
+      </header>
       <Card>
         <CardHeader>
-          <CardTitle>Welcome to the Admin View</CardTitle>
+          <CardTitle>Manage Rooms</CardTitle>
+          <CardDescription>
+            Here you can view, add, edit, or delete meeting rooms.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground">
-            This is where you can manage users, settings, and other administrative tasks.
-          </p>
+          <ManageRoomsTable />
         </CardContent>
       </Card>
     </div>
