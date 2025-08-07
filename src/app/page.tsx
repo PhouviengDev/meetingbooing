@@ -105,13 +105,13 @@ function AppSidebar({
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip="Rooms"
+              tooltip="Meeting Room"
               href="#"
               isActive={currentView === 'rooms'}
               onClick={() => handleMenuClick('rooms')}
             >
               <HomeIcon />
-              Rooms
+              Meeting Room
             </SidebarMenuButton>
           </SidebarMenuItem>
            <SidebarMenuItem>
@@ -170,17 +170,6 @@ export default function Home() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
-
-  React.useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
 
   const handleBookMeetingClick = () => {
     setSelectedDateTime(new Date()); // Default to now if opened from header
@@ -201,7 +190,7 @@ export default function Home() {
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col">
-         <Header isMobile={isMobile} />
+         <Header/>
         <main className="flex-1 overflow-auto p-6">
           {currentView === 'dashboard' && <MeetingDashboard />}
           {currentView === 'calendar' && <CalendarView onSlotClick={handleSlotClick} />}
