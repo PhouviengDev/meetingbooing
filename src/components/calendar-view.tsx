@@ -154,32 +154,32 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
           </p>
         </div>
         <div className="flex w-full md:w-auto items-center gap-2 flex-wrap">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant={"outline"}
-                className={cn(
-                  "w-full sm:w-auto justify-start text-left font-normal",
-                  !currentDate && "text-muted-foreground"
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {currentDate ? format(currentDate, "PPP") : <span>Pick a date</span>}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
-              <Calendar
-                mode="single"
-                selected={currentDate}
-                onSelect={(date) => date && setCurrentDate(date)}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
           <div className="flex items-center gap-2 ml-auto md:ml-4">
             <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={"outline"}
+                  className={cn(
+                    "w-full sm:w-auto justify-start text-left font-normal",
+                    !currentDate && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {currentDate ? format(currentDate, "PPP") : <span>Pick a date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={currentDate}
+                  onSelect={(date) => date && setCurrentDate(date)}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
             <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 1))}>
               <ChevronRight className="h-4 w-4" />
             </Button>
