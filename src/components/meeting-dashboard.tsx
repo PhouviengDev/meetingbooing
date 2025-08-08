@@ -53,6 +53,7 @@ export default function MeetingDashboard() {
   const [todaysMeetingsCount, setTodaysMeetingsCount] = useState(0);
   const [thisWeekMeetingsCount, setThisWeekMeetingsCount] = useState(0);
   const [activeRoomsCount, setActiveRoomsCount] = useState(0);
+  const [inProgressMeetingsCount, setInProgressMeetingsCount] = useState(0);
 
   useEffect(() => {
     const today = new Date();
@@ -74,7 +75,7 @@ export default function MeetingDashboard() {
     );
     
     const now = Timestamp.now();
-    const activeRoomsQuery = query(
+    const activeMeetingsQuery = query(
       collection(db, "meetings"),
       where("startTime", "<=", now)
     );
@@ -88,7 +89,7 @@ export default function MeetingDashboard() {
       setThisWeekMeetingsCount(querySnapshot.size);
     });
 
-    const unsubscribeActiveRooms = onSnapshot(activeRoomsQuery, (querySnapshot) => {
+    const unsubscribeActiveMeetings = onSnapshot(activeMeetingsQuery, (querySnapshot) => {
       const activeMeetings = querySnapshot.docs.filter(doc => {
         const meeting = doc.data();
         const endTime = meeting.endTime.toDate();
@@ -96,13 +97,14 @@ export default function MeetingDashboard() {
       });
       const activeRooms = new Set(activeMeetings.map(doc => doc.data().room.id));
       setActiveRoomsCount(activeRooms.size);
+      setInProgressMeetingsCount(activeMeetings.length);
     });
 
 
     return () => {
         unsubscribeToday();
         unsubscribeWeek();
-        unsubscribeActiveRooms();
+        unsubscribeActiveMeetings();
     }
   }, []);
 
@@ -129,7 +131,7 @@ export default function MeetingDashboard() {
         />
         <StatCard
           title="In Progress"
-          value={1}
+          value={inProgressMeetingsCount}
           icon={<User className="text-white" />}
           gradient="linear-gradient(to right, #f97316, #f59e0b)"
         />
