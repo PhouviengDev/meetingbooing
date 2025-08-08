@@ -154,7 +154,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
           </p>
         </div>
         <div className="flex w-full md:w-auto items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-2 ml-auto md:ml-4">
+          <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
