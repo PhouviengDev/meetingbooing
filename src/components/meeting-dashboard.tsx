@@ -74,23 +74,8 @@ export default function MeetingDashboard() {
         />
       </div>
 
-      <div className="lg:col-span-2">
+      <div className="lg:col-span-3">
         <MeetingList />
-      </div>
-
-      <div className="space-y-6 lg:col-span-1">
-        <Card className="shadow-soft">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                <RefreshCw className="w-5 h-5 text-muted-foreground" />
-                Upcoming
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-center text-muted-foreground py-8">
-            <CalendarCheck2 className="mx-auto mb-2 size-8" />
-            No upcoming meetings
-          </CardContent>
-        </Card>
       </div>
     </div>
   );

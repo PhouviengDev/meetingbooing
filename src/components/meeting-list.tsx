@@ -7,7 +7,7 @@ import { db } from '@/lib/firebase';
 import MeetingCard from './meeting-card';
 import type { Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
-import { startOfDay, endOfDay } from 'date-fns';
+import { startOfDay } from 'date-fns';
 
 export default function MeetingList() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -15,12 +15,10 @@ export default function MeetingList() {
 
   useEffect(() => {
     const todayStart = startOfDay(new Date());
-    const todayEnd = endOfDay(new Date());
 
     const q = query(
       collection(db, "meetings"), 
       where("startTime", ">=", todayStart),
-      where("startTime", "<=", todayEnd),
       orderBy("startTime", "asc")
     );
     
@@ -47,6 +45,7 @@ export default function MeetingList() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-48 w-full" />
       </div>
     );
   }
@@ -59,7 +58,7 @@ export default function MeetingList() {
         ))
       ) : (
         <p className="text-center text-muted-foreground py-8">
-          No meetings scheduled for today.
+          No upcoming meetings scheduled.
         </p>
       )}
     </div>
