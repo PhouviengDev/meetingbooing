@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours, startOfDay, addMinutes } from 'date-fns';
 import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight, Clock, Calendar as CalendarIcon, Users, Mic, User } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Calendar as CalendarIcon, Users, Mic, User, MapPin } from 'lucide-react';
 import { Badge } from './ui/badge';
 import type { Meeting, Room } from '@/lib/types';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
@@ -257,6 +257,10 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                               <TooltipContent className="p-3 max-w-xs">
                                 <h4 className="font-bold text-base mb-2">{meetingInSlot.title}</h4>
                                 <div className="space-y-2 text-sm">
+                                   <div className="flex items-center gap-2">
+                                    <MapPin className="w-4 h-4 text-muted-foreground" />
+                                    <span>{meetingInSlot.room.name} ({meetingInSlot.room.location})</span>
+                                  </div>
                                   <div className="flex items-center gap-2">
                                     <Clock className="w-4 h-4 text-muted-foreground" />
                                     <span>{format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}</span>
