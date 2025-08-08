@@ -241,10 +241,10 @@ export default function Home() {
         </main>
          <Button
           onClick={handleBookMeetingClick}
-          className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-lg"
+          className="fixed bottom-8 right-8 h-12 w-12 rounded-full shadow-lg"
           size="icon"
         >
-          <Plus className="h-8 w-8" />
+          <Plus className="h-6 w-6" />
           <span className="sr-only">Create Meeting</span>
         </Button>
       </SidebarInset>
