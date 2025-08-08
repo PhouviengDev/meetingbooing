@@ -40,7 +40,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeFilter, setActiveFilter] = useState('All Rooms');
+  const [activeFilter, setActiveFilter] = useState('All');
   
   const timelineRef = useRef<HTMLDivElement>(null);
 
@@ -95,7 +95,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   const floors = [...new Set(rooms.map(room => room.location?.split(',')[0].trim()).filter(Boolean))].sort();
 
   const filteredRooms = rooms.filter(room => {
-    if (activeFilter === 'All Rooms') return true;
+    if (activeFilter === 'All') return true;
     return room.location?.startsWith(activeFilter);
   });
   
@@ -165,10 +165,10 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
             <MapPin className="w-5 h-5 text-muted-foreground" />
             <h2 className="text-md font-semibold">Meeting Rooms</h2>
           </div>
-          <ScrollArea className="w-full whitespace-nowrap">
+           <ScrollArea className="w-full whitespace-nowrap">
             <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
                 <TabsList className="p-0 h-auto bg-transparent">
-                <TabsTrigger value="All Rooms">All</TabsTrigger>
+                <TabsTrigger value="All">All</TabsTrigger>
                 {floors.map(floor => (
                     <TabsTrigger key={floor} value={floor as string}>
                     {floor}
@@ -176,7 +176,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                 ))}
                 </TabsList>
             </Tabs>
-            <ScrollBar orientation="horizontal" />
+             <ScrollBar orientation="horizontal" />
           </ScrollArea>
         </div>
       </header>
@@ -184,7 +184,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
         <div className="grid grid-cols-[auto_1fr] h-full">
           <div className="pr-2 text-right">
             {hours.map(hour => (
-              <div key={hour} className="h-20 -mt-2.5 relative flex justify-end items-start">
+              <div key={hour} className="h-20 -mt-2.5 relative flex justify-end items-center">
                 <span className="text-xs text-muted-foreground pt-1">{hour}</span>
               </div>
             ))}
@@ -195,6 +195,13 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
             ) : hours.map(time => {
                const hour = parseInt(time.split(':')[0]);
                const slotDate = setMinutes(setHours(selectedDate, hour), parseInt(time.split(':')[1] || '0'));
+               if (filteredRooms.length === 0) {
+                 return (
+                    <div key={time} className="border-t p-2 flex items-center justify-center text-muted-foreground text-sm">
+                      No rooms for this filter.
+                    </div>
+                 );
+               }
                const meeting = getMeetingForSlot(hour, filteredRooms[0]);
                
                if(meeting) {
