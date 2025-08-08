@@ -56,18 +56,15 @@ const checkMeetingConflict = ai.defineTool({
     const newMeetingEnd = addMinutes(newMeetingStart, durationMinutes);
 
     const meetingsRef = collection(db, 'meetings');
-    const q = query(meetingsRef, where('room.id', '==', roomId));
+    const q = query(meetingsRef, 
+        where('room.id', '==', roomId),
+        where('startTime', '<', newMeetingEnd),
+        where('endTime', '>', newMeetingStart)
+    );
     const querySnapshot = await getDocs(q);
 
-    for (const doc of querySnapshot.docs) {
-      const existingMeeting = doc.data();
-      const existingMeetingStart = existingMeeting.startTime.toDate();
-      const existingMeetingEnd = existingMeeting.endTime.toDate();
-
-      // Standard check for overlapping time intervals.
-      if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
+    if (!querySnapshot.empty) {
         return true; // Conflict found
-      }
     }
 
   return false; // No conflicts
@@ -116,4 +113,3 @@ const suggestAlternativeTimesFlow = ai.defineFlow(
     return output!;
   }
 );
-
