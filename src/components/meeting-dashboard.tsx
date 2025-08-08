@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { startOfDay, endOfDay } from 'date-fns';
+import { startOfDay, endOfDay, startOfWeek, endOfWeek } from 'date-fns';
 
 function StatCard({
   title,
@@ -51,23 +51,39 @@ function StatCard({
 
 export default function MeetingDashboard() {
   const [todaysMeetingsCount, setTodaysMeetingsCount] = useState(0);
+  const [thisWeekMeetingsCount, setThisWeekMeetingsCount] = useState(0);
 
   useEffect(() => {
     const today = new Date();
     const startOfToday = startOfDay(today);
     const endOfToday = endOfDay(today);
+    const startOfThisWeek = startOfWeek(today);
+    const endOfThisWeek = endOfWeek(today);
 
-    const q = query(
+    const todayQuery = query(
       collection(db, "meetings"),
       where("startTime", ">=", Timestamp.fromDate(startOfToday)),
       where("startTime", "<=", Timestamp.fromDate(endOfToday))
     );
+    
+    const weekQuery = query(
+      collection(db, "meetings"),
+      where("startTime", ">=", Timestamp.fromDate(startOfThisWeek)),
+      where("startTime", "<=", Timestamp.fromDate(endOfThisWeek))
+    );
 
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+    const unsubscribeToday = onSnapshot(todayQuery, (querySnapshot) => {
       setTodaysMeetingsCount(querySnapshot.size);
     });
 
-    return () => unsubscribe();
+    const unsubscribeWeek = onSnapshot(weekQuery, (querySnapshot) => {
+      setThisWeekMeetingsCount(querySnapshot.size);
+    });
+
+    return () => {
+        unsubscribeToday();
+        unsubscribeWeek();
+    }
   }, []);
 
   return (
@@ -81,7 +97,7 @@ export default function MeetingDashboard() {
         />
         <StatCard
           title="This Week"
-          value={1}
+          value={thisWeekMeetingsCount}
           icon={<CalendarClock className="text-white" />}
           gradient="linear-gradient(to right, #d946ef, #ec4899)"
         />
