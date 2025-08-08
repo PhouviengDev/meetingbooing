@@ -224,7 +224,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                }
 
                return (
-                <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2" onClick={() => onSlotClick?.(slotDate)}>
+                <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center" onClick={() => onSlotClick?.(slotDate)}>
                     <div className="flex items-center text-sm text-muted-foreground">
                         <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
                         {filteredRooms.length > 0 && filteredRooms[0] ? `${filteredRooms[0].name} available` : 'No rooms'}
