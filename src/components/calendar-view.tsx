@@ -11,6 +11,7 @@ import { ScrollArea, ScrollBar } from './ui/scroll-area';
 import { collection, onSnapshot, query, where, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from './ui/skeleton';
+import { cn } from '@/lib/utils';
 
 interface CalendarViewProps {
   onSlotClick?: (date: Date) => void;
@@ -167,7 +168,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
 
           {/* Time Slot Rows */}
           {timeSlots.map(time => (
-            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch min-h-[3rem]">
+            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch">
               <div className="p-2 text-xs text-muted-foreground text-center border-r flex items-center justify-center">
                 {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
               </div>
