@@ -119,17 +119,6 @@ function AppSidebar({
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip="Microsoft Calendar"
-              href="#"
-              isActive={currentView === 'microsoft-calendar'}
-              onClick={() => handleMenuClick('microsoft-calendar')}
-            >
-              <Calendar />
-              Microsoft Calendar
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
               tooltip="Meeting Room"
               href="#"
               isActive={currentView === 'rooms'}
@@ -224,8 +213,6 @@ export default function Home() {
         return <CalendarView onSlotClick={handleSlotClick} />;
       case 'my-calendar':
         return <MyCalendarView onSlotClick={handleSlotClick} />;
-      case 'microsoft-calendar':
-        return <MicrosoftCalendarView onSlotClick={handleSlotClick}/>;
       case 'rooms':
         return <RoomsView />;
       case 'admin':
