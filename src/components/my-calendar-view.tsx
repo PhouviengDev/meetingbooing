@@ -116,7 +116,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   const getMeetingForSlot = (hour: number, room?: Room) => {
       if (!room) return null;
       return meetings.find(meeting => {
-          if(!meeting.room || meeting.room.id !== room.id) return false;
+          if(!meeting.room || !room.id || meeting.room.id !== room.id) return false;
           const startHour = getHours(new Date(meeting.startTime));
           const endHour = getHours(new Date(meeting.endTime));
           return hour >= startHour && hour < endHour;
@@ -168,7 +168,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
           <ScrollArea className="w-full whitespace-nowrap">
             <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
                 <TabsList className="p-0 h-auto bg-transparent">
-                <TabsTrigger value="All Rooms">All Rooms</TabsTrigger>
+                <TabsTrigger value="All Rooms">All</TabsTrigger>
                 {floors.map(floor => (
                     <TabsTrigger key={floor} value={floor as string}>
                     {floor}
