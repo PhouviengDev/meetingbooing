@@ -89,6 +89,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
 
   const handleDateClick = (day: Date) => {
     setSelectedDate(day);
+    setCurrentDate(day);
   };
   
   const floors = [...new Set(rooms.map(room => room.location?.split(',')[0].trim()).filter(Boolean))].sort();
@@ -98,17 +99,22 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     return room.location?.startsWith(activeFilter);
   });
   
-  const hours = Array.from({ length: 23 }, (_, i) => i + 8); // 8 AM to 11 PM
+  const hours = Array.from({ length: (19 - 8) * 2 + 1 }, (_, i) => {
+    const hour = 8 + Math.floor(i / 2);
+    const minute = (i % 2) * 30;
+    return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+  });
 
   const calculateTopPosition = () => {
     const hour = getHours(currentTime);
     const minutes = getMinutes(currentTime);
     const totalMinutes = (hour - 8) * 60 + minutes;
-    const totalDayMinutes = (23-8) * 60;
+    const totalDayMinutes = (19-8) * 60;
     return (totalMinutes / totalDayMinutes) * 100;
   };
   
-  const getMeetingForSlot = (hour: number, room: Room) => {
+  const getMeetingForSlot = (hour: number, room?: Room) => {
+      if (!room) return null;
       return meetings.find(meeting => {
           if(!meeting.room || meeting.room.id !== room.id) return false;
           const startHour = getHours(new Date(meeting.startTime));
@@ -124,12 +130,33 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     }
   }
 
+  const handlePrevDay = () => {
+    const newDate = addDays(selectedDate, -1);
+    setSelectedDate(newDate);
+    setCurrentDate(newDate);
+  };
+
+  const handleNextDay = () => {
+    const newDate = addDays(selectedDate, 1);
+    setSelectedDate(newDate);
+    setCurrentDate(newDate);
+  };
+
   return (
     <div className="flex flex-col h-full bg-card text-card-foreground rounded-lg shadow-soft overflow-hidden">
       <header className="p-4 border-b">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
                  <h1 className="text-xl font-semibold">{format(selectedDate, 'MMMM d, yyyy')}</h1>
+            </div>
+             <div className="flex items-center gap-2">
+                <Button variant="outline" size="icon" onClick={handlePrevDay}>
+                    <ChevronLeft className="w-4 h-4" />
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => handleDateClick(new Date())}>Today</Button>
+                <Button variant="outline" size="icon" onClick={handleNextDay}>
+                    <ChevronRight className="w-4 h-4" />
+                </Button>
             </div>
         </div>
         
@@ -138,16 +165,19 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
             <MapPin className="w-5 h-5 text-muted-foreground" />
             <h2 className="text-md font-semibold">Meeting Rooms</h2>
           </div>
-           <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
-            <TabsList>
-              <TabsTrigger value="All Rooms">All Rooms</TabsTrigger>
-              {floors.map(floor => (
-                <TabsTrigger key={floor} value={floor as string}>
-                  {floor}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+          <ScrollArea className="w-full whitespace-nowrap">
+            <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
+                <TabsList className="p-0 h-auto bg-transparent">
+                <TabsTrigger value="All Rooms">All Rooms</TabsTrigger>
+                {floors.map(floor => (
+                    <TabsTrigger key={floor} value={floor as string}>
+                    {floor}
+                    </TabsTrigger>
+                ))}
+                </TabsList>
+            </Tabs>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
         </div>
       </header>
       <div className="flex-1 overflow-auto relative" ref={timelineRef}>
@@ -155,25 +185,26 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
           <div className="pr-2 text-right">
             {hours.map(hour => (
               <div key={hour} className="h-20 -mt-2.5 relative flex justify-end items-start">
-                <span className="text-xs text-muted-foreground pt-1">{format(setHours(new Date(), hour), 'HH:mm')}</span>
+                <span className="text-xs text-muted-foreground pt-1">{hour}</span>
               </div>
             ))}
           </div>
           <div className="border-l relative grid" style={{ gridTemplateRows: `repeat(${hours.length}, 5rem)` }}>
             {isLoading ? (
                 <div className="p-4"><Skeleton className="h-full w-full" /></div>
-            ) : hours.map(hour => {
-               const slotDate = setMinutes(setHours(selectedDate, hour), 0);
-               const meeting = filteredRooms.length > 0 ? getMeetingForSlot(hour, filteredRooms[0]) : null;
+            ) : hours.map(time => {
+               const hour = parseInt(time.split(':')[0]);
+               const slotDate = setMinutes(setHours(selectedDate, hour), parseInt(time.split(':')[1] || '0'));
+               const meeting = getMeetingForSlot(hour, filteredRooms[0]);
                
                if(meeting) {
                  const meetingStart = new Date(meeting.startTime);
                  const meetingEnd = new Date(meeting.endTime);
                  const duration = (meetingEnd.getTime() - meetingStart.getTime()) / (1000 * 60 * 60); // in hours
                  
-                 if (getHours(meetingStart) === hour) {
+                 if (getHours(meetingStart) === hour && getMinutes(meetingStart) < 30) { // Only render on the start slot
                     return (
-                        <div key={hour} className="border-t row-start-auto" style={{ gridRowEnd: `span ${Math.ceil(duration)}`}}>
+                        <div key={time} className="border-t row-start-auto" style={{ gridRowEnd: `span ${Math.ceil(duration * 2)}`}}>
                            <div className="bg-red-500/80 rounded-lg m-2 p-2 text-white h-full">
                              <h3 className="font-semibold text-sm">{meeting.title}</h3>
                              <p className="text-xs">{meeting.room.name} - {format(meetingStart, "HH:mm")}</p>
@@ -186,7 +217,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                }
 
                return (
-                <div key={hour} className="border-t cursor-pointer hover:bg-accent group p-2" onClick={() => onSlotClick?.(slotDate)}>
+                <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2" onClick={() => onSlotClick?.(slotDate)}>
                     <div className="flex items-center text-sm text-muted-foreground">
                         <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
                         {filteredRooms.length > 0 && filteredRooms[0] ? `${filteredRooms[0].name} available` : 'No rooms'}
