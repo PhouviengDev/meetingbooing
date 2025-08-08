@@ -52,68 +52,38 @@ const checkRoomAvailability = ai.defineTool(
   },
   async input => {
     const { roomId, startTime, endTime, attendees } = input;
-    const startTimestamp = Timestamp.fromDate(new Date(startTime));
-    const endTimestamp = Timestamp.fromDate(new Date(endTime));
+    const newMeetingStart = new Date(startTime);
+    const newMeetingEnd = new Date(endTime);
     
     const meetingsRef = collection(db, 'meetings');
     
-    // To detect overlaps, we need to check for two conditions:
-    // 1. Meetings that start *during* the new meeting's time slot.
-    const overlapQuery1 = query(
+    // Query for meetings in the same room that could potentially overlap.
+    // We fetch meetings that end after our new meeting starts.
+    // This reduces the number of documents fetched from Firestore.
+    const roomConflictQuery = query(
       meetingsRef,
       where('room.id', '==', roomId),
-      where('startTime', '>=', startTimestamp),
-      where('startTime', '<', endTimestamp)
+      where('endTime', '>', Timestamp.fromDate(newMeetingStart))
     );
 
-    // 2. Meetings that end *during* the new meeting's time slot.
-    const overlapQuery2 = query(
-      meetingsRef,
-      where('room.id', '==', roomId),
-      where('endTime', '>', startTimestamp),
-      where('endTime', '<=', endTimestamp)
-    );
+    const roomConflictSnapshot = await getDocs(roomConflictQuery);
 
-    // 3. Meetings that start *before* and end *after* the new meeting's time slot.
-    const overlapQuery3 = query(
-        meetingsRef,
-        where('room.id', '==', roomId),
-        where('startTime', '<=', startTimestamp),
-        where('endTime', '>=', endTimestamp)
-    );
+    // Now, we iterate through the potential conflicts on the server.
+    for (const doc of roomConflictSnapshot.docs) {
+      const existingMeeting = doc.data();
+      const existingMeetingStart = existingMeeting.startTime.toDate();
+      const existingMeetingEnd = existingMeeting.endTime.toDate();
 
-
-    const [
-        conflictSnapshot1,
-        conflictSnapshot2,
-        conflictSnapshot3,
-    ] = await Promise.all([
-        getDocs(overlapQuery1),
-        getDocs(overlapQuery2),
-        getDocs(overlapQuery3),
-    ]);
-
-    const allConflicts = [
-        ...conflictSnapshot1.docs,
-        ...conflictSnapshot2.docs,
-        ...conflictSnapshot3.docs
-    ];
-    
-    const uniqueConflicts = new Map();
-    allConflicts.forEach(doc => {
-        if (!uniqueConflicts.has(doc.id)) {
-            uniqueConflicts.set(doc.id, doc.data());
-        }
-    });
-
-    if (uniqueConflicts.size > 0) {
-        const conflictingMeeting = Array.from(uniqueConflicts.values())[0];
-        const conflictingStartTime = conflictingMeeting.startTime.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-        const conflictingEndTime = conflictingMeeting.endTime.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-      return {
-        isAvailable: false,
-        conflictDetails: `The selected room is already booked from ${conflictingStartTime} to ${conflictingEndTime}. Please choose a different time or room.`,
-      };
+      // The logic for overlap:
+      // (StartDateA < EndDateB) and (EndDateA > StartDateB)
+      if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
+        const conflictingStartTime = existingMeetingStart.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const conflictingEndTime = existingMeetingEnd.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        return {
+          isAvailable: false,
+          conflictDetails: `The selected room is already booked from ${conflictingStartTime} to ${conflictingEndTime}. Please choose a different time or room.`,
+        };
+      }
     }
     
     if (attendees.length > 0) {
@@ -122,8 +92,8 @@ const checkRoomAvailability = ai.defineTool(
         const attendeeConflictQuery = query(
             meetingsRef,
             where('attendees', 'array-contains-any', attendees.map(email => ({email}))),
-            where('startTime', '<', endTimestamp),
-            where('endTime', '>', startTimestamp)
+            where('startTime', '<', Timestamp.fromDate(newMeetingEnd)),
+            where('endTime', '>', Timestamp.fromDate(newMeetingStart))
         );
 
         const attendeeConflictSnapshot = await getDocs(attendeeConflictQuery);
