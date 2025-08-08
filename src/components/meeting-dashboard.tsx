@@ -18,7 +18,7 @@ import {
   User,
   RefreshCw,
 } from 'lucide-react';
-import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, Timestamp, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval } from 'date-fns';
 
@@ -56,56 +56,64 @@ export default function MeetingDashboard() {
   const [inProgressMeetingsCount, setInProgressMeetingsCount] = useState(0);
 
   useEffect(() => {
-    // Query for all meetings in the current week.
-    // This is more efficient than multiple separate listeners.
     const today = new Date();
-    const startOfThisWeek = startOfWeek(today, { weekStartsOn: 1 }); // Assuming week starts on Monday
+    const startOfThisWeek = startOfWeek(today, { weekStartsOn: 1 });
     const endOfThisWeek = endOfWeek(today, { weekStartsOn: 1 });
+    const startOfToday = startOfDay(today);
+    const endOfToday = endOfDay(today);
 
-    const meetingsQuery = query(
+    // Fetch this week's meetings once
+    const fetchWeeklyMeetings = async () => {
+        const weeklyQuery = query(
+            collection(db, "meetings"),
+            where("startTime", ">=", Timestamp.fromDate(startOfThisWeek)),
+            where("startTime", "<=", Timestamp.fromDate(endOfThisWeek))
+        );
+        const querySnapshot = await getDocs(weeklyQuery);
+        setThisWeekMeetingsCount(querySnapshot.size);
+    };
+
+    fetchWeeklyMeetings();
+
+    // Real-time listener for today's meetings for the other stats
+    const todaysQuery = query(
         collection(db, "meetings"),
-        where("startTime", ">=", Timestamp.fromDate(startOfThisWeek)),
-        where("startTime", "<=", Timestamp.fromDate(endOfThisWeek))
+        where("startTime", ">=", startOfToday),
+        where("startTime", "<=", endOfToday)
     );
 
-    const unsubscribe = onSnapshot(meetingsQuery, (querySnapshot) => {
+    const unsubscribe = onSnapshot(todaysQuery, (querySnapshot) => {
         const now = new Date();
-        const startOfToday = startOfDay(today);
-        const endOfToday = endOfDay(today);
-
-        let todaysCount = 0;
         const activeRooms = new Set<string>();
         let inProgressCount = 0;
 
-        const allWeekMeetings = querySnapshot.docs.map(doc => {
+        const todaysMeetings = querySnapshot.docs.map(doc => {
             const data = doc.data();
             return {
                 ...data,
                 startTime: data.startTime.toDate(),
                 endTime: data.endTime.toDate(),
+                room: data.room,
             };
         });
 
-        allWeekMeetings.forEach(meeting => {
-            // Check for today's meetings
-            if (isWithinInterval(meeting.startTime, { start: startOfToday, end: endOfToday })) {
-                todaysCount++;
-            }
-
-            // Check for in-progress meetings and active rooms
+        todaysMeetings.forEach(meeting => {
             if (meeting.startTime <= now && meeting.endTime >= now) {
                 inProgressCount++;
-                activeRooms.add(meeting.room.id);
+                if(meeting.room?.id) {
+                   activeRooms.add(meeting.room.id);
+                }
             }
         });
 
-        setTodaysMeetingsCount(todaysCount);
-        setThisWeekMeetingsCount(querySnapshot.size); // All documents in the query are for this week
+        setTodaysMeetingsCount(todaysMeetings.length);
         setInProgressMeetingsCount(inProgressCount);
         setActiveRoomsCount(activeRooms.size);
     });
 
-    return () => unsubscribe();
+    return () => {
+        unsubscribe();
+    }
   }, []);
 
   return (
