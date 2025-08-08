@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, addHours, differenceInMinutes, isBefore, startOfMinute } from "date-fns";
+import { format, addHours, addMinutes, differenceInMinutes, isBefore, startOfMinute } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -82,12 +82,24 @@ interface MeetingBookingFormProps {
   onCancel: () => void;
 }
 
+const durationOptions = [
+    { label: '30 minutes', value: 30 },
+    { label: '1 hour', value: 60 },
+    { label: '1 hour 30 minutes', value: 90 },
+    { label: '2 hours', value: 120 },
+    { label: '2 hours 30 minutes', value: 150 },
+    { label: '3 hours', value: 180 },
+    { label: '3 hours 30 minutes', value: 210 },
+    { label: '4 hours', value: 240 },
+];
+
 export default function MeetingBookingForm({ selectedDateTime, onCancel }: MeetingBookingFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [conflictError, setConflictError] = useState<string | null>(null);
   const [attendeesSearch, setAttendeesSearch] = useState('');
+  const [duration, setDuration] = useState<number>(60);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -96,8 +108,8 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       title: "",
       description: "",
       attendees: [],
-      startTime: selectedDateTime || startOfMinute(new Date()),
-      endTime: selectedDateTime ? addHours(selectedDateTime, 1) : addHours(startOfMinute(new Date()), 1),
+      startTime: selectedDateTime ? startOfMinute(selectedDateTime) : startOfMinute(new Date()),
+      endTime: selectedDateTime ? addHours(startOfMinute(selectedDateTime), 1) : addHours(startOfMinute(new Date()), 1),
       presenter: "",
       coordinator: "",
       room: ""
@@ -122,14 +134,26 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
   }, []);
 
   useEffect(() => {
-    if (selectedDateTime) {
+     if (selectedDateTime) {
+      const newStartTime = startOfMinute(selectedDateTime);
       form.reset({
         ...form.getValues(),
-        startTime: startOfMinute(selectedDateTime),
-        endTime: addHours(startOfMinute(selectedDateTime), 1),
+        startTime: newStartTime,
+        endTime: addMinutes(newStartTime, duration),
       });
     }
-  }, [selectedDateTime, form]);
+  }, [selectedDateTime, form, duration]);
+
+
+  const handleDurationChange = (value: string) => {
+    const newDuration = parseInt(value, 10);
+    setDuration(newDuration);
+    const startTime = form.getValues('startTime');
+    if (startTime) {
+      const newEndTime = addMinutes(startTime, newDuration);
+      form.setValue('endTime', newEndTime, { shouldValidate: true });
+    }
+  };
 
   async function checkRoomAvailability(roomId: string, startTime: Date, endTime: Date) {
     try {
@@ -301,12 +325,21 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                     <Calendar
                       mode="single"
                       selected={field.value}
-                      onSelect={field.onChange}
+                      onSelect={(date) => {
+                        if(date) {
+                            const newDate = new Date(date.setHours(field.value.getHours(), field.value.getMinutes()));
+                            field.onChange(newDate);
+                             form.setValue('endTime', addMinutes(newDate, duration));
+                        }
+                      }}
                       disabled={(date) => date < new Date()}
                       initialFocus
                     />
                     <div className="p-4 border-t">
-                      <TimePicker date={field.value} setDate={field.onChange} />
+                      <TimePicker date={field.value} setDate={(date) => {
+                         field.onChange(date);
+                         form.setValue('endTime', addMinutes(date, duration));
+                      }} />
                     </div>
                   </PopoverContent>
                 </Popover>
@@ -314,7 +347,28 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
               </FormItem>
             )}
           />
-          <FormField
+
+          <div>
+            <FormLabel>Duration</FormLabel>
+            <Select onValueChange={handleDurationChange} defaultValue={String(duration)}>
+                <FormControl>
+                    <SelectTrigger>
+                        <Clock className="mr-2 h-4 w-4" />
+                        <SelectValue placeholder="Select duration" />
+                    </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                    {durationOptions.map(option => (
+                        <SelectItem key={option.value} value={String(option.value)}>
+                            {option.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+          </div>
+
+        </div>
+        <FormField
             control={form.control}
             name="endTime"
             render={({ field }) => (
@@ -356,7 +410,6 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
               </FormItem>
             )}
           />
-        </div>
 
          <FormField
             control={form.control}
