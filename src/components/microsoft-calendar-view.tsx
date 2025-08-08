@@ -23,7 +23,7 @@ import { Badge } from './ui/badge';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
 
 interface MicrosoftCalendarViewProps {
-  onSlotClick?: (date: Date) => void;
+  onSlotClick?: (date: Date, roomId?: string) => void;
 }
 
 export default function MicrosoftCalendarView({ onSlotClick }: MicrosoftCalendarViewProps) {

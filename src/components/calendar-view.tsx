@@ -18,7 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/t
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 interface CalendarViewProps {
-  onSlotClick?: (date: Date) => void;
+  onSlotClick?: (date: Date, roomId?: string) => void;
 }
 
 export default function CalendarView({ onSlotClick }: CalendarViewProps) {
@@ -133,7 +133,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const hour = parseInt(time.split(':')[0]);
       const minute = parseInt(time.split(':')[1] || '0');
       const selectedDate = setMinutes(setHours(currentDate, hour), minute);
-      onSlotClick(selectedDate);
+      onSlotClick(selectedDate, room.id);
     }
   }
   

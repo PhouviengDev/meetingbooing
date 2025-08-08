@@ -80,6 +80,7 @@ const formSchema = z.object({
 
 interface MeetingBookingFormProps {
   selectedDateTime: Date | null;
+  selectedRoomId: string | null;
   onCancel: () => void;
 }
 
@@ -94,7 +95,7 @@ const durationOptions = [
     { label: '4 hours', value: 240 },
 ];
 
-export default function MeetingBookingForm({ selectedDateTime, onCancel }: MeetingBookingFormProps) {
+export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, onCancel }: MeetingBookingFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -114,7 +115,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       endTime: selectedDateTime ? addMinutes(startOfMinute(selectedDateTime), 60) : addMinutes(startOfMinute(new Date()), 60),
       presenter: "",
       coordinator: "",
-      room: ""
+      room: selectedRoomId || ""
     },
   });
 
@@ -142,9 +143,10 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         ...form.getValues(),
         startTime: newStartTime,
         endTime: addMinutes(newStartTime, duration),
+        room: selectedRoomId || form.getValues('room')
       });
     }
-  }, [selectedDateTime, form, duration]);
+  }, [selectedDateTime, selectedRoomId, form, duration]);
 
 
   const handleDurationChange = (value: string) => {
@@ -429,7 +431,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Location</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <MapPin className="mr-2 h-4 w-4" />

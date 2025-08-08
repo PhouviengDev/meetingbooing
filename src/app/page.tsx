@@ -195,21 +195,25 @@ export default function Home() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const isMobile = useIsMobile();
 
   const handleBookMeetingClick = () => {
     setSelectedDateTime(new Date()); // Default to now if opened from header
+    setSelectedRoomId(null);
     setIsDialogOpen(true);
   };
 
-  const handleSlotClick = (date: Date) => {
+  const handleSlotClick = (date: Date, roomId?: string) => {
     setSelectedDateTime(date);
+    setSelectedRoomId(roomId || null);
     setIsDialogOpen(true);
   };
 
   const closeDialog = () => {
     setIsDialogOpen(false);
     setSelectedDateTime(null); // Reset after closing
+    setSelectedRoomId(null);
   }
 
   const renderView = () => {
@@ -257,7 +261,7 @@ export default function Home() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
-            <MeetingBookingForm selectedDateTime={selectedDateTime} onCancel={closeDialog} />
+            <MeetingBookingForm selectedDateTime={selectedDateTime} selectedRoomId={selectedRoomId} onCancel={closeDialog} />
           </div>
         </DialogContent>
       </Dialog>

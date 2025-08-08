@@ -28,7 +28,7 @@ import { Badge } from './ui/badge';
 
 
 interface MyCalendarViewProps {
-  onSlotClick?: (date: Date) => void;
+  onSlotClick?: (date: Date, roomId?: string) => void;
 }
 
 export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
@@ -155,7 +155,16 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       const hour = parseInt(time.split(':')[0]);
       const minute = parseInt(time.split(':')[1] || '0');
       const newDate = setMinutes(setHours(selectedDate, hour), minute);
-      onSlotClick(newDate);
+      onSlotClick(newDate, room.id);
+    }
+  };
+
+  const handleAllSlotClick = (time: string) => {
+    if (onSlotClick) {
+      const hour = parseInt(time.split(':')[0]);
+      const minute = parseInt(time.split(':')[1] || '0');
+      const newDate = setMinutes(setHours(selectedDate, hour), minute);
+      onSlotClick(newDate); // No specific room ID for 'All'
     }
   };
 
@@ -221,7 +230,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                     <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">{room.name}</div>
                   ))
                 ) : (
-                  <div className="p-2 text-sm font-semibold text-center truncate">All</div>
+                  <div className="p-2 text-sm font-semibold text-center truncate">All Rooms</div>
                 )}
              </div>
 
@@ -276,36 +285,29 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                   :
                   (
                     (() => {
-                        const availableRooms = filteredRooms.filter(room => !getMeetingForSlot(room, time));
-                        const bookedMeetings = filteredRooms.flatMap(room => {
-                            const { isStart, meeting } = getMeetingDisplayInfo(room, time);
-                            return isStart && meeting ? [{ ...meeting, roomName: room.name }] : [];
+                        const availableRooms = rooms.filter(room => !getMeetingForSlot(room, time));
+                        const bookedMeetings = meetings.filter(meeting => {
+                             const meetingStartTime = new Date(meeting.startTime);
+                              const slotHour = parseInt(time.split(':')[0]);
+                              const slotMinutes = parseInt(time.split(':')[1] || '0');
+                              const meetingStartHour = getHours(meetingStartTime);
+                              const meetingStartMinutes = getMinutes(meetingStartTime);
+                              return meetingStartHour === slotHour && Math.floor(meetingStartMinutes / 30) === Math.floor(slotMinutes / 30);
                         });
-
-                        const slotDate = setMinutes(setHours(selectedDate, parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0'));
                         
                         return (
-                          <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center" onClick={() => onSlotClick?.(slotDate)}>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                              {bookedMeetings.map(meeting => (
-                                <div key={meeting.id} className="flex items-center">
-                                  <span className="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
-                                  <span>{meeting.roomName} Booked</span>
-                                </div>
-                              ))}
+                          <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center flex-wrap gap-2" onClick={() => handleAllSlotClick(time)}>
                               {availableRooms.map(room => (
-                                <div key={room.id} className="flex items-center">
-                                  <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
-                                  <span>{room.name}</span>
-                                </div>
+                                <Badge key={room.id} variant="outline" className="bg-green-100 text-green-800">{room.name}</Badge>
                               ))}
-                              {filteredRooms.length === 0 && (
+                              {bookedMeetings.map(meeting => (
+                                <Badge key={meeting.id} variant="destructive">{rooms.find(r => r.id === meeting.room.id)?.name || 'Booked'}</Badge>
+                              ))}
+                              {rooms.length === 0 && (
                                   <div className="flex items-center justify-center text-muted-foreground text-sm">
-                                    No rooms for this filter.
+                                    No rooms found.
                                   </div>
                               )}
-                            </div>
-                            <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
                           </div>
                         )
                     })()
