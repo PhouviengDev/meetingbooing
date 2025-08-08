@@ -2,11 +2,12 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import MeetingCard from './meeting-card';
 import type { Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
+import { startOfDay, endOfDay } from 'date-fns';
 
 const committeeOrder = [
   "Chairman Committee",
@@ -20,8 +21,14 @@ export default function MeetingList() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    const today = new Date();
+    const startOfToday = startOfDay(today);
+    const endOfToday = endOfDay(today);
+
     const q = query(
       collection(db, "meetings"), 
+      where("startTime", ">=", startOfToday),
+      where("startTime", "<=", endOfToday),
       orderBy("startTime", "asc")
     );
     
@@ -84,7 +91,7 @@ export default function MeetingList() {
         ))
       ) : (
         <p className="text-center text-muted-foreground py-8">
-          No upcoming meetings scheduled.
+          No meetings scheduled for today.
         </p>
       )}
     </div>
