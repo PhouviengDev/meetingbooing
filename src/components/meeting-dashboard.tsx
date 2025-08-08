@@ -147,7 +147,7 @@ export default function MeetingDashboard() {
 
       <div className="lg:col-span-3">
         <h2 className="text-xl font-semibold mb-4 text-center">
-            ລາຍການວາລະກອງປະຊຸມປະຈຳວັນ {format(new Date(), 'dd/MM/yyyy')}
+            ລາຍການວາລະກອງປະຊຸມປະຈຳວັນທີ່ {format(new Date(), 'dd/MM/yyyy')}
         </h2>
         <MeetingList />
       </div>
