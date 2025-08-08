@@ -3,6 +3,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   Book,
   Bot,
@@ -30,7 +31,7 @@ import {
   SidebarProvider,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import MeetingBookingForm from '@/components/meeting-booking-form';
 import MeetingDashboard from '@/components/meeting-dashboard';
@@ -71,9 +72,20 @@ function AppSidebar({
     >
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-             <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" width={45} height={45} alt="Logo" data-ai-hint="logo" />
-          </div>
+          
+          
+        <Link href="/" className="flex items-center gap-4">
+          <Avatar className="h-12 w-12">
+            <AvatarImage
+              src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg"
+              alt="Logo"
+            />
+            <AvatarFallback>C</AvatarFallback>
+          </Avatar>
+          <h1 className="text-xl font-bold text-foreground">CSE Community App</h1>
+        </Link>
+
+
           <div className="flex flex-col">
             <span className="text-lg font-semibold">CSE Meeting</span>
           </div>
