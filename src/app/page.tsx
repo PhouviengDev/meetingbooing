@@ -45,6 +45,7 @@ import RoomsView from '@/components/rooms-view';
 import Header from '@/components/header';
 import AdminView from '@/components/admin-view';
 import { useIsMobile } from '@/hooks/use-mobile';
+import MicrosoftCalendarView from '@/components/microsoft-calendar-view';
 
 
 function AppSidebar({
@@ -206,8 +207,7 @@ export default function Home() {
       case 'calendar':
         return <CalendarView onSlotClick={handleSlotClick} />;
       case 'microsoft-calendar':
-        // Placeholder for Microsoft Calendar view
-        return <div className="text-center p-8"><h1 className="text-2xl">Microsoft Calendar coming soon...</h1></div>;
+        return <MicrosoftCalendarView onSlotClick={handleSlotClick}/>;
       case 'rooms':
         return <RoomsView />;
       case 'admin':
