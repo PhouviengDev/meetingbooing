@@ -86,8 +86,8 @@ export default function MeetingList() {
   return (
     <div className="space-y-4">
       {meetings.length > 0 ? (
-        meetings.map((meeting) => (
-          <MeetingCard key={meeting.id} meeting={meeting} />
+        meetings.map((meeting, index) => (
+          <MeetingCard key={meeting.id} meeting={meeting} index={index + 1} />
         ))
       ) : (
         <p className="text-center text-muted-foreground py-8">

@@ -21,9 +21,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/t
 
 interface MeetingCardProps {
   meeting: Meeting;
+  index: number;
 }
 
-export default function MeetingCard({ meeting }: MeetingCardProps) {
+export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
   
   React.useEffect(() => {
@@ -38,7 +39,10 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
   return (
     <Card className="overflow-hidden shadow-soft">
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-lg font-semibold flex items-center gap-2">
+        <CardTitle className="text-lg font-semibold flex items-center gap-3">
+            <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground text-sm font-bold">
+                {index}
+            </div>
             <span
                 className="bg-gradient-to-r from-orange-400 to-yellow-400 bg-clip-text text-transparent"
             >
