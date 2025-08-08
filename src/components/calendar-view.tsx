@@ -21,13 +21,14 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [rooms, setRooms] = useState<Room[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isRoomsLoading, setIsRoomsLoading] = useState(true);
+  const [isMeetingsLoading, setIsMeetingsLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribeRooms = onSnapshot(collection(db, 'rooms'), (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
       setRooms(roomsData);
-      setIsLoading(false);
+      setIsRoomsLoading(false);
     });
 
     return () => {
@@ -36,6 +37,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   }, []);
   
   useEffect(() => {
+    setIsMeetingsLoading(true); // Start loading meetings when date changes
     const dayStart = startOfDay(currentDate);
     const dayEnd = addDays(dayStart, 1);
 
@@ -57,6 +59,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
         } as Meeting;
       });
       setMeetings(meetingsData);
+      setIsMeetingsLoading(false); // Finish loading meetings
     });
 
     return () => {
@@ -125,6 +128,8 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       return Math.max(1, Math.ceil(durationInMinutes / 30));
   }
 
+  const isLoading = isRoomsLoading || isMeetingsLoading;
+
   return (
     <div className="flex flex-col h-full">
       <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4">
@@ -154,7 +159,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
               <Clock className="w-4 h-4 mr-2"/> Time
             </div>
             <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(4rem, 1fr))` }}>
-              {isLoading ? (
+              {isRoomsLoading ? (
                 Array.from({length: 4}).map((_, i) => <Skeleton key={i} className="h-12 w-full border-r" />)
               ) : (
                 rooms.map(room => (
@@ -175,7 +180,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
               <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(4rem, 1fr))` }}>
                 {isLoading ? (
                     Array.from({length: rooms.length || 4}).map((_, i) => (
-                        <div key={i} className="border-r p-1"><Skeleton className="h-full w-full" /></div>
+                        <div key={i} className="border-r p-1 h-12"><Skeleton className="h-full w-full" /></div>
                     ))
                 ) : (
                     rooms.map(room => {
@@ -195,7 +200,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                       return (
                         <div 
                           key={`${room.id}-${time}`} 
-                          className={cn("border-r relative p-1", isClickable && "cursor-pointer hover:bg-accent")}
+                          className={cn("border-r relative p-1 h-12", isClickable && "cursor-pointer hover:bg-accent")}
                           onClick={() => handleSlotClick(room, time)}
                           style={{ gridRowEnd: `span ${durationInSlots}` }}
                         >
