@@ -4,6 +4,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { db } from '@/lib/firebase';
 import { collection, query, where, getDocs, addDoc, Timestamp } from 'firebase/firestore';
+import { addMinutes } from 'date-fns';
 
 const ConflictFreeScheduleInputSchema = z.object({
   meetingSize: z.number(),
@@ -92,9 +93,9 @@ const checkRoomAvailability = ai.defineTool(
           const meetingEnd = meeting.endTime.toDate();
           
           if (newMeetingStart < meetingEnd && newMeetingEnd > meetingStart) {
-              meeting.attendees.forEach((email: string) => {
-                if (attendees.includes(email)) {
-                  busyAttendees.add(email);
+              meeting.attendees.forEach((attendee: any) => {
+                if (attendees.includes(attendee.email)) {
+                  busyAttendees.add(attendee.email);
                 }
               });
           }
