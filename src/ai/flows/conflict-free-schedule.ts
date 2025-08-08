@@ -162,7 +162,7 @@ const createBooking = ai.defineTool(
         startTime: preferredSlotStart,
         endTime: preferredSlotEnd,
         // Pass along the attendee conflict warning if it exists
-        conflictDetails: availability.conflictDetails
+        conflictDetails: availability.conflictDetails || undefined
       };
     } catch (error) {
       console.error('Booking creation failed:', error);
