@@ -152,7 +152,7 @@ export default function MeetingDashboard() {
             ລາຍການວາລະກອງປະຊຸມປະຈຳວັນທີ່ {format(new Date(), 'dd/MM/yyyy')}
         </h2>
         <Tabs defaultValue="today" className="w-full">
-          <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0">
+          <TabsList className="w-full justify-center rounded-none border-b bg-transparent p-0">
             <TabsTrigger value="today" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
                 <CalendarCheck2 className="mr-2 h-4 w-4" />
                 ວາລະກອງປະຊຸມມື້ນີ້
