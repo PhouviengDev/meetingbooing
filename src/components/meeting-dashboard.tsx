@@ -1,5 +1,7 @@
 
-import React from 'react';
+"use client";
+
+import React, { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -16,6 +18,9 @@ import {
   User,
   RefreshCw,
 } from 'lucide-react';
+import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { startOfDay, endOfDay } from 'date-fns';
 
 function StatCard({
   title,
@@ -45,12 +50,32 @@ function StatCard({
 }
 
 export default function MeetingDashboard() {
+  const [todaysMeetingsCount, setTodaysMeetingsCount] = useState(0);
+
+  useEffect(() => {
+    const today = new Date();
+    const startOfToday = startOfDay(today);
+    const endOfToday = endOfDay(today);
+
+    const q = query(
+      collection(db, "meetings"),
+      where("startTime", ">=", Timestamp.fromDate(startOfToday)),
+      where("startTime", "<=", Timestamp.fromDate(endOfToday))
+    );
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      setTodaysMeetingsCount(querySnapshot.size);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="col-span-1 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-3">
         <StatCard
           title="Today's Meetings"
-          value={1}
+          value={todaysMeetingsCount}
           icon={<CalendarCheck2 className="text-white" />}
           gradient="linear-gradient(to right, #4f46e5, #7c3aed)"
         />
