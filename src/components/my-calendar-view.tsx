@@ -207,7 +207,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
           {/* Time Column */}
           <div className="px-2 text-center border-r">
             {timeSlots.map(time => (
-              <div key={time} className="h-20 relative flex justify-center items-center">
+              <div key={time} className="h-16 relative flex justify-center items-center">
                 <span className="text-xs text-muted-foreground">{time}</span>
               </div>
             ))}
@@ -226,7 +226,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
              </div>
 
             {/* Main Grid */}
-             <div className="grid" style={{ gridTemplateColumns, gridTemplateRows: `repeat(${timeSlots.length}, 5rem)` }}>
+             <div className="grid" style={{ gridTemplateColumns, gridTemplateRows: `repeat(${timeSlots.length}, 4rem)` }}>
                {isLoading ? (
                   <div className="p-4 col-span-full row-span-full"><Skeleton className="h-full w-full" /></div>
                ) : (
@@ -322,5 +322,3 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
-
-    
