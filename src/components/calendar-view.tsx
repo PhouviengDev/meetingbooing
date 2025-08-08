@@ -271,16 +271,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                             <Tooltip key={`${room.id}-${time}-tooltip`}>
                               <TooltipTrigger asChild>{cellContent}</TooltipTrigger>
                               <TooltipContent className="p-3 max-w-xs w-full">
-                                <h4 className="font-bold text-base mb-2">{meetingInSlot.title}</h4>
                                 <div className="space-y-3 text-sm">
-                                   <div className="flex items-center gap-2">
-                                    <MapPin className="w-4 h-4 text-muted-foreground" />
-                                    <span>{meetingInSlot.room.name} ({meetingInSlot.room.location})</span>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <Clock className="w-4 h-4 text-muted-foreground" />
-                                    <span>{format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}</span>
-                                  </div>
                                    {meetingInSlot.description && (
                                     <div className="flex items-start gap-2">
                                       <FileText className="w-4 h-4 text-muted-foreground mt-0.5" />
