@@ -39,8 +39,8 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   return (
     <Card className="overflow-hidden shadow-soft">
       <CardHeader className="flex flex-row items-center justify-between p-3">
-        <CardTitle className="text-lg font-semibold flex items-center gap-3">
-            <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground text-sm font-bold">
+        <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <div className="flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">
                 {index}
             </div>
             <span
@@ -49,8 +49,8 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
                 {meeting.title}
             </span>
         </CardTitle>
-        <Button variant="ghost" size="icon" className="text-muted-foreground">
-            <RefreshCw className="w-5 h-5"/>
+        <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6">
+            <RefreshCw className="w-4 h-4"/>
         </Button>
       </CardHeader>
         <CardContent className="p-6 pt-0">
