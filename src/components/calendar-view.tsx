@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours, startOfDay } from 'date-fns';
+import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours, startOfDay, addMinutes } from 'date-fns';
 import { Button } from './ui/button';
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Badge } from './ui/badge';
@@ -76,19 +76,21 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const getMeetingForSlot = (room: Room, time: string) => {
     const slotHour = parseInt(time.split(':')[0]);
     const slotMinute = parseInt(time.split(':')[1] || '0');
-    const slotDateTime = setMinutes(setHours(currentDate, slotHour), slotMinute);
+    
+    // Define the start and end of the 30-minute time slot
+    const slotStartDateTime = setMinutes(setHours(currentDate, slotHour), slotMinute);
+    const slotEndDateTime = addMinutes(slotStartDateTime, 30);
 
     return meetings.find(meeting => {
+      if (meeting.room.id !== room.id) return false;
+
       const meetingStartTime = new Date(meeting.startTime);
       const meetingEndTime = new Date(meeting.endTime);
       
-      const sameDay = isSameDay(meetingStartTime, currentDate);
-      const roomMatch = meeting.room.id === room.id;
-      
-      // Check if slotDateTime is within [meetingStartTime, meetingEndTime)
-      const slotIsWithinMeeting = slotDateTime >= meetingStartTime && slotDateTime < meetingEndTime;
+      // Check for any overlap between the meeting and the slot
+      const hasOverlap = meetingStartTime < slotEndDateTime && meetingEndTime > slotStartDateTime;
 
-      return sameDay && roomMatch && slotIsWithinMeeting;
+      return isSameDay(meetingStartTime, currentDate) && hasOverlap;
     });
   };
   
