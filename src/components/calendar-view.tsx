@@ -4,13 +4,15 @@
 import React, { useState, useEffect } from 'react';
 import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours, startOfDay, addMinutes } from 'date-fns';
 import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Calendar as CalendarIcon } from 'lucide-react';
 import { Badge } from './ui/badge';
 import type { Meeting, Room } from '@/lib/types';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
 import { collection, onSnapshot, query, where, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from './ui/skeleton';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 
 interface CalendarViewProps {
@@ -152,6 +154,28 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant={"outline"}
+                className={cn(
+                  "w-[280px] justify-start text-left font-normal",
+                  !currentDate && "text-muted-foreground"
+                )}
+              >
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {currentDate ? format(currentDate, "PPP") : <span>Pick a date</span>}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0">
+              <Calendar
+                mode="single"
+                selected={currentDate}
+                onSelect={(date) => date && setCurrentDate(date)}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
           <div className="flex items-center gap-2 ml-auto md:ml-4">
             <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))}>
               <ChevronLeft className="h-4 w-4" />
