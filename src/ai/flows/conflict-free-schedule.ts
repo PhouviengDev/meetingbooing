@@ -59,11 +59,7 @@ const checkRoomAvailability = ai.defineTool(
     
     // Query for room conflicts.
     // A conflict exists if another meeting in the same room overlaps with the desired time slot.
-    // Overlap conditions:
-    // 1. Existing meeting starts during the new meeting's time slot.
-    // 2. Existing meeting ends during the new meeting's time slot.
-    // 3. Existing meeting starts before and ends after the new meeting's time slot (enveloping).
-
+    // An overlap occurs if (ExistingStartTime < NewEndTime) and (ExistingEndTime > NewStartTime).
     const roomConflictQuery = query(
         meetingsRef,
         where('room.id', '==', roomId),
@@ -74,9 +70,12 @@ const checkRoomAvailability = ai.defineTool(
     const roomConflictSnapshot = await getDocs(roomConflictQuery);
 
     if (!roomConflictSnapshot.empty) {
+        const conflictingMeeting = roomConflictSnapshot.docs[0].data();
+        const conflictingStartTime = conflictingMeeting.startTime.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const conflictingEndTime = conflictingMeeting.endTime.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
       return {
         isAvailable: false,
-        conflictDetails: 'The selected room is already booked for the chosen time slot.',
+        conflictDetails: `The selected room is already booked from ${conflictingStartTime} to ${conflictingEndTime}. Please choose a different time or room.`,
       };
     }
     
