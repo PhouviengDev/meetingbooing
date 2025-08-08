@@ -19,12 +19,12 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
   }, []);
 
   return (
-    <header className="bg-muted p-4 border-b">
+    <header className="bg-muted p-3 border-b">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
            {isMobile && <SidebarTrigger />}
           <div>
-            <h1 className="text-2xl font-bold">{greeting}</h1>
+            <h1 className="text-lg font-bold">{greeting}</h1>
           </div>
         </div>
       </div>
