@@ -55,7 +55,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
       </CardHeader>
         <CardContent className="p-6 pt-0">
             <div className="space-y-2 mb-4">
-                <p className="text-sm text-muted-foreground">{meeting.description}</p>
+                <p className="text-sm text-muted-foreground break-words">{meeting.description}</p>
             </div>
 
             <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
