@@ -27,9 +27,9 @@ const ConflictFreeScheduleInputSchema = z.object({
 export type ConflictFreeScheduleInput = z.infer<typeof ConflictFreeScheduleInputSchema>;
 
 const ConflictFreeScheduleOutputSchema = z.object({
-  recommendedRoom: z.string().describe('The name of the recommended room for the meeting.'),
-  startTime: z.string().describe('The confirmed start time for the meeting (ISO format).'),
-  endTime: z.string().describe('The confirmed end time for the meeting (ISO format).'),
+  recommendedRoom: z.string().optional().describe('The name of the recommended room for the meeting.'),
+  startTime: z.string().optional().describe('The confirmed start time for the meeting (ISO format).'),
+  endTime: z.string().optional().describe('The confirmed end time for the meeting (ISO format).'),
   conflictDetails: z.string().optional().describe('Details about any conflicts found, if any.'),
 });
 export type ConflictFreeScheduleOutput = z.infer<typeof ConflictFreeScheduleOutputSchema>;
@@ -56,11 +56,10 @@ const checkRoomAvailability = ai.defineTool(
     const newMeetingEnd = new Date(endTime);
     
     const meetingsRef = collection(db, 'meetings');
-    // Query for any meetings in the same room.
-    const roomConflictQuery = query(meetingsRef, where('room.id', '==', roomId));
-    const roomConflictSnapshot = await getDocs(roomConflictQuery);
+    const q = query(meetingsRef, where('room.id', '==', roomId));
+    const querySnapshot = await getDocs(q);
 
-    for (const doc of roomConflictSnapshot.docs) {
+    for (const doc of querySnapshot.docs) {
       const existingMeeting = doc.data();
       const existingMeetingStart = existingMeeting.startTime.toDate();
       const existingMeetingEnd = existingMeeting.endTime.toDate();
@@ -140,13 +139,13 @@ const scheduleMeetingPrompt = ai.definePrompt({
 
   Use the checkRoomAvailability tool to confirm there are no conflicts for the given room, time, and attendees.
   
-  If the tool returns isAvailable as false, then there is a hard conflict. Explain the conflict details in the conflictDetails field. You must not book the meeting.
+  If the tool returns isAvailable as false, then there is a hard conflict. You must not book the meeting. Return an object with only the conflictDetails field populated with the reason for the conflict.
   
-  If the tool returns isAvailable as true, the booking can proceed. If there are any conflictDetails from the tool (like a soft warning about attendees), include them.
-  
-  Otherwise, confirm the meeting details by returning the recommendedRoom, startTime, and endTime.
+  If the tool returns isAvailable as true, the booking can proceed. 
+  Confirm the meeting details by returning the recommendedRoom, startTime, and endTime.
   The recommendedRoom should be the name of the room associated with the provided roomId.
   The startTime and endTime should be the same as the preferredSlotStart and preferredSlotEnd in ISO format.
+  If there are any conflictDetails from the tool (like a soft warning about attendees), include them in the response as well.
 `,
 });
 
@@ -166,5 +165,3 @@ const conflictFreeScheduleFlow = ai.defineFlow(
 export async function conflictFreeSchedule(input: ConflictFreeScheduleInput): Promise<ConflictFreeScheduleOutput> {
   return conflictFreeScheduleFlow(input);
 }
-
-export type {ConflictFreeScheduleInput, ConflictFreeScheduleOutput};
