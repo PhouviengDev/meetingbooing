@@ -166,7 +166,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
               ) : (
                 rooms.map(room => (
                   <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">
-                    {room.name}
+                    {room.location || room.name}
                   </div>
                 ))
               )}
@@ -202,9 +202,9 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                       return (
                         <div 
                           key={`${room.id}-${time}`} 
-                          className={cn("border-r relative p-1 h-12", isClickable && "cursor-pointer hover:bg-accent")}
+                          className={cn("border-r relative p-1", isClickable && "cursor-pointer hover:bg-accent")}
                           onClick={() => handleSlotClick(room, time)}
-                          style={{ gridRowEnd: `span ${durationInSlots}` }}
+                          style={{ gridRowEnd: `span ${durationInSlots}`, gridRowStart: isStart ? '1' : 'auto', height: isStart ? `${durationInSlots * 3}rem` : '3rem' }}
                         >
                           {isStart && meetingInSlot && (
                             <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-xs h-full flex flex-col justify-center">
