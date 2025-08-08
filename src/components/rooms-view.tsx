@@ -38,7 +38,6 @@ export default function RoomsView() {
       <header className="flex items-center justify-between pb-6">
         <div>
           <h1 className="text-3xl font-bold">Meeting Rooms</h1>
-          <p className="text-muted-foreground">Manage and view room availability</p>
         </div>
       </header>
       <div className="mb-6">
