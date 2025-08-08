@@ -3,11 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  eachDayOfInterval,
-  endOfWeek,
   format,
-  isToday,
-  startOfWeek,
   addDays,
   isSameDay,
   setHours,
@@ -20,7 +16,6 @@ import {
 import { ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
-import { Badge } from './ui/badge';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
 import { collection, onSnapshot, query, where, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -161,10 +156,6 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
         </div>
         
         <div className="mt-4">
-          <div className="flex items-center gap-2 mb-2">
-            <MapPin className="w-5 h-5 text-muted-foreground" />
-            <h2 className="text-md font-semibold">Meeting Rooms</h2>
-          </div>
            <ScrollArea className="w-full whitespace-nowrap">
             <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
                 <TabsList className="p-0 h-auto bg-transparent">
@@ -202,36 +193,59 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                     </div>
                  );
                }
-               const meeting = getMeetingForSlot(hour, filteredRooms[0]);
                
-               if(meeting) {
-                 const meetingStart = new Date(meeting.startTime);
-                 const meetingEnd = new Date(meeting.endTime);
-                 const duration = (meetingEnd.getTime() - meetingStart.getTime()) / (1000 * 60 * 60); // in hours
-                 
-                 if (getHours(meetingStart) === hour && getMinutes(meetingStart) < 30) { // Only render on the start slot
-                    return (
-                        <div key={time} className="border-t row-start-auto" style={{ gridRowEnd: `span ${Math.ceil(duration * 2)}`}}>
-                           <div className="bg-red-500/80 rounded-lg m-2 p-2 text-white h-full">
-                             <h3 className="font-semibold text-sm">{meeting.title}</h3>
-                             <p className="text-xs">{meeting.room.name} - {format(meetingStart, "HH:mm")}</p>
-                           </div>
-                        </div>
-                    )
-                 } else {
-                    return null; // Don't render a slot if a meeting is ongoing
+               if (activeFilter !== 'All') {
+                 const room = filteredRooms[0];
+                 const meeting = room ? getMeetingForSlot(hour, room) : null;
+                 if(meeting) {
+                   const meetingStart = new Date(meeting.startTime);
+                   const meetingEnd = new Date(meeting.endTime);
+                   const duration = (meetingEnd.getTime() - meetingStart.getTime()) / (1000 * 60 * 60); 
+                   
+                   if (getHours(meetingStart) === hour && getMinutes(meetingStart) < 30) {
+                      return (
+                          <div key={time} className="border-t row-start-auto" style={{ gridRowEnd: `span ${Math.ceil(duration * 2)}`}}>
+                             <div className="bg-red-500/80 rounded-lg m-2 p-2 text-white h-full">
+                               <h3 className="font-semibold text-sm">{meeting.title}</h3>
+                               <p className="text-xs">{meeting.room.name} - {format(meetingStart, "HH:mm")}</p>
+                             </div>
+                          </div>
+                      )
+                   } else {
+                      return null; 
+                   }
                  }
-               }
-
-               return (
-                <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center" onClick={() => onSlotClick?.(slotDate)}>
-                    <div className="flex items-center text-sm text-muted-foreground">
-                        <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
-                        {filteredRooms.length > 0 && filteredRooms[0] ? `${filteredRooms[0].name} available` : 'No rooms'}
-                        <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
+                 return (
+                  <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center" onClick={() => onSlotClick?.(slotDate)}>
+                      <div className="flex items-center text-sm text-muted-foreground">
+                          <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                          {room ? `${room.name} available` : 'No room'}
+                          <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
+                      </div>
+                  </div>
+                 )
+               } else { // activeFilter is 'All'
+                  const availableRooms = filteredRooms.filter(room => !getMeetingForSlot(hour, room));
+                  return (
+                     <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center" onClick={() => onSlotClick?.(slotDate)}>
+                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                         {availableRooms.map(room => (
+                           <div key={room.id} className="flex items-center">
+                             <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                             <span>{room.name}</span>
+                           </div>
+                         ))}
+                         {availableRooms.length === 0 && (
+                            <div className="flex items-center">
+                                <span className="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                                <span>All rooms booked</span>
+                            </div>
+                         )}
+                       </div>
+                       <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
                     </div>
-                </div>
-               )
+                  )
+               }
             })}
             
             {isSameDay(currentTime, selectedDate) && getHours(currentTime) >= 8 && getHours(currentTime) < 23 &&(
@@ -248,3 +262,5 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
+
+    
