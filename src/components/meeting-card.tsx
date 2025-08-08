@@ -38,7 +38,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
 
   return (
     <Card className="overflow-hidden shadow-soft">
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row items-center justify-between p-3">
         <CardTitle className="text-lg font-semibold flex items-center gap-3">
             <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground text-sm font-bold">
                 {index}
