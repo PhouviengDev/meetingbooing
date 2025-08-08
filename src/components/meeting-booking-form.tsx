@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, addHours, addMinutes, differenceInMinutes, isBefore, startOfMinute } from "date-fns";
+import { format, addMinutes, isBefore, startOfMinute } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -16,7 +16,7 @@ import {
   Check,
   ChevronsUpDown,
 } from "lucide-react";
-import { collection, addDoc, onSnapshot, query, where, getDocs, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,7 @@ import type { Room, Employee } from '@/lib/types';
 import { conflictFreeSchedule } from "@/ai/flows/conflict-free-schedule";
 import { TimePicker } from './time-picker';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { suggestAlternativeTimes } from '@/ai/flows/alternative-suggestions';
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "A title is required." }),
@@ -98,6 +99,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [conflictError, setConflictError] = useState<string | null>(null);
+  const [alternativeSuggestions, setAlternativeSuggestions] = useState<any[]>([]);
   const [attendeesSearch, setAttendeesSearch] = useState('');
   const [duration, setDuration] = useState<number>(60);
   const { toast } = useToast();
@@ -109,7 +111,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       description: "",
       attendees: [],
       startTime: selectedDateTime ? startOfMinute(selectedDateTime) : startOfMinute(new Date()),
-      endTime: selectedDateTime ? addHours(startOfMinute(selectedDateTime), 1) : addHours(startOfMinute(new Date()), 1),
+      endTime: selectedDateTime ? addMinutes(startOfMinute(selectedDateTime), 60) : addMinutes(startOfMinute(new Date()), 60),
       presenter: "",
       coordinator: "",
       room: ""
@@ -154,66 +156,32 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       form.setValue('endTime', newEndTime, { shouldValidate: true });
     }
   };
-
-  async function checkRoomAvailability(roomId: string, startTime: Date, endTime: Date) {
-    try {
-      const meetingsRef = collection(db, 'meetings');
-      const q = query(
-        meetingsRef,
-        where('room.id', '==', roomId),
-        where('startTime', '<', Timestamp.fromDate(endTime)),
-        where('endTime', '>', Timestamp.fromDate(startTime))
-      );
-      
-      const querySnapshot = await getDocs(q);
-      return querySnapshot.empty;
-    } catch (error) {
-      console.error("Error checking room availability:", error);
-      return false;
-    }
-  }
+  
+  const handleSuggestionClick = (suggestion: any) => {
+    const newStartTime = new Date(suggestion.startTime);
+    form.setValue('startTime', newStartTime);
+    form.setValue('endTime', addMinutes(newStartTime, duration));
+    form.setValue('room', suggestion.roomId);
+    setConflictError(null);
+    setAlternativeSuggestions([]);
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setConflictError(null);
+    setAlternativeSuggestions([]);
 
-    const roomDetails = rooms.find(r => r.id === values.room) || { id: 'custom', name: values.room, location: 'N/A' };
-    const presenterEmployee = employees.find(e => e.email === values.presenter);
-    const coordinatorEmployee = employees.find(e => e.email === values.coordinator);
+    const roomDetails = rooms.find(r => r.id === values.room);
+    if (!roomDetails) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Selected room not found.' });
+        setIsLoading(false);
+        return;
+    }
 
-    const meetingData = {
-      title: values.title,
-      description: values.description,
-      startTime: Timestamp.fromDate(values.startTime),
-      endTime: Timestamp.fromDate(values.endTime),
-      room: {
-          id: roomDetails.id,
-          name: roomDetails.name,
-          location: roomDetails.location
-      },
-      attendees: values.attendees.map(email => {
-        const employee = employees.find(e => e.email === email);
-        return {
-          name: employee?.name || email,
-          email: email,
-          avatarUrl: employee?.avatarUrl || ''
-        };
-      }),
-      presenter: {
-        name: presenterEmployee?.name || values.presenter,
-        email: values.presenter
-      },
-      coordinator: {
-        name: coordinatorEmployee?.name || values.coordinator,
-        email: values.coordinator
-      },
-      createdAt: Timestamp.now()
-    };
-    
     // Add presenter and coordinator to attendees list if not already present
     const allAttendeeEmails = new Set(values.attendees);
-    if (presenterEmployee) allAttendeeEmails.add(presenterEmployee.email);
-    if (coordinatorEmployee) allAttendeeEmails.add(coordinatorEmployee.email);
+    if (values.presenter) allAttendeeEmails.add(values.presenter);
+    if (values.coordinator) allAttendeeEmails.add(values.coordinator);
 
     try {
       const result = await conflictFreeSchedule({
@@ -226,17 +194,47 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         roomId: values.room,
       });
 
-      // Check if there's a hard conflict (room is unavailable)
       const isRoomConflict = result.conflictDetails?.toLowerCase().includes('room is already booked');
 
-      if (result.conflictDetails && isRoomConflict) {
+      if (isRoomConflict) {
         setConflictError(result.conflictDetails);
+
+        // Fetch alternative suggestions
+        const suggestionsResult = await suggestAlternativeTimes({
+          meetingDurationMinutes: duration,
+          desiredStartTime: values.startTime.toISOString(),
+          attendees: Array.from(allAttendeeEmails),
+          roomId: values.room,
+        });
+
+        if (suggestionsResult.alternativeTimeSuggestions.length > 0) {
+          setAlternativeSuggestions(suggestionsResult.alternativeTimeSuggestions);
+        }
+
       } else {
+        const meetingData = {
+            title: values.title,
+            description: values.description,
+            startTime: Timestamp.fromDate(values.startTime),
+            endTime: Timestamp.fromDate(values.endTime),
+            room: {
+                id: roomDetails.id,
+                name: roomDetails.name,
+                location: roomDetails.location
+            },
+            attendees: Array.from(allAttendeeEmails).map(email => {
+                const employee = employees.find(e => e.email === email);
+                return { name: employee?.name || email, email: email, avatarUrl: employee?.avatarUrl || '' };
+            }),
+            presenter: { name: employees.find(e => e.email === values.presenter)?.name || values.presenter, email: values.presenter },
+            coordinator: { name: employees.find(e => e.email === values.coordinator)?.name || values.coordinator, email: values.coordinator },
+            createdAt: Timestamp.now()
+        };
+        
         await addDoc(collection(db, "meetings"), meetingData);
         
         let toastDescription = `Room ${roomDetails.name} booked from ${format(values.startTime, 'p')} to ${format(values.endTime, 'p')}.`;
-        if (result.conflictDetails && !isRoomConflict) {
-            // Append attendee warnings to the success message
+        if (result.conflictDetails) {
             toastDescription += ` ${result.conflictDetails}`;
         }
         
@@ -267,7 +265,21 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
         {conflictError && (
           <Alert variant="destructive">
             <AlertTitle>Booking Conflict</AlertTitle>
-            <AlertDescription>{conflictError}</AlertDescription>
+            <AlertDescription>
+                {conflictError}
+                {alternativeSuggestions.length > 0 && (
+                    <div className="mt-4">
+                        <h4 className="font-semibold mb-2">Here are some alternative slots:</h4>
+                        <div className="flex flex-wrap gap-2">
+                            {alternativeSuggestions.map((s, i) => (
+                                <Button key={i} variant="outline" size="sm" onClick={() => handleSuggestionClick(s)}>
+                                    {format(new Date(s.startTime), "MMM d, p")} ({rooms.find(r => r.id === s.roomId)?.name})
+                                </Button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </AlertDescription>
           </Alert>
         )}
         <FormField

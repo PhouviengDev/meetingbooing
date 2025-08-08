@@ -12,7 +12,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { db } from '@/lib/firebase'; // Import the initialized Firestore instance
-import { collection, query, where, getDocs, Timestamp, or } from 'firebase/firestore';
+import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
 
 
 const ConflictFreeScheduleInputSchema = z.object({
@@ -140,7 +140,7 @@ const scheduleMeetingPrompt = ai.definePrompt({
 
   Use the checkRoomAvailability tool to confirm there are no conflicts for the given room, time, and attendees.
   
-  If the tool returns isAvailable as false, then there is a hard conflict. Explain the conflict details in the conflictDetails field.
+  If the tool returns isAvailable as false, then there is a hard conflict. Explain the conflict details in the conflictDetails field. You must not book the meeting.
   
   If the tool returns isAvailable as true, the booking can proceed. If there are any conflictDetails from the tool (like a soft warning about attendees), include them.
   
