@@ -28,9 +28,11 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
   
   React.useEffect(() => {
-    const startTime = new Date(meeting.startTime);
-    const endTime = new Date(meeting.endTime);
-    setMeetingTime(`${format(startTime, 'HH:mm')} - ${format(endTime, 'HH:mm')}`);
+    if (meeting.startTime && meeting.endTime) {
+      const startTime = new Date(meeting.startTime);
+      const endTime = new Date(meeting.endTime);
+      setMeetingTime(`${format(startTime, 'HH:mm')} - ${format(endTime, 'HH:mm')}`);
+    }
   }, [meeting.startTime, meeting.endTime]);
   
   const displayedAttendees = meeting.attendees.slice(0, 3);
@@ -56,11 +58,9 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
         <CardContent className="p-6 pt-0">
             <div className="space-y-1 mb-4 text-sm text-muted-foreground break-words text-justify">
                 {meeting.description && meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => {
-                    const isNumbered = /^\d+\.\s/.test(line.trim());
                     return (
                         <div key={i} className="flex items-start">
-                            {!isNumbered && <span className="mr-2 mt-1">•</span>}
-                            <span className={isNumbered ? 'ml-0' : ''}>{line}</span>
+                            <span>{line}</span>
                         </div>
                     );
                 })}
