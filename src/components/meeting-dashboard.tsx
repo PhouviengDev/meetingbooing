@@ -75,7 +75,7 @@ export default function MeetingDashboard() {
       </div>
 
       <div className="lg:col-span-3">
-        <h2 className="text-xl font-semibold mb-4">CSE Meeting Agenda</h2>
+        <h2 className="text-xl font-semibold mb-4">ລາຍການວາລະກອງປະຊຸມປະຈຳວັນ</h2>
         <MeetingList />
       </div>
     </div>
