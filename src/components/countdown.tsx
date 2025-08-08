@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { Badge } from './ui/badge';
+import { cn } from '@/lib/utils';
 
 interface CountdownProps {
   startTime: Date;
@@ -38,8 +39,13 @@ export default function Countdown({ startTime }: CountdownProps) {
     return null;
   }
 
+  const isInProgress = timeLeft === 'In progress';
+
   return (
-    <Badge variant={timeLeft === 'In progress' ? 'destructive' : 'secondary'}>
+    <Badge 
+      variant={isInProgress ? 'destructive' : 'secondary'}
+      className={cn(!isInProgress && 'animate-blink')}
+    >
       {timeLeft}
     </Badge>
   );
