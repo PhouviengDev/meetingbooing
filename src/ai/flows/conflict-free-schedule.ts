@@ -58,40 +58,22 @@ const checkRoomAvailability = ai.defineTool(
     const meetingsRef = collection(db, 'meetings');
     
     // Query for room conflicts.
-    // Firestore does not support range filters on different fields. We need to split it into two queries.
-    // Query 1: Meetings that start during the requested slot.
-    const roomConflictQuery1 = query(
+    // A conflict exists if another meeting in the same room overlaps with the desired time slot.
+    // Overlap conditions:
+    // 1. Existing meeting starts during the new meeting's time slot.
+    // 2. Existing meeting ends during the new meeting's time slot.
+    // 3. Existing meeting starts before and ends after the new meeting's time slot (enveloping).
+
+    const roomConflictQuery = query(
         meetingsRef,
         where('room.id', '==', roomId),
-        where('startTime', '>=', startTimestamp),
-        where('startTime', '<', endTimestamp)
-    );
-    // Query 2: Meetings that end during the requested slot.
-    const roomConflictQuery2 = query(
-        meetingsRef,
-        where('room.id', '==', roomId),
-        where('endTime', '>', startTimestamp),
-        where('endTime', '<=', endTimestamp)
-    );
-     // Query 3: Meetings that start before and end after the requested slot (enveloping).
-    const roomConflictQuery3 = query(
-        meetingsRef,
-        where('room.id', '==', roomId),
-        where('startTime', '<=', startTimestamp),
-        where('endTime', '>=', endTimestamp)
+        where('startTime', '<', endTimestamp),
+        where('endTime', '>', startTimestamp)
     );
 
-    const [
-        roomConflictSnapshot1,
-        roomConflictSnapshot2,
-        roomConflictSnapshot3,
-    ] = await Promise.all([
-        getDocs(roomConflictQuery1),
-        getDocs(roomConflictQuery2),
-        getDocs(roomConflictQuery3),
-    ]);
+    const roomConflictSnapshot = await getDocs(roomConflictQuery);
 
-    if (!roomConflictSnapshot1.empty || !roomConflictSnapshot2.empty || !roomConflictSnapshot3.empty) {
+    if (!roomConflictSnapshot.empty) {
       return {
         isAvailable: false,
         conflictDetails: 'The selected room is already booked for the chosen time slot.',
@@ -100,6 +82,7 @@ const checkRoomAvailability = ai.defineTool(
     
     if (attendees.length > 0) {
         // Query for attendee conflicts
+        // This checks if any of the desired attendees are already in another meeting at the same time.
         const attendeeConflictQuery = query(
             meetingsRef,
             where('attendees', 'array-contains-any', attendees.map(email => ({email}))),
@@ -111,26 +94,19 @@ const checkRoomAvailability = ai.defineTool(
 
         if (!attendeeConflictSnapshot.empty) {
             const conflictingAttendees = new Set<string>();
-            let hasConflict = false;
-
+            
             attendeeConflictSnapshot.docs.forEach(doc => {
                 const meeting = doc.data();
-                
-                // An attendee conflict only matters if it is NOT in the same room we are trying to book.
-                // If it is in the same room, the room conflict check above would have already caught it.
-                // This logic allows booking a different room even if attendees are busy elsewhere.
-                if (meeting.room.id !== roomId) {
-                    meeting.attendees.forEach((attendee: {email: string, name: string}) => {
-                        if (attendees.includes(attendee.email)) {
-                            conflictingAttendees.add(attendee.name || attendee.email);
-                        }
-                    });
-                }
+                meeting.attendees.forEach((attendee: {email: string, name: string}) => {
+                    if (attendees.includes(attendee.email)) {
+                        conflictingAttendees.add(attendee.name || attendee.email);
+                    }
+                });
             });
 
             if (conflictingAttendees.size > 0) {
                  const names = Array.from(conflictingAttendees).join(', ');
-                 // Just return a warning about the attendees, but allow booking.
+                 // Just return a warning about the attendees, but allow booking as the room itself is free.
                  return {
                     isAvailable: true, 
                     conflictDetails: `Note: The following attendees have a conflicting meeting at the same time in a different room: ${names}.`,
