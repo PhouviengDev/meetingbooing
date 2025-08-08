@@ -64,6 +64,7 @@ const checkMeetingConflict = ai.defineTool({
       const existingMeetingStart = existingMeeting.startTime.toDate();
       const existingMeetingEnd = existingMeeting.endTime.toDate();
 
+      // Standard check for overlapping time intervals.
       if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
         return true; // Conflict found
       }

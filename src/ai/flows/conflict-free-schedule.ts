@@ -56,6 +56,7 @@ const checkRoomAvailability = ai.defineTool(
     const newMeetingEnd = new Date(endTime);
     
     const meetingsRef = collection(db, 'meetings');
+    // Query for any meetings in the same room.
     const roomConflictQuery = query(meetingsRef, where('room.id', '==', roomId));
     const roomConflictSnapshot = await getDocs(roomConflictQuery);
 
@@ -64,6 +65,7 @@ const checkRoomAvailability = ai.defineTool(
       const existingMeetingStart = existingMeeting.startTime.toDate();
       const existingMeetingEnd = existingMeeting.endTime.toDate();
 
+      // Standard check for overlapping time intervals.
       if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
         const conflictingStartTime = existingMeetingStart.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
         const conflictingEndTime = existingMeetingEnd.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -75,26 +77,32 @@ const checkRoomAvailability = ai.defineTool(
     }
     
     if (attendees.length > 0) {
-        const attendeeConflictQuery = query(
-            meetingsRef,
-            where('attendees', 'array-contains-any', attendees.map(email => ({email})))
-        );
-
+        // Since we cannot query by attendee list directly with a range on time,
+        // we fetch all meetings and filter client-side.
+        // This could be optimized with more specific queries if attendee schedules are in a separate collection.
+        const attendeeConflictQuery = query(meetingsRef);
         const attendeeConflictSnapshot = await getDocs(attendeeConflictQuery);
         
         const conflictingAttendees = new Set<string>();
 
         for (const doc of attendeeConflictSnapshot.docs) {
             const meeting = doc.data();
-            const existingMeetingStart = meeting.startTime.toDate();
-            const existingMeetingEnd = meeting.endTime.toDate();
+            const meetingAttendees = meeting.attendees.map((a: {email: string}) => a.email);
 
-            if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
-                 meeting.attendees.forEach((attendee: {email: string, name: string}) => {
-                    if (attendees.includes(attendee.email)) {
-                        conflictingAttendees.add(attendee.name || attendee.email);
-                    }
-                });
+            // Check if there is any attendee overlap
+            const hasSharedAttendees = attendees.some(a => meetingAttendees.includes(a));
+
+            if(hasSharedAttendees) {
+                const existingMeetingStart = meeting.startTime.toDate();
+                const existingMeetingEnd = meeting.endTime.toDate();
+
+                if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
+                     meeting.attendees.forEach((attendee: {email: string, name: string}) => {
+                        if (attendees.includes(attendee.email)) {
+                            conflictingAttendees.add(attendee.name || attendee.email);
+                        }
+                    });
+                }
             }
         }
         
