@@ -13,6 +13,8 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { db } from '@/lib/firebase'; // Import the initialized Firestore instance
+import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
+import { addMinutes } from 'date-fns';
 
 const SuggestAlternativeTimesInputSchema = z.object({
   meetingDurationMinutes: z.number().describe('The duration of the meeting in minutes.'),
@@ -48,13 +50,62 @@ const checkMeetingConflict = ai.defineTool({
   }),
   outputSchema: z.boolean().describe('Returns true if there is a conflict, false otherwise.'),
 }, async (input) => {
-  // TODO: Implement the actual conflict checking logic here.
-  // Access Firestore with the 'db' object.
-  // This is a placeholder implementation.
-  // Assume there's a conflict if the start time is in the past.
-  const startTime = new Date(input.startTime);
-  const now = new Date();
-  return startTime < now;
+    const { roomId, startTime, durationMinutes } = input;
+    const startTimestamp = Timestamp.fromDate(new Date(startTime));
+    const endTimestamp = Timestamp.fromDate(addMinutes(new Date(startTime), durationMinutes));
+    
+    const meetingsRef = collection(db, 'meetings');
+    
+    // To detect overlaps, we need to check for two conditions:
+    // 1. Meetings that start *during* the new meeting's time slot.
+    const overlapQuery1 = query(
+      meetingsRef,
+      where('room.id', '==', roomId),
+      where('startTime', '>=', startTimestamp),
+      where('startTime', '<', endTimestamp)
+    );
+
+    // 2. Meetings that end *during* the new meeting's time slot.
+    const overlapQuery2 = query(
+      meetingsRef,
+      where('room.id', '==', roomId),
+      where('endTime', '>', startTimestamp),
+      where('endTime', '<=', endTimestamp)
+    );
+
+    // 3. Meetings that start *before* and end *after* the new meeting's time slot.
+    const overlapQuery3 = query(
+        meetingsRef,
+        where('room.id', '==', roomId),
+        where('startTime', '<=', startTimestamp),
+        where('endTime', '>=', endTimestamp)
+    );
+
+
+    const [
+        conflictSnapshot1,
+        conflictSnapshot2,
+        conflictSnapshot3,
+    ] = await Promise.all([
+        getDocs(overlapQuery1),
+        getDocs(overlapQuery2),
+        getDocs(overlapQuery3),
+    ]);
+
+    const allConflicts = [
+        ...conflictSnapshot1.docs,
+        ...conflictSnapshot2.docs,
+        ...conflictSnapshot3.docs
+    ];
+    
+    const uniqueConflicts = new Map();
+    allConflicts.forEach(doc => {
+        if (!uniqueConflicts.has(doc.id)) {
+            uniqueConflicts.set(doc.id, doc.data());
+        }
+    });
+
+  return uniqueConflicts.size > 0;
 });
 
 const suggestAlternativeTimesPrompt = ai.definePrompt({
