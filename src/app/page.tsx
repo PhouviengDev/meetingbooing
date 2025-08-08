@@ -45,7 +45,6 @@ import RoomsView from '@/components/rooms-view';
 import Header from '@/components/header';
 import AdminView from '@/components/admin-view';
 import { useIsMobile } from '@/hooks/use-mobile';
-import MicrosoftCalendarView from '@/components/microsoft-calendar-view';
 import MyCalendarView from '@/components/my-calendar-view';
 
 
@@ -93,17 +92,6 @@ function AppSidebar({
             >
               <LayoutDashboard />
               Dashboard
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Calendar"
-              href="#"
-              isActive={currentView === 'calendar'}
-              onClick={() => handleMenuClick('calendar')}
-            >
-              <Calendar />
-              Calendar
             </SidebarMenuButton>
           </SidebarMenuItem>
            <SidebarMenuItem>
@@ -209,8 +197,6 @@ export default function Home() {
     switch(currentView) {
       case 'dashboard':
         return <MeetingDashboard />;
-      case 'calendar':
-        return <CalendarView onSlotClick={handleSlotClick} />;
       case 'my-calendar':
         return <MyCalendarView onSlotClick={handleSlotClick} />;
       case 'rooms':
