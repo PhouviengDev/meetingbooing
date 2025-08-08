@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek } from 'date-fns';
+import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval } from 'date-fns';
 
 function StatCard({
   title,
@@ -56,56 +56,56 @@ export default function MeetingDashboard() {
   const [inProgressMeetingsCount, setInProgressMeetingsCount] = useState(0);
 
   useEffect(() => {
+    // Query for all meetings in the current week.
+    // This is more efficient than multiple separate listeners.
     const today = new Date();
-    const startOfToday = startOfDay(today);
-    const endOfToday = endOfDay(today);
-    const startOfThisWeek = startOfWeek(today);
-    const endOfThisWeek = endOfWeek(today);
+    const startOfThisWeek = startOfWeek(today, { weekStartsOn: 1 }); // Assuming week starts on Monday
+    const endOfThisWeek = endOfWeek(today, { weekStartsOn: 1 });
 
-    const todayQuery = query(
-      collection(db, "meetings"),
-      where("startTime", ">=", Timestamp.fromDate(startOfToday)),
-      where("startTime", "<=", Timestamp.fromDate(endOfToday))
-    );
-    
-    const weekQuery = query(
-      collection(db, "meetings"),
-      where("startTime", ">=", Timestamp.fromDate(startOfThisWeek)),
-      where("startTime", "<=", Timestamp.fromDate(endOfThisWeek))
-    );
-    
-    const now = Timestamp.now();
-    const activeMeetingsQuery = query(
-      collection(db, "meetings"),
-      where("startTime", "<=", now)
+    const meetingsQuery = query(
+        collection(db, "meetings"),
+        where("startTime", ">=", Timestamp.fromDate(startOfThisWeek)),
+        where("startTime", "<=", Timestamp.fromDate(endOfThisWeek))
     );
 
+    const unsubscribe = onSnapshot(meetingsQuery, (querySnapshot) => {
+        const now = new Date();
+        const startOfToday = startOfDay(today);
+        const endOfToday = endOfDay(today);
 
-    const unsubscribeToday = onSnapshot(todayQuery, (querySnapshot) => {
-      setTodaysMeetingsCount(querySnapshot.size);
+        let todaysCount = 0;
+        const activeRooms = new Set<string>();
+        let inProgressCount = 0;
+
+        const allWeekMeetings = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                ...data,
+                startTime: data.startTime.toDate(),
+                endTime: data.endTime.toDate(),
+            };
+        });
+
+        allWeekMeetings.forEach(meeting => {
+            // Check for today's meetings
+            if (isWithinInterval(meeting.startTime, { start: startOfToday, end: endOfToday })) {
+                todaysCount++;
+            }
+
+            // Check for in-progress meetings and active rooms
+            if (meeting.startTime <= now && meeting.endTime >= now) {
+                inProgressCount++;
+                activeRooms.add(meeting.room.id);
+            }
+        });
+
+        setTodaysMeetingsCount(todaysCount);
+        setThisWeekMeetingsCount(querySnapshot.size); // All documents in the query are for this week
+        setInProgressMeetingsCount(inProgressCount);
+        setActiveRoomsCount(activeRooms.size);
     });
 
-    const unsubscribeWeek = onSnapshot(weekQuery, (querySnapshot) => {
-      setThisWeekMeetingsCount(querySnapshot.size);
-    });
-
-    const unsubscribeActiveMeetings = onSnapshot(activeMeetingsQuery, (querySnapshot) => {
-      const activeMeetings = querySnapshot.docs.filter(doc => {
-        const meeting = doc.data();
-        const endTime = meeting.endTime.toDate();
-        return endTime >= now.toDate();
-      });
-      const activeRooms = new Set(activeMeetings.map(doc => doc.data().room.id));
-      setActiveRoomsCount(activeRooms.size);
-      setInProgressMeetingsCount(activeMeetings.length);
-    });
-
-
-    return () => {
-        unsubscribeToday();
-        unsubscribeWeek();
-        unsubscribeActiveMeetings();
-    }
+    return () => unsubscribe();
   }, []);
 
   return (
