@@ -54,14 +54,16 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
         </Button>
       </CardHeader>
         <CardContent className="p-6 pt-0">
-            <div className="space-y-2 mb-4 text-sm text-muted-foreground break-words">
-                {meeting.description && (
-                  <ul className="list-disc list-inside space-y-1">
-                    {meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => (
-                      <li key={i}>{line}</li>
-                    ))}
-                  </ul>
-                )}
+            <div className="space-y-1 mb-4 text-sm text-muted-foreground break-words">
+                {meeting.description && meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => {
+                    const isNumbered = /^\d+\.\s/.test(line.trim());
+                    return (
+                        <div key={i} className="flex items-start">
+                            {!isNumbered && <span className="mr-2 mt-1">•</span>}
+                            <span className={isNumbered ? 'ml-0' : ''}>{line}</span>
+                        </div>
+                    );
+                })}
             </div>
 
             <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
