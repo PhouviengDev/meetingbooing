@@ -96,8 +96,8 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       title: "",
       description: "",
       attendees: [],
-      startTime: selectedDateTime || new Date(),
-      endTime: selectedDateTime ? addHours(selectedDateTime, 1) : addHours(new Date(), 1),
+      startTime: selectedDateTime || startOfMinute(new Date()),
+      endTime: selectedDateTime ? addHours(selectedDateTime, 1) : addHours(startOfMinute(new Date()), 1),
       presenter: "",
       coordinator: "",
       room: ""
@@ -121,16 +121,12 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
     }
   }, []);
 
-  const [startTime, endTime] = form.watch(['startTime', 'endTime']);
-
-  const duration = startTime && endTime ? differenceInMinutes(endTime, startTime) : 0;
-
   useEffect(() => {
     if (selectedDateTime) {
       form.reset({
         ...form.getValues(),
-        startTime: selectedDateTime,
-        endTime: addHours(selectedDateTime, 1),
+        startTime: startOfMinute(selectedDateTime),
+        endTime: addHours(startOfMinute(selectedDateTime), 1),
       });
     }
   }, [selectedDateTime, form]);
@@ -157,7 +153,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
     setIsLoading(true);
     setConflictError(null);
 
-    const roomDetails = rooms.find(r => r.id === values.room) || { id: 'custom', name: values.room };
+    const roomDetails = rooms.find(r => r.id === values.room) || { id: 'custom', name: values.room, location: 'N/A' };
     const presenterEmployee = employees.find(e => e.email === values.presenter);
     const coordinatorEmployee = employees.find(e => e.email === values.coordinator);
 
@@ -166,7 +162,11 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       description: values.description,
       startTime: Timestamp.fromDate(values.startTime),
       endTime: Timestamp.fromDate(values.endTime),
-      room: roomDetails,
+      room: {
+          id: roomDetails.id,
+          name: roomDetails.name,
+          location: roomDetails.location
+      },
       attendees: values.attendees.map(email => {
         const employee = employees.find(e => e.email === email);
         return {
@@ -233,7 +233,8 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
   }
 
   const filteredEmployees = employees.filter(employee => 
-    employee.name.toLowerCase().includes(attendeesSearch.toLowerCase())
+    employee.name.toLowerCase().includes(attendeesSearch.toLowerCase()) ||
+    employee.email.toLowerCase().includes(attendeesSearch.toLowerCase())
   );
 
   return (
@@ -343,7 +344,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                       mode="single"
                       selected={field.value}
                       onSelect={field.onChange}
-                       disabled={(date) => date < new Date()}
+                       disabled={(date) => date < form.getValues('startTime')}
                       initialFocus
                     />
                      <div className="p-4 border-t">
@@ -410,6 +411,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                                  {filteredEmployees.map((employee) => (
                                     <CommandItem
                                         key={employee.id}
+                                        value={`${employee.name} ${employee.email}`}
                                         onSelect={() => {
                                             const newAttendees = field.value.includes(employee.email)
                                                 ? field.value.filter((email) => email !== employee.email)
@@ -458,7 +460,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                             </Button>
                           </FormControl>
                         </PopoverTrigger>
-                        <PopoverContent className="w-full p-0">
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                           <Command>
                             <CommandInput placeholder="Search presenter..." />
                             <CommandList>
@@ -512,7 +514,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                             </Button>
                           </FormControl>
                         </PopoverTrigger>
-                        <PopoverContent className="w-full p-0">
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                           <Command>
                             <CommandInput placeholder="Search coordinator..." />
                              <CommandList>
@@ -577,5 +579,3 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
     </Form>
   );
 }
-
-    
