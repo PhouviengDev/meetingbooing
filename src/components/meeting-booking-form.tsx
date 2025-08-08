@@ -16,7 +16,7 @@ import {
   Check,
   ChevronsUpDown,
 } from "lucide-react";
-import { collection, addDoc, onSnapshot, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, Timestamp, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
@@ -120,12 +120,14 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   });
 
   useEffect(() => {
-    const roomsUnsub = onSnapshot(collection(db, 'rooms'), (snapshot) => {
+    const roomsQuery = query(collection(db, 'rooms'));
+    const roomsUnsub = onSnapshot(roomsQuery, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
       setRooms(roomsData);
     });
 
-    const employeesUnsub = onSnapshot(collection(db, 'employees'), (snapshot) => {
+    const employeesQuery = query(collection(db, 'employees'));
+    const employeesUnsub = onSnapshot(employeesQuery, (snapshot) => {
       const employeesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Employee));
       setEmployees(employeesData);
     });

@@ -51,7 +51,8 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
 
   useEffect(() => {
     setIsLoading(true);
-    const roomsUnsub = onSnapshot(collection(db, 'rooms'), (snapshot) => {
+    const roomsQuery = query(collection(db, 'rooms'));
+    const roomsUnsub = onSnapshot(roomsQuery, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room)).sort((a,b) => (a.name > b.name) ? 1 : -1);
       setRooms(roomsData);
     });

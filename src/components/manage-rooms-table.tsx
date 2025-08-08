@@ -40,7 +40,8 @@ export default function ManageRoomsTable() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, 'rooms'), (snapshot) => {
+    const q = query(collection(db, 'rooms'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
       setRooms(roomsData);
     });

@@ -29,7 +29,8 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const [isMeetingsLoading, setIsMeetingsLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribeRooms = onSnapshot(collection(db, 'rooms'), (snapshot) => {
+    const roomsQuery = query(collection(db, 'rooms'));
+    const unsubscribeRooms = onSnapshot(roomsQuery, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
       
       const sortedRooms = roomsData.sort((a, b) => {

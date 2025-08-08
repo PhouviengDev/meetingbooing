@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { collection, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
+import { collection, onSnapshot, deleteDoc, doc, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import {
   Table,
@@ -41,7 +41,8 @@ export default function ManageEmployeesTable() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, 'employees'), (snapshot) => {
+    const q = query(collection(db, 'employees'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
       const employeesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Employee));
       setEmployees(employeesData);
     });
