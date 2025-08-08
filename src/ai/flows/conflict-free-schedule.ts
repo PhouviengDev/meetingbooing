@@ -56,13 +56,7 @@ const checkRoomAvailability = ai.defineTool(
     const newMeetingEnd = new Date(endTime);
     
     const meetingsRef = collection(db, 'meetings');
-    
-    // Query for meetings in the same room that could potentially overlap.
-    const roomConflictQuery = query(
-      meetingsRef,
-      where('room.id', '==', roomId)
-    );
-
+    const roomConflictQuery = query(meetingsRef, where('room.id', '==', roomId));
     const roomConflictSnapshot = await getDocs(roomConflictQuery);
 
     for (const doc of roomConflictSnapshot.docs) {
@@ -70,7 +64,6 @@ const checkRoomAvailability = ai.defineTool(
       const existingMeetingStart = existingMeeting.startTime.toDate();
       const existingMeetingEnd = existingMeeting.endTime.toDate();
 
-      // The logic for overlap: (StartDateA < EndDateB) and (EndDateA > StartDateB)
       if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
         const conflictingStartTime = existingMeetingStart.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
         const conflictingEndTime = existingMeetingEnd.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -82,7 +75,6 @@ const checkRoomAvailability = ai.defineTool(
     }
     
     if (attendees.length > 0) {
-        // Query for attendee conflicts
         const attendeeConflictQuery = query(
             meetingsRef,
             where('attendees', 'array-contains-any', attendees.map(email => ({email})))
@@ -108,7 +100,6 @@ const checkRoomAvailability = ai.defineTool(
         
         if (conflictingAttendees.size > 0) {
              const names = Array.from(conflictingAttendees).join(', ');
-             // Just return a warning about the attendees, but allow booking as the room itself is free.
              return {
                 isAvailable: true, 
                 conflictDetails: `Note: The following attendees have a conflicting meeting at the same time in a different room: ${names}.`,

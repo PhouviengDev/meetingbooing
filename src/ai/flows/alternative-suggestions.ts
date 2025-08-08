@@ -56,23 +56,14 @@ const checkMeetingConflict = ai.defineTool({
     const newMeetingEnd = addMinutes(newMeetingStart, durationMinutes);
 
     const meetingsRef = collection(db, 'meetings');
-
-    // Query for meetings in the same room that could potentially overlap.
-    const q = query(
-      meetingsRef,
-      where('room.id', '==', roomId)
-    );
-
+    const q = query(meetingsRef, where('room.id', '==', roomId));
     const querySnapshot = await getDocs(q);
 
-    // Now, we iterate through the potential conflicts on the server.
     for (const doc of querySnapshot.docs) {
       const existingMeeting = doc.data();
       const existingMeetingStart = existingMeeting.startTime.toDate();
       const existingMeetingEnd = existingMeeting.endTime.toDate();
 
-      // The logic for overlap:
-      // (StartDateA < EndDateB) and (EndDateA > StartDateB)
       if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
         return true; // Conflict found
       }
@@ -124,3 +115,4 @@ const suggestAlternativeTimesFlow = ai.defineFlow(
     return output!;
   }
 );
+
