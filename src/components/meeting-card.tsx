@@ -57,10 +57,9 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
             <div className="space-y-1 mb-4 text-sm text-muted-foreground break-words text-justify">
                 {meeting.description && meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => {
                     const isNumbered = /^\d+\.\s/.test(line.trim());
-                    const showBullet = i > 0 && !isNumbered;
                     return (
                         <div key={i} className="flex items-start">
-                            {showBullet && <span className="mr-2 mt-1">•</span>}
+                            {!isNumbered && <span className="mr-2 mt-1">•</span>}
                             <span className={isNumbered ? 'ml-0' : ''}>{line}</span>
                         </div>
                     );
