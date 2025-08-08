@@ -43,12 +43,13 @@ export default function RoomCard({ room }: { room: Room }) {
     <Card className="flex flex-col h-full">
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle className="text-xl font-bold">{room.name}</CardTitle>
-        <Badge
-          variant={room.status === 'occupied' ? 'destructive' : 'default'}
-          className={room.status === 'available' ? 'bg-green-500' : ''}
-        >
-          {room.status}
-        </Badge>
+        {room.status === 'occupied' && (
+          <Badge
+            variant={'destructive'}
+          >
+            Booked
+          </Badge>
+        )}
       </CardHeader>
       <CardContent className="flex-grow flex flex-col justify-between">
         <div>
