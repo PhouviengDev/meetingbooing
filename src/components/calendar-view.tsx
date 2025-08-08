@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours, startOfDay, addMinutes, differenceInMinutes } from 'date-fns';
 import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight, Clock, Calendar as CalendarIcon, Users, Mic, User, MapPin } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Calendar as CalendarIcon, Users, Mic, User, MapPin, FileText } from 'lucide-react';
 import { Badge } from './ui/badge';
 import type { Meeting, Room } from '@/lib/types';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
@@ -27,10 +27,22 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isRoomsLoading, setIsRoomsLoading] = useState(true);
   const [isMeetingsLoading, setIsMeetingsLoading] = useState(true);
+  
+  const [unsubscribeRooms, setUnsubscribeRooms] = useState<(() => void) | null>(null);
+  const [unsubscribeMeetings, setUnsubscribeMeetings] = useState<(() => void) | null>(null);
+
 
   useEffect(() => {
+    
+    if (unsubscribeRooms) {
+      unsubscribeRooms();
+    }
+    if (unsubscribeMeetings) {
+        unsubscribeMeetings();
+    }
+
     const roomsQuery = query(collection(db, 'rooms'));
-    const unsubscribeRooms = onSnapshot(roomsQuery, (snapshot) => {
+    const newUnsubscribeRooms = onSnapshot(roomsQuery, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
       
       const sortedRooms = roomsData.sort((a, b) => {
@@ -48,13 +60,9 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       setRooms(sortedRooms);
       setIsRoomsLoading(false);
     });
+    setUnsubscribeRooms(() => newUnsubscribeRooms);
 
-    return () => {
-      unsubscribeRooms();
-    }
-  }, []);
-  
-  useEffect(() => {
+
     setIsMeetingsLoading(true); // Start loading meetings when date changes
     const dayStart = startOfDay(currentDate);
     const dayEnd = addDays(dayStart, 1);
@@ -66,7 +74,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       orderBy('startTime')
     );
 
-    const unsubscribeMeetings = onSnapshot(meetingsQuery, (snapshot) => {
+    const newUnsubscribeMeetings = onSnapshot(meetingsQuery, (snapshot) => {
       const meetingsData = snapshot.docs.map(doc => {
         const data = doc.data();
         return {
@@ -79,9 +87,13 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       setMeetings(meetingsData);
       setIsMeetingsLoading(false); // Finish loading meetings
     });
+    
+    setUnsubscribeMeetings(() => newUnsubscribeMeetings);
+
 
     return () => {
-        unsubscribeMeetings();
+      if (newUnsubscribeRooms) newUnsubscribeRooms();
+      if (newUnsubscribeMeetings) newUnsubscribeMeetings();
     }
   }, [currentDate]);
 
@@ -258,9 +270,9 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                           return (
                             <Tooltip key={`${room.id}-${time}-tooltip`}>
                               <TooltipTrigger asChild>{cellContent}</TooltipTrigger>
-                              <TooltipContent className="p-3 max-w-xs">
+                              <TooltipContent className="p-3 max-w-xs w-full">
                                 <h4 className="font-bold text-base mb-2">{meetingInSlot.title}</h4>
-                                <div className="space-y-2 text-sm">
+                                <div className="space-y-3 text-sm">
                                    <div className="flex items-center gap-2">
                                     <MapPin className="w-4 h-4 text-muted-foreground" />
                                     <span>{meetingInSlot.room.name} ({meetingInSlot.room.location})</span>
@@ -269,18 +281,31 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                                     <Clock className="w-4 h-4 text-muted-foreground" />
                                     <span>{format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}</span>
                                   </div>
+                                   {meetingInSlot.description && (
+                                    <div className="flex items-start gap-2">
+                                      <FileText className="w-4 h-4 text-muted-foreground mt-0.5" />
+                                      <p className="text-muted-foreground break-words text-justify">{meetingInSlot.description}</p>
+                                    </div>
+                                  )}
                                   <div className="flex items-center gap-2">
                                     <Mic className="w-4 h-4 text-muted-foreground" />
                                     <span>Presenter: {meetingInSlot.presenter.name}</span>
                                   </div>
-                                  <div className="flex items-center gap-2">
-                                      <Users className="w-4 h-4 text-muted-foreground" />
-                                      <div className="flex -space-x-2">
+                                  <div className="flex items-start gap-2">
+                                      <Users className="w-4 h-4 text-muted-foreground mt-0.5" />
+                                      <div className="flex flex-wrap gap-1">
                                           {displayedAttendees.map((attendee, index) => (
-                                              <Avatar key={index} className="h-6 w-6 border-2 border-card">
-                                              <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
-                                              <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
-                                              </Avatar>
+                                              <Tooltip key={index}>
+                                                  <TooltipTrigger>
+                                                    <Avatar className="h-6 w-6 border-2 border-card">
+                                                    <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                                    <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                                                    </Avatar>
+                                                  </TooltipTrigger>
+                                                  <TooltipContent>
+                                                    <p>{attendee.name}</p>
+                                                  </TooltipContent>
+                                              </Tooltip>
                                           ))}
                                           {remainingAttendees > 0 && (
                                               <Avatar className="h-6 w-6 border-2 border-card">
@@ -308,5 +333,3 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </TooltipProvider>
   );
 }
-
-    
