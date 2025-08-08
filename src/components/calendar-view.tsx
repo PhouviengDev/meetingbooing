@@ -199,7 +199,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                 ) : (
                   rooms.map(room => (
                     <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">
-                      {room.location || room.name}
+                      {room.name}
                     </div>
                   ))
                 )}
