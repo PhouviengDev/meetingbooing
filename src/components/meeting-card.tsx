@@ -2,7 +2,7 @@
 "use client";
 
 import type { Meeting } from '@/lib/types';
-import { format } from 'date-fns';
+import { format, isBefore, differenceInMinutes } from 'date-fns';
 import {
   Clock,
   MapPin,
@@ -17,6 +17,7 @@ import { Badge } from './ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import Countdown from './countdown';
 
 
 interface MeetingCardProps {
@@ -26,12 +27,20 @@ interface MeetingCardProps {
 
 export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
+  const [showCountdown, setShowCountdown] = React.useState(false);
   
   React.useEffect(() => {
     if (meeting.startTime && meeting.endTime) {
       const startTime = new Date(meeting.startTime);
       const endTime = new Date(meeting.endTime);
       setMeetingTime(`${format(startTime, 'HH:mm')} - ${format(endTime, 'HH:mm')}`);
+
+      const now = new Date();
+      if (isBefore(now, startTime) && differenceInMinutes(startTime, now) <= 15) {
+        setShowCountdown(true);
+      } else {
+        setShowCountdown(false);
+      }
     }
   }, [meeting.startTime, meeting.endTime]);
   
@@ -50,6 +59,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
             >
                 {meeting.title}
             </span>
+             {showCountdown && <Countdown startTime={new Date(meeting.startTime)} />}
         </CardTitle>
         <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6">
             <RefreshCw className="w-4 h-4"/>
