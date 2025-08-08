@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours, startOfDay, addMinutes } from 'date-fns';
 import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight, Clock, Calendar as CalendarIcon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Calendar as CalendarIcon, Users, Mic, User } from 'lucide-react';
 import { Badge } from './ui/badge';
 import type { Meeting, Room } from '@/lib/types';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
@@ -14,6 +14,8 @@ import { Skeleton } from './ui/skeleton';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 interface CalendarViewProps {
   onSlotClick?: (date: Date) => void;
@@ -145,113 +147,156 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const isLoading = isRoomsLoading || isMeetingsLoading;
 
   return (
-    <div className="flex flex-col h-full">
-      <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4">
-        <div>
-          <h1 className="text-2xl font-bold">Room Schedule</h1>
-        </div>
-        <div className="flex w-full md:w-auto items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={"outline"}
-                  className={cn(
-                    "w-full sm:w-auto justify-start text-left font-normal",
-                    !currentDate && "text-muted-foreground"
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {currentDate ? format(currentDate, "PPP") : <span>Pick a date</span>}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={currentDate}
-                  onSelect={(date) => date && setCurrentDate(date)}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 1))}>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+    <TooltipProvider>
+      <div className="flex flex-col h-full">
+        <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4">
+          <div>
+            <h1 className="text-2xl font-bold">Room Schedule</h1>
           </div>
-        </div>
-      </header>
-      <ScrollArea className="flex-1">
-        <div className="border-t rounded-lg bg-card">
-          {/* Header Row */}
-          <div className="grid grid-cols-[6rem_1fr] border-b sticky top-0 bg-card z-10">
-            <div className="p-2 font-semibold text-muted-foreground border-r flex items-center justify-center">
-              <Clock className="w-4 h-4 mr-2"/> Time
-            </div>
-            <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(4rem, 1fr))` }}>
-              {isRoomsLoading ? (
-                Array.from({length: 4}).map((_, i) => <Skeleton key={i} className="h-12 w-full border-r" />)
-              ) : (
-                rooms.map(room => (
-                  <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">
-                    {room.location || room.name}
-                  </div>
-                ))
-              )}
+          <div className="flex w-full md:w-auto items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className={cn(
+                      "w-full sm:w-auto justify-start text-left font-normal",
+                      !currentDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {currentDate ? format(currentDate, "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={currentDate}
+                    onSelect={(date) => date && setCurrentDate(date)}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+              <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 1))}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
             </div>
           </div>
-
-          {/* Time Slot Rows */}
-          {timeSlots.map(time => (
-            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch">
-              <div className="p-2 text-xs text-muted-foreground text-center border-r flex items-center justify-center">
-                {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
+        </header>
+        <ScrollArea className="flex-1">
+          <div className="border-t rounded-lg bg-card">
+            {/* Header Row */}
+            <div className="grid grid-cols-[6rem_1fr] border-b sticky top-0 bg-card z-10">
+              <div className="p-2 font-semibold text-muted-foreground border-r flex items-center justify-center">
+                <Clock className="w-4 h-4 mr-2"/> Time
               </div>
               <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(4rem, 1fr))` }}>
-                {isLoading ? (
-                    Array.from({length: rooms.length || 4}).map((_, i) => (
-                        <div key={i} className="border-r p-1 h-12"><Skeleton className="h-full w-full" /></div>
-                    ))
+                {isRoomsLoading ? (
+                  Array.from({length: 4}).map((_, i) => <Skeleton key={i} className="h-12 w-full border-r" />)
                 ) : (
-                    rooms.map(room => {
-                      const { isStart, meeting } = getMeetingDisplayInfo(room, time);
-                      const meetingInSlot = getMeetingForSlot(room, time);
-
-                      if (meetingInSlot && !isStart) {
-                        return null; 
-                      }
-                      
-                      const durationInSlots = isStart && meetingInSlot ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
-                      
-                      const isClickable = !meetingInSlot;
-                      
-                      return (
-                        <div 
-                          key={`${room.id}-${time}`} 
-                          className={cn("border-r relative p-1", isClickable && "cursor-pointer hover:bg-accent")}
-                          onClick={() => handleSlotClick(room, time)}
-                          style={{ gridRowEnd: `span ${durationInSlots}`, gridRowStart: isStart ? '1' : 'auto', height: isStart ? `${durationInSlots * 3}rem` : '3rem' }}
-                        >
-                          {isStart && meetingInSlot && (
-                            <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-xs h-full flex flex-col justify-center">
-                              <Badge className="mb-1 text-[10px] px-1 py-0 w-fit">{meetingInSlot.title}</Badge>
-                              <p className="text-muted-foreground text-xs truncate">
-                                  {format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
+                  rooms.map(room => (
+                    <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">
+                      {room.location || room.name}
+                    </div>
+                  ))
                 )}
               </div>
             </div>
-          ))}
-        </div>
-        <ScrollBar orientation="horizontal" />
-      </ScrollArea>
-    </div>
+
+            {/* Time Slot Rows */}
+            {timeSlots.map(time => (
+              <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch">
+                <div className="p-2 text-xs text-muted-foreground text-center border-r flex items-center justify-center">
+                  {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
+                </div>
+                <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(4rem, 1fr))` }}>
+                  {isLoading ? (
+                      Array.from({length: rooms.length || 4}).map((_, i) => (
+                          <div key={i} className="border-r p-1 h-12"><Skeleton className="h-full w-full" /></div>
+                      ))
+                  ) : (
+                      rooms.map(room => {
+                        const { isStart, meeting } = getMeetingDisplayInfo(room, time);
+                        const meetingInSlot = getMeetingForSlot(room, time);
+
+                        if (meetingInSlot && !isStart) {
+                          return null; 
+                        }
+                        
+                        const durationInSlots = isStart && meetingInSlot ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
+                        
+                        const isClickable = !meetingInSlot;
+                        
+                        const cellContent = (
+                          <div 
+                            key={`${room.id}-${time}`} 
+                            className={cn("border-r relative p-1", isClickable && "cursor-pointer hover:bg-accent")}
+                            onClick={() => handleSlotClick(room, time)}
+                            style={{ gridRowEnd: `span ${durationInSlots}`, gridRowStart: isStart ? '1' : 'auto', height: isStart ? `${durationInSlots * 3}rem` : '3rem' }}
+                          >
+                            {isStart && meetingInSlot && (
+                              <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-xs h-full flex flex-col justify-center">
+                                <Badge className="mb-1 text-[10px] px-1 py-0 w-fit">{meetingInSlot.title}</Badge>
+                                <p className="text-muted-foreground text-xs truncate">
+                                    {format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        );
+
+                        if (meetingInSlot) {
+                           const displayedAttendees = meetingInSlot.attendees.slice(0, 3);
+                           const remainingAttendees = meetingInSlot.attendees.length > 3 ? meetingInSlot.attendees.length - 3 : 0;
+                          return (
+                            <Tooltip key={`${room.id}-${time}-tooltip`}>
+                              <TooltipTrigger asChild>{cellContent}</TooltipTrigger>
+                              <TooltipContent className="p-3 max-w-xs">
+                                <h4 className="font-bold text-base mb-2">{meetingInSlot.title}</h4>
+                                <div className="space-y-2 text-sm">
+                                  <div className="flex items-center gap-2">
+                                    <Clock className="w-4 h-4 text-muted-foreground" />
+                                    <span>{format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}</span>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <Mic className="w-4 h-4 text-muted-foreground" />
+                                    <span>Presenter: {meetingInSlot.presenter.name}</span>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                      <Users className="w-4 h-4 text-muted-foreground" />
+                                      <div className="flex -space-x-2">
+                                          {displayedAttendees.map((attendee, index) => (
+                                              <Avatar key={index} className="h-6 w-6 border-2 border-card">
+                                              <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                              <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                                              </Avatar>
+                                          ))}
+                                          {remainingAttendees > 0 && (
+                                              <Avatar className="h-6 w-6 border-2 border-card">
+                                              <AvatarFallback>+{remainingAttendees}</AvatarFallback>
+                                              </Avatar>
+                                          )}
+                                      </div>
+                                  </div>
+                                </div>
+                              </TooltipContent>
+                            </Tooltip>
+                          );
+                        }
+
+                        return cellContent;
+                      })
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
+      </div>
+    </TooltipProvider>
   );
 }
