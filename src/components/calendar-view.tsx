@@ -149,9 +149,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4">
         <div>
           <h1 className="text-2xl font-bold">Room Schedule</h1>
-           <p className="text-muted-foreground">
-            {format(currentDate, 'eeee, MMMM d, yyyy')}
-          </p>
         </div>
         <div className="flex w-full md:w-auto items-center gap-2 flex-wrap">
           <div className="flex items-center gap-2">
