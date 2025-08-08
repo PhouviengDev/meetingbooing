@@ -1,30 +1,17 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { SidebarTrigger } from './ui/sidebar';
 
 export default function Header({ isMobile }: { isMobile: boolean }) {
-  const [greeting, setGreeting] = useState('');
-
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) {
-      setGreeting('Good Morning');
-    } else if (hour < 18) {
-      setGreeting('Good Afternoon');
-    } else {
-      setGreeting('Good Evening');
-    }
-  }, []);
-
   return (
     <header className="bg-muted p-3 border-b">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
            {isMobile && <SidebarTrigger />}
           <div>
-            <h1 className="text-lg font-bold">{greeting}</h1>
+            <h1 className="text-lg font-bold">ຍິນດີຕ້ອນຮັບສູ່ລະບົບແຈ້ງວາລະປະຊຸມ</h1>
           </div>
         </div>
       </div>
