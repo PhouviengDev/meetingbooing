@@ -189,8 +189,8 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
         <ScrollArea className="flex-1">
           <div className="border-t rounded-lg bg-card">
             {/* Header Row */}
-            <div className="grid grid-cols-[6rem_1fr] border-b sticky top-0 bg-card z-10">
-              <div className="p-2 font-semibold text-muted-foreground border-r flex items-center justify-center">
+            <div className="grid grid-cols-[8rem_1fr] border-b sticky top-0 bg-card z-10">
+              <div className="p-3 font-semibold text-muted-foreground border-r flex items-center justify-center">
                 <Clock className="w-4 h-4 mr-2"/> Time
               </div>
               <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(4rem, 1fr))` }}>
@@ -208,8 +208,8 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
 
             {/* Time Slot Rows */}
             {timeSlots.map(time => (
-              <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch">
-                <div className="p-2 text-xs text-muted-foreground text-center border-r flex items-center justify-center">
+              <div key={time} className="grid grid-cols-[8rem_1fr] border-b items-stretch">
+                <div className="p-2 text-sm text-foreground text-center border-r flex items-center justify-center">
                   {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
                 </div>
                 <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(4rem, 1fr))` }}>
@@ -304,3 +304,5 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </TooltipProvider>
   );
 }
+
+    
