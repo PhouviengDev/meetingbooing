@@ -204,7 +204,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                 <div className="p-4"><Skeleton className="h-full w-full" /></div>
             ) : hours.map(hour => {
                const slotDate = setMinutes(setHours(selectedDate, hour), 0);
-               const meeting = getMeetingForSlot(hour, filteredRooms[0]); // Simplified for one column
+               const meeting = filteredRooms.length > 0 ? getMeetingForSlot(hour, filteredRooms[0]) : null; // Simplified for one column
                
                if(meeting) {
                  const meetingStart = new Date(meeting.startTime);
@@ -249,4 +249,5 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       </div>
     </div>
   );
-}
+
+    
