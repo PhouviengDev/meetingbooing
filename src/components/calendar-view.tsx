@@ -180,7 +180,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
             <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" onClick={() => setCurrentDate(new Date())}>Today</Button>
             <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 1))}>
               <ChevronRight className="h-4 w-4" />
             </Button>
