@@ -13,6 +13,7 @@ import {
   getHours,
   getMinutes,
   differenceInMinutes,
+  addMinutes,
 } from 'date-fns';
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Button } from './ui/button';
@@ -206,7 +207,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
           {/* Time Column */}
           <div className="px-2 text-center border-r">
             {timeSlots.map(time => (
-              <div key={time} className="h-20 relative flex justify-center items-center -mt-2.5 pt-1">
+              <div key={time} className="h-20 relative flex justify-center items-center">
                 <span className="text-xs text-muted-foreground">{time}</span>
               </div>
             ))}
@@ -220,7 +221,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                     <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">{room.name}</div>
                   ))
                 ) : (
-                  <div className="p-2 text-sm font-semibold text-center truncate">All Rooms</div>
+                  <div className="p-2 text-sm font-semibold text-center truncate">All</div>
                 )}
              </div>
 
@@ -321,3 +322,5 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
+
+    
