@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval } from 'date-fns';
+import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format } from 'date-fns';
 
 function StatCard({
   title,
@@ -98,7 +98,7 @@ export default function MeetingDashboard() {
         });
 
         todaysMeetings.forEach(meeting => {
-            if (meeting.startTime <= now && meeting.endTime >= now) {
+            if (isWithinInterval(now, { start: meeting.startTime, end: meeting.endTime })) {
                 inProgressCount++;
                 if(meeting.room?.id) {
                    activeRooms.add(meeting.room.id);
@@ -146,7 +146,9 @@ export default function MeetingDashboard() {
       </div>
 
       <div className="lg:col-span-3">
-        <h2 className="text-xl font-semibold mb-4 text-center">ລາຍການວາລະກອງປະຊຸມປະຈຳວັນ</h2>
+        <h2 className="text-xl font-semibold mb-4 text-center">
+            ລາຍການວາລະກອງປະຊຸມປະຈຳວັນ {format(new Date(), 'dd/MM/yyyy')}
+        </h2>
         <MeetingList />
       </div>
     </div>
