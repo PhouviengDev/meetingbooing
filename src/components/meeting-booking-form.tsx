@@ -236,9 +236,20 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
           render={({ field }) => (
             <FormItem>
               <FormLabel>Meeting Type</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., Presentation, Team Meeting" {...field} />
-              </FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <List className="mr-2 h-4 w-4" />
+                    <SelectValue placeholder="Select a meeting type" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="Chairman Committee">Chairman Committee</SelectItem>
+                  <SelectItem value="Vice Chairman Committee">Vice Chairman Committee</SelectItem>
+                  <SelectItem value="Director Committee">Director Committee</SelectItem>
+                  <SelectItem value="Department and Section Committee">Department and Section Committee</SelectItem>
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}
