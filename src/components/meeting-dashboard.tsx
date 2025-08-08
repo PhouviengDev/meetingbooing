@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format } from 'date-fns';
+import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
 function StatCard({
@@ -159,7 +159,7 @@ export default function MeetingDashboard() {
             </TabsTrigger>
             <TabsTrigger value="tomorrow" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
                 <List className="mr-2 h-4 w-4" />
-                ວາລະກອງປະຊູມມື້ອື່ນ
+                {format(addDays(new Date(), 1), 'dd/MM/yyyy')}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="today">
