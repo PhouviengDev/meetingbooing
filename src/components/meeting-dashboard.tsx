@@ -75,10 +75,10 @@ export default function MeetingDashboard() {
     
     const now = Timestamp.now();
     const activeRoomsQuery = query(
-        collection(db, "meetings"),
-        where("startTime", "<=", now),
-        where("endTime", ">=", now)
+      collection(db, "meetings"),
+      where("startTime", "<=", now)
     );
+
 
     const unsubscribeToday = onSnapshot(todayQuery, (querySnapshot) => {
       setTodaysMeetingsCount(querySnapshot.size);
@@ -89,9 +89,15 @@ export default function MeetingDashboard() {
     });
 
     const unsubscribeActiveRooms = onSnapshot(activeRoomsQuery, (querySnapshot) => {
-        const activeRooms = new Set(querySnapshot.docs.map(doc => doc.data().room.id));
-        setActiveRoomsCount(activeRooms.size);
+      const activeMeetings = querySnapshot.docs.filter(doc => {
+        const meeting = doc.data();
+        const endTime = meeting.endTime.toDate();
+        return endTime >= now.toDate();
+      });
+      const activeRooms = new Set(activeMeetings.map(doc => doc.data().room.id));
+      setActiveRoomsCount(activeRooms.size);
     });
+
 
     return () => {
         unsubscribeToday();
