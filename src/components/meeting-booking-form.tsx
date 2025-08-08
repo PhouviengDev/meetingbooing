@@ -358,7 +358,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                   <SelectContent>
                     {rooms.map((room) => (
                       <SelectItem key={room.id} value={room.id}>
-                        {room.name}
+                        {room.name} ({room.location})
                       </SelectItem>
                     ))}
                   </SelectContent>
