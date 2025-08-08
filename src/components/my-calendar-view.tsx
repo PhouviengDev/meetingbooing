@@ -123,7 +123,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   
   const getMeetingForSlot = (hour: number, room: Room) => {
       return meetings.find(meeting => {
-          if(meeting.room.id !== room.id) return false;
+          if(!meeting.room || meeting.room.id !== room.id) return false;
           const startHour = getHours(new Date(meeting.startTime));
           const endHour = getHours(new Date(meeting.endTime));
           return hour >= startHour && hour < endHour;
