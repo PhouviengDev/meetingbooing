@@ -58,24 +58,19 @@ const checkRoomAvailability = ai.defineTool(
     const meetingsRef = collection(db, 'meetings');
     
     // Query for meetings in the same room that could potentially overlap.
-    // We fetch meetings that end after our new meeting starts.
-    // This reduces the number of documents fetched from Firestore.
     const roomConflictQuery = query(
       meetingsRef,
-      where('room.id', '==', roomId),
-      where('endTime', '>', Timestamp.fromDate(newMeetingStart))
+      where('room.id', '==', roomId)
     );
 
     const roomConflictSnapshot = await getDocs(roomConflictQuery);
 
-    // Now, we iterate through the potential conflicts on the server.
     for (const doc of roomConflictSnapshot.docs) {
       const existingMeeting = doc.data();
       const existingMeetingStart = existingMeeting.startTime.toDate();
       const existingMeetingEnd = existingMeeting.endTime.toDate();
 
-      // The logic for overlap:
-      // (StartDateA < EndDateB) and (EndDateA > StartDateB)
+      // The logic for overlap: (StartDateA < EndDateB) and (EndDateA > StartDateB)
       if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
         const conflictingStartTime = existingMeetingStart.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
         const conflictingEndTime = existingMeetingEnd.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -88,36 +83,36 @@ const checkRoomAvailability = ai.defineTool(
     
     if (attendees.length > 0) {
         // Query for attendee conflicts
-        // This checks if any of the desired attendees are already in another meeting at the same time.
         const attendeeConflictQuery = query(
             meetingsRef,
-            where('attendees', 'array-contains-any', attendees.map(email => ({email}))),
-            where('startTime', '<', Timestamp.fromDate(newMeetingEnd)),
-            where('endTime', '>', Timestamp.fromDate(newMeetingStart))
+            where('attendees', 'array-contains-any', attendees.map(email => ({email})))
         );
 
         const attendeeConflictSnapshot = await getDocs(attendeeConflictQuery);
+        
+        const conflictingAttendees = new Set<string>();
 
-        if (!attendeeConflictSnapshot.empty) {
-            const conflictingAttendees = new Set<string>();
-            
-            attendeeConflictSnapshot.docs.forEach(doc => {
-                const meeting = doc.data();
-                meeting.attendees.forEach((attendee: {email: string, name: string}) => {
+        for (const doc of attendeeConflictSnapshot.docs) {
+            const meeting = doc.data();
+            const existingMeetingStart = meeting.startTime.toDate();
+            const existingMeetingEnd = meeting.endTime.toDate();
+
+            if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
+                 meeting.attendees.forEach((attendee: {email: string, name: string}) => {
                     if (attendees.includes(attendee.email)) {
                         conflictingAttendees.add(attendee.name || attendee.email);
                     }
                 });
-            });
-
-            if (conflictingAttendees.size > 0) {
-                 const names = Array.from(conflictingAttendees).join(', ');
-                 // Just return a warning about the attendees, but allow booking as the room itself is free.
-                 return {
-                    isAvailable: true, 
-                    conflictDetails: `Note: The following attendees have a conflicting meeting at the same time in a different room: ${names}.`,
-                };
             }
+        }
+        
+        if (conflictingAttendees.size > 0) {
+             const names = Array.from(conflictingAttendees).join(', ');
+             // Just return a warning about the attendees, but allow booking as the room itself is free.
+             return {
+                isAvailable: true, 
+                conflictDetails: `Note: The following attendees have a conflicting meeting at the same time in a different room: ${names}.`,
+            };
         }
     }
 
