@@ -106,6 +106,17 @@ function AppSidebar({
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
+              tooltip="Microsoft Calendar"
+              href="#"
+              isActive={currentView === 'microsoft-calendar'}
+              onClick={() => handleMenuClick('microsoft-calendar')}
+            >
+              <Calendar />
+              Microsoft Calendar
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
               tooltip="Meeting Room"
               href="#"
               isActive={currentView === 'rooms'}
@@ -188,16 +199,31 @@ export default function Home() {
     setSelectedDateTime(null); // Reset after closing
   }
 
+  const renderView = () => {
+    switch(currentView) {
+      case 'dashboard':
+        return <MeetingDashboard />;
+      case 'calendar':
+        return <CalendarView onSlotClick={handleSlotClick} />;
+      case 'microsoft-calendar':
+        // Placeholder for Microsoft Calendar view
+        return <div className="text-center p-8"><h1 className="text-2xl">Microsoft Calendar coming soon...</h1></div>;
+      case 'rooms':
+        return <RoomsView />;
+      case 'admin':
+        return <AdminView />;
+      default:
+        return <MeetingDashboard />;
+    }
+  }
+
   return (
     <SidebarProvider>
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col">
          <Header isMobile={isMobile} />
         <main className="flex-1 overflow-auto p-6">
-          {currentView === 'dashboard' && <MeetingDashboard />}
-          {currentView === 'calendar' && <CalendarView onSlotClick={handleSlotClick} />}
-          {currentView === 'rooms' && <RoomsView />}
-          {currentView === 'admin' && <AdminView />}
+          {renderView()}
         </main>
          <Button
           onClick={handleBookMeetingClick}
