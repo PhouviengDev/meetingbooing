@@ -1,9 +1,14 @@
+
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Noto_Sans_Lao } from 'next/font/google';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
+const notoSansLao = Noto_Sans_Lao({ 
+  subsets: ['lao'], 
+  variable: '--font-body',
+  weight: ['400', '500', '600', '700'] 
+});
 
 export const metadata: Metadata = {
   title: 'MeetingBooking',
@@ -20,9 +25,9 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
-      <body className={`${inter.variable} font-body antialiased bg-background`}>
+      <body className={`${notoSansLao.variable} font-body antialiased bg-background`}>
         {children}
         <Toaster />
       </body>
