@@ -12,6 +12,7 @@ import {
   endOfDay,
   getHours,
   getMinutes,
+  differenceInMinutes,
 } from 'date-fns';
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Button } from './ui/button';
@@ -22,6 +23,7 @@ import { db } from '@/lib/firebase';
 import type { Room, Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
+import { Badge } from './ui/badge';
 
 
 interface MyCalendarViewProps {
@@ -94,7 +96,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     return room.location?.startsWith(activeFilter);
   });
   
-  const hours = Array.from({ length: (19 - 8) * 2 + 1 }, (_, i) => {
+  const timeSlots = Array.from({ length: (19 - 8) * 2 + 1 }, (_, i) => {
     const hour = 8 + Math.floor(i / 2);
     const minute = (i % 2) * 30;
     return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
@@ -107,23 +109,54 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     const totalDayMinutes = (19-8) * 60;
     return (totalMinutes / totalDayMinutes) * 100;
   };
-  
-  const getMeetingForSlot = (hour: number, room?: Room) => {
-      if (!room) return null;
-      return meetings.find(meeting => {
-          if(!meeting.room || !room.id || meeting.room.id !== room.id) return false;
-          const startHour = getHours(new Date(meeting.startTime));
-          const endHour = getHours(new Date(meeting.endTime));
-          return hour >= startHour && hour < endHour;
-      });
+
+  const getMeetingForSlot = (room: Room, time: string) => {
+    const slotHour = parseInt(time.split(':')[0]);
+    const slotMinute = parseInt(time.split(':')[1] || '0');
+    
+    const slotStartDateTime = setMinutes(setHours(selectedDate, slotHour), slotMinute);
+    const slotEndDateTime = addMinutes(slotStartDateTime, 30);
+
+    return meetings.find(meeting => {
+      if (meeting.room.id !== room.id) return false;
+      const meetingStartTime = new Date(meeting.startTime);
+      const meetingEndTime = new Date(meeting.endTime);
+      const hasOverlap = meetingStartTime < slotEndDateTime && meetingEndTime > slotStartDateTime;
+      return isSameDay(meetingStartTime, selectedDate) && hasOverlap;
+    });
+  };
+
+  const getMeetingDisplayInfo = (room: Room, time: string) => {
+    const meeting = getMeetingForSlot(room, time);
+    if (!meeting) return { isStart: false, meeting: null };
+    
+    const meetingStartTime = new Date(meeting.startTime);
+    const slotHour = parseInt(time.split(':')[0]);
+    const slotMinutes = parseInt(time.split(':')[1] || '0');
+    
+    const meetingStartHour = getHours(meetingStartTime);
+    const meetingStartMinutes = getMinutes(meetingStartTime);
+
+    const isStart = meetingStartHour === slotHour && Math.floor(meetingStartMinutes / 30) === Math.floor(slotMinutes / 30);
+
+    return { isStart, meeting };
+  };
+
+  const calculateMeetingDurationInSlots = (meeting: Meeting) => {
+    const startTime = new Date(meeting.startTime);
+    const endTime = new Date(meeting.endTime);
+    const durationInMinutes = differenceInMinutes(endTime, startTime);
+    return Math.max(1, Math.ceil(durationInMinutes / 30));
   }
-  
-  const handleTimeSlotClick = (hour: number) => {
-    if (onSlotClick) {
-      const newDate = setMinutes(setHours(selectedDate, hour), 0);
+
+  const handleTimeSlotClick = (room: Room, time: string) => {
+    if (onSlotClick && !getMeetingForSlot(room, time)) {
+      const hour = parseInt(time.split(':')[0]);
+      const minute = parseInt(time.split(':')[1] || '0');
+      const newDate = setMinutes(setHours(selectedDate, hour), minute);
       onSlotClick(newDate);
     }
-  }
+  };
 
   const handlePrevDay = () => {
     const newDate = addDays(selectedDate, -1);
@@ -136,119 +169,145 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     setSelectedDate(newDate);
     setCurrentDate(newDate);
   };
+  
+  const gridTemplateColumns = activeFilter === 'All' ? `minmax(4rem, 1fr)` : `repeat(${filteredRooms.length || 1}, minmax(8rem, 1fr))`;
 
   return (
     <div className="flex flex-col h-full bg-card text-card-foreground rounded-lg shadow-soft overflow-hidden">
-      <header className="p-4 border-b">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-                 <h1 className="text-xl font-semibold">{format(selectedDate, 'MMMM d, yyyy')}</h1>
-            </div>
-             <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={handlePrevDay}>
-                    <ChevronLeft className="w-4 h-4" />
-                </Button>
-                <Button variant="outline" size="sm" className="w-1/2" onClick={() => handleDateClick(new Date()) }>Today</Button>
-                <Button variant="outline" size="sm" onClick={handleNextDay}>
-                    <ChevronRight className="w-4 h-4" />
-                </Button>
-            </div>
-        </div>
-        
-        <div className="mt-4">
-           <ScrollArea className="w-full whitespace-nowrap">
-            <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
-                <TabsList className="p-0 h-auto bg-transparent">
-                <TabsTrigger value="All">All</TabsTrigger>
-                {floors.map(floor => (
-                    <TabsTrigger key={floor} value={floor as string}>
-                    {floor}
-                    </TabsTrigger>
-                ))}
-                </TabsList>
-            </Tabs>
-             <ScrollBar orientation="horizontal" />
-          </ScrollArea>
+      <header className="p-4 border-b flex flex-col sm:flex-row items-center justify-between gap-4">
+        <h1 className="text-xl font-semibold">{format(selectedDate, 'MMMM d, yyyy')}</h1>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handlePrevDay}>
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+          <Button variant="outline" size="sm" className="w-full sm:w-1/2" onClick={() => handleDateClick(new Date())}>Today</Button>
+          <Button variant="outline" size="sm" onClick={handleNextDay}>
+            <ChevronRight className="w-4 h-4" />
+          </Button>
         </div>
       </header>
+      <div className="p-4 border-b">
+         <ScrollArea className="w-full whitespace-nowrap">
+          <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
+              <TabsList className="p-0 h-auto bg-transparent">
+              <TabsTrigger value="All">All</TabsTrigger>
+              {floors.map(floor => (
+                  <TabsTrigger key={floor} value={floor as string}>
+                  {floor}
+                  </TabsTrigger>
+              ))}
+              </TabsList>
+          </Tabs>
+           <ScrollBar orientation="horizontal" />
+        </ScrollArea>
+      </div>
       <div className="flex-1 overflow-auto relative" ref={timelineRef}>
         <div className="grid grid-cols-[auto_1fr] h-full">
-          <div className="px-2 text-center">
-            {hours.map(hour => (
-              <div key={hour} className="h-20 relative flex justify-center items-center">
-                <span className="text-xs text-muted-foreground">{hour}</span>
+          {/* Time Column */}
+          <div className="px-2 text-center border-r">
+            {timeSlots.map(time => (
+              <div key={time} className="h-20 relative flex justify-center items-center -mt-2.5 pt-1">
+                <span className="text-xs text-muted-foreground">{time}</span>
               </div>
             ))}
           </div>
-          <div className="border-l relative grid" style={{ gridTemplateRows: `repeat(${hours.length}, 5rem)` }}>
-            {isLoading ? (
-                <div className="p-4"><Skeleton className="h-full w-full" /></div>
-            ) : hours.map(time => {
-               const hour = parseInt(time.split(':')[0]);
-               const slotDate = setMinutes(setHours(selectedDate, hour), parseInt(time.split(':')[1] || '0'));
-               if (filteredRooms.length === 0) {
-                 return (
-                    <div key={time} className="border-t p-2 flex items-center justify-center text-muted-foreground text-sm">
-                      No rooms for this filter.
-                    </div>
-                 );
-               }
-               
-               if (activeFilter !== 'All') {
-                 const room = filteredRooms[0];
-                 const meeting = room ? getMeetingForSlot(hour, room) : null;
-                 if(meeting) {
-                   const meetingStart = new Date(meeting.startTime);
-                   const meetingEnd = new Date(meeting.endTime);
-                   const duration = (meetingEnd.getTime() - meetingStart.getTime()) / (1000 * 60 * 60); 
-                   
-                   if (getHours(meetingStart) === hour && getMinutes(meetingStart) < 30) {
-                      return (
-                          <div key={time} className="border-t row-start-auto" style={{ gridRowEnd: `span ${Math.ceil(duration * 2)}`}}>
-                             <div className="bg-red-500/80 rounded-lg m-2 p-2 text-white h-full">
-                               <h3 className="font-semibold text-sm">{meeting.title}</h3>
-                               <p className="text-xs">{room?.name} - {format(meetingStart, "HH:mm")}</p>
-                             </div>
+
+          <div className="relative">
+            {/* Rooms Header */}
+             <div className="grid border-b sticky top-0 bg-card z-10" style={{ gridTemplateColumns }}>
+                {activeFilter !== 'All' ? (
+                  filteredRooms.map(room => (
+                    <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">{room.name}</div>
+                  ))
+                ) : (
+                  <div className="p-2 text-sm font-semibold text-center truncate">All Rooms</div>
+                )}
+             </div>
+
+            {/* Main Grid */}
+             <div className="grid" style={{ gridTemplateColumns, gridTemplateRows: `repeat(${timeSlots.length}, 5rem)` }}>
+               {isLoading ? (
+                  <div className="p-4 col-span-full row-span-full"><Skeleton className="h-full w-full" /></div>
+               ) : (
+                timeSlots.flatMap(time => 
+                  activeFilter !== 'All' ?
+                  (filteredRooms.map(room => {
+                    const { isStart, meeting } = getMeetingDisplayInfo(room, time);
+                    const meetingInSlot = getMeetingForSlot(room, time);
+
+                    if (meetingInSlot && !isStart) return null;
+                    
+                    const durationInSlots = isStart && meetingInSlot ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
+                    const isClickable = !meetingInSlot;
+
+                    return (
+                       <div 
+                        key={`${room.id}-${time}`} 
+                        className={cn(
+                          "border-r border-t relative p-1", 
+                          isClickable && "cursor-pointer hover:bg-accent group",
+                          !isClickable && "bg-primary/10"
+                        )}
+                        onClick={() => handleTimeSlotClick(room, time)}
+                        style={{ gridRow: `auto / span ${durationInSlots}` }}
+                      >
+                         {isStart && meetingInSlot ? (
+                          <div className="bg-primary/20 border-l-4 border-primary rounded-md p-2 text-xs h-full flex flex-col justify-center">
+                            <Badge className="mb-1 text-[10px] px-1 py-0 w-fit">{meetingInSlot.title}</Badge>
+                            <p className="text-muted-foreground text-xs truncate">
+                                {format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}
+                            </p>
                           </div>
-                      )
-                   } else {
-                      return null; 
-                   }
-                 }
-                 return (
-                  <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center" onClick={() => onSlotClick?.(slotDate)}>
-                      <div className="flex items-center text-sm text-muted-foreground">
-                          <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
-                          {room ? `${room.name} available` : 'No room'}
-                          <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
+                        ) : isClickable ? (
+                          <div className="flex items-center text-sm text-muted-foreground h-full justify-center">
+                              <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
+                          </div>
+                        ) : null}
                       </div>
-                  </div>
-                 )
-               } else { // activeFilter is 'All'
-                  const availableRooms = filteredRooms.filter(room => !getMeetingForSlot(hour, room));
-                  return (
-                     <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center" onClick={() => onSlotClick?.(slotDate)}>
-                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                         {availableRooms.map(room => (
-                           <div key={room.id} className="flex items-center">
-                             <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
-                             <span>{room.name}</span>
-                           </div>
-                         ))}
-                         {availableRooms.length === 0 && (
-                            <div className="flex items-center">
-                                <span className="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
-                                <span>All rooms booked</span>
+                    )
+                  }))
+                  :
+                  (
+                    (() => {
+                        const availableRooms = filteredRooms.filter(room => !getMeetingForSlot(room, time));
+                        const bookedMeetings = filteredRooms.flatMap(room => {
+                            const { isStart, meeting } = getMeetingDisplayInfo(room, time);
+                            return isStart && meeting ? [{ ...meeting, roomName: room.name }] : [];
+                        });
+
+                        const slotDate = setMinutes(setHours(selectedDate, parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0'));
+                        
+                        return (
+                          <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center" onClick={() => onSlotClick?.(slotDate)}>
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                              {bookedMeetings.map(meeting => (
+                                <div key={meeting.id} className="flex items-center">
+                                  <span className="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                                  <span>{meeting.roomName} Booked</span>
+                                </div>
+                              ))}
+                              {availableRooms.map(room => (
+                                <div key={room.id} className="flex items-center">
+                                  <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                                  <span>{room.name}</span>
+                                </div>
+                              ))}
+                              {filteredRooms.length === 0 && (
+                                  <div className="flex items-center justify-center text-muted-foreground text-sm">
+                                    No rooms for this filter.
+                                  </div>
+                              )}
                             </div>
-                         )}
-                       </div>
-                       <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
-                    </div>
+                            <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
+                          </div>
+                        )
+                    })()
                   )
-               }
-            })}
-            
-            {isSameDay(currentTime, selectedDate) && getHours(currentTime) >= 8 && getHours(currentTime) < 23 &&(
+                )
+               )}
+            </div>
+
+            {isSameDay(currentTime, selectedDate) && getHours(currentTime) >= 8 && getHours(currentTime) < 19 &&(
               <div className="absolute left-0 w-full" style={{ top: `${calculateTopPosition()}%` }}>
                 <div className="flex items-center">
                   <div className="w-2 h-2 rounded-full bg-red-500 -ml-1 z-10"></div>

@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours, startOfDay, addMinutes } from 'date-fns';
+import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours, startOfDay, addMinutes, differenceInMinutes } from 'date-fns';
 import { Button } from './ui/button';
 import { ChevronLeft, ChevronRight, Clock, Calendar as CalendarIcon, Users, Mic, User, MapPin } from 'lucide-react';
 import { Badge } from './ui/badge';
@@ -140,7 +140,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   const calculateMeetingDurationInSlots = (meeting: Meeting) => {
       const startTime = new Date(meeting.startTime);
       const endTime = new Date(meeting.endTime);
-      const durationInMinutes = (endTime.getTime() - startTime.getTime()) / (1000 * 60);
+      const durationInMinutes = differenceInMinutes(endTime, startTime);
       return Math.max(1, Math.ceil(durationInMinutes / 30));
   }
 
@@ -304,5 +304,3 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </TooltipProvider>
   );
 }
-
-    
