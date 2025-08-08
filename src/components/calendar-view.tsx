@@ -209,7 +209,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
             {/* Time Slot Rows */}
             {timeSlots.map(time => (
               <div key={time} className="grid grid-cols-[8rem_1fr] border-b items-stretch">
-                <div className="p-2 text-sm text-foreground text-center border-r flex items-center justify-center">
+                <div className="p-3 text-sm text-foreground text-center border-r flex items-center justify-center">
                   {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
                 </div>
                 <div className="grid" style={{ gridTemplateColumns: `repeat(${rooms.length || 1}, minmax(4rem, 1fr))` }}>
