@@ -149,7 +149,7 @@ export default function MeetingDashboard() {
 
       <div className="lg:col-span-3">
         <h2 className="text-xl font-semibold mb-4 text-center">
-            ລາຍການວາລະກອງປະຊຸມປະຈຳວັນທີ່ {format(new Date(), 'dd/MM/yyyy')}
+            ລາຍການວາລະກອງປະຊຸມ
         </h2>
         <Tabs defaultValue="today" className="w-full">
           <TabsList className="w-full justify-center rounded-none border-b bg-transparent p-0">
