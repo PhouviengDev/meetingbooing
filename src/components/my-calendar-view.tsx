@@ -97,7 +97,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     return room.location?.startsWith(activeFilter);
   });
   
-  const timeSlots = Array.from({ length: (19 - 8) * 2 + 1 }, (_, i) => {
+  const timeSlots = Array.from({ length: (19 - 8) * 2 }, (_, i) => {
     const hour = 8 + Math.floor(i / 2);
     const minute = (i % 2) * 30;
     return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
@@ -230,9 +230,9 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                {isLoading ? (
                   <div className="p-4 col-span-full row-span-full"><Skeleton className="h-full w-full" /></div>
                ) : (
-                timeSlots.flatMap(time => 
+                timeSlots.flatMap((time, timeIndex) => 
                   activeFilter !== 'All' ?
-                  (filteredRooms.map(room => {
+                  (filteredRooms.map((room, roomIndex) => {
                     const { isStart, meeting } = getMeetingDisplayInfo(room, time);
                     const meetingInSlot = getMeetingForSlot(room, time);
 
@@ -240,6 +240,9 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                     
                     const durationInSlots = isStart && meetingInSlot ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
                     const isClickable = !meetingInSlot;
+
+                    const gridRowStart = timeIndex + 1;
+                    const gridColumnStart = roomIndex + 1;
 
                     return (
                        <div 
@@ -250,7 +253,10 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                           !isClickable && "bg-primary/10"
                         )}
                         onClick={() => handleTimeSlotClick(room, time)}
-                        style={{ gridRow: `auto / span ${durationInSlots}` }}
+                        style={{ 
+                            gridRow: `${gridRowStart} / span ${durationInSlots}`,
+                            gridColumn: `${gridColumnStart} / span 1`,
+                         }}
                       >
                          {isStart && meetingInSlot ? (
                           <div className="bg-primary/20 border-l-4 border-primary rounded-md p-2 text-xs h-full flex flex-col justify-center">
