@@ -2,13 +2,13 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours } from 'date-fns';
+import { format, addDays, setHours, setMinutes, isSameDay, getMinutes, getHours, startOfDay } from 'date-fns';
 import { Button } from './ui/button';
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Badge } from './ui/badge';
 import type { Meeting, Room } from '@/lib/types';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from './ui/skeleton';
 
@@ -29,7 +29,23 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       setIsLoading(false);
     });
 
-    const unsubscribeMeetings = onSnapshot(collection(db, 'meetings'), (snapshot) => {
+    return () => {
+      unsubscribeRooms();
+    }
+  }, []);
+  
+  useEffect(() => {
+    const dayStart = startOfDay(currentDate);
+    const dayEnd = addDays(dayStart, 1);
+
+    const meetingsQuery = query(
+      collection(db, 'meetings'),
+      where('startTime', '>=', dayStart),
+      where('startTime', '<', dayEnd),
+      orderBy('startTime')
+    );
+
+    const unsubscribeMeetings = onSnapshot(meetingsQuery, (snapshot) => {
       const meetingsData = snapshot.docs.map(doc => {
         const data = doc.data();
         return {
@@ -43,15 +59,15 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     });
 
     return () => {
-      unsubscribeRooms();
-      unsubscribeMeetings();
+        unsubscribeMeetings();
     }
-  }, []);
+  }, [currentDate]);
 
-  const timeSlots = Array.from({ length: 12 }, (_, i) => {
-    const hour = 8 + i;
-    return [`${hour}:00`, `${hour}:30`];
-  }).flat();
+  const timeSlots = Array.from({ length: 12 * 2 }, (_, i) => {
+    const hour = 8 + Math.floor(i / 2);
+    const minute = (i % 2) * 30;
+    return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+  });
 
   const getMeetingForSlot = (room: Room, time: string) => {
     const slotHour = parseInt(time.split(':')[0]);
@@ -65,6 +81,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const sameDay = isSameDay(meetingStartTime, currentDate);
       const roomMatch = meeting.room.id === room.id;
       
+      // Check if slotDateTime is within [meetingStartTime, meetingEndTime)
       const slotIsWithinMeeting = slotDateTime >= meetingStartTime && slotDateTime < meetingEndTime;
 
       return sameDay && roomMatch && slotIsWithinMeeting;
@@ -79,12 +96,19 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const slotHour = parseInt(time.split(':')[0]);
       const slotMinutes = parseInt(time.split(':')[1] || '0');
       
-      const isStart = meetingStartTime.getHours() === slotHour && Math.floor(meetingStartTime.getMinutes() / 30) === Math.floor(slotMinutes / 30);
+      const meetingStartHour = getHours(meetingStartTime);
+      const meetingStartMinutes = getMinutes(meetingStartTime);
+
+      // A slot is the "start" of a meeting if the meeting's start time falls within that 30-minute slot.
+      const isStart = meetingStartHour === slotHour && Math.floor(meetingStartMinutes / 30) === Math.floor(slotMinutes / 30);
 
       return { isStart, meeting };
   };
 
   const handleSlotClick = (room: Room, time: string) => {
+    const meeting = getMeetingForSlot(room, time);
+    if(meeting) return; // Don't allow clicking on booked slots
+
     if (onSlotClick) {
       const hour = parseInt(time.split(':')[0]);
       const minute = parseInt(time.split(':')[1] || '0');
@@ -143,7 +167,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
 
           {/* Time Slot Rows */}
           {timeSlots.map(time => (
-            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch">
+            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch min-h-[3rem]">
               <div className="p-2 text-xs text-muted-foreground text-center border-r flex items-center justify-center">
                 {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
               </div>
@@ -157,16 +181,20 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                       const { isStart, meeting } = getMeetingDisplayInfo(room, time);
                       const meetingInSlot = getMeetingForSlot(room, time);
 
+                      // If there's a meeting in this slot, but it's not the start, don't render anything.
+                      // The starting slot will render the full-height card.
                       if (meetingInSlot && !isStart) {
                         return null; 
                       }
                       
                       const durationInSlots = isStart && meetingInSlot ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
                       
+                      const isClickable = !meetingInSlot;
+                      
                       return (
                         <div 
                           key={`${room.id}-${time}`} 
-                          className="border-r relative p-1 cursor-pointer hover:bg-accent"
+                          className={cn("border-r relative p-1", isClickable && "cursor-pointer hover:bg-accent")}
                           onClick={() => handleSlotClick(room, time)}
                           style={{ gridRowEnd: `span ${durationInSlots}` }}
                         >
