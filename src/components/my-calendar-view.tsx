@@ -26,6 +26,7 @@ import { collection, onSnapshot, query, where, orderBy } from 'firebase/firestor
 import { db } from '@/lib/firebase';
 import type { Room, Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
+import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 
 
 interface MyCalendarViewProps {
@@ -97,7 +98,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     return room.location?.startsWith(activeFilter);
   });
   
-  const hours = Array.from({ length: 18 }, (_, i) => i + 8); // 8 AM to 11 PM
+  const hours = Array.from({ length: 23 }, (_, i) => i + 8); // 8 AM to 11 PM
 
   const calculateTopPosition = () => {
     const hour = getHours(currentTime);
@@ -137,17 +138,16 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
             <MapPin className="w-5 h-5 text-muted-foreground" />
             <h2 className="text-md font-semibold">Meeting Rooms</h2>
           </div>
-          <ScrollArea className="w-full whitespace-nowrap">
-            <div className="flex items-center gap-2">
-              <Button size="sm" variant={activeFilter === 'All Rooms' ? 'default' : 'outline'} onClick={() => setActiveFilter('All Rooms')}>All Rooms</Button>
+           <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
+            <TabsList>
+              <TabsTrigger value="All Rooms">All Rooms</TabsTrigger>
               {floors.map(floor => (
-                <Button key={floor} size="sm" variant={activeFilter === floor ? 'default' : 'outline'} onClick={() => setActiveFilter(floor as string)}>
-                  <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>{floor}
-                </Button>
+                <TabsTrigger key={floor} value={floor as string}>
+                  {floor}
+                </TabsTrigger>
               ))}
-            </div>
-            <ScrollBar orientation="horizontal" />
-          </ScrollArea>
+            </TabsList>
+          </Tabs>
         </div>
       </header>
       <div className="flex-1 overflow-auto relative" ref={timelineRef}>
