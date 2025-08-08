@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import {
   Book,
   Bot,
@@ -71,7 +72,7 @@ function AppSidebar({
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-2">
           <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Calendar className="size-5" />
+             <Image src="https://placehold.co/100x100.png" width={20} height={20} alt="Logo" data-ai-hint="logo" />
           </div>
           <div className="flex flex-col">
             <span className="text-lg font-semibold">CSE Meeting</span>
