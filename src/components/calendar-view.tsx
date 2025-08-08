@@ -27,7 +27,20 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
   useEffect(() => {
     const unsubscribeRooms = onSnapshot(collection(db, 'rooms'), (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
-      setRooms(roomsData);
+      
+      const sortedRooms = roomsData.sort((a, b) => {
+        const floorA = parseInt(a.location?.match(/Floor (\d+)/)?.[1] || '0');
+        const floorB = parseInt(b.location?.match(/Floor (\d+)/)?.[1] || '0');
+        
+        if(floorA !== floorB) {
+            return floorA - floorB;
+        }
+        
+        // If floors are the same, sort by room name
+        return a.name.localeCompare(b.name);
+      });
+
+      setRooms(sortedRooms);
       setIsRoomsLoading(false);
     });
 
@@ -77,7 +90,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     const slotHour = parseInt(time.split(':')[0]);
     const slotMinute = parseInt(time.split(':')[1] || '0');
     
-    // Define the start and end of the 30-minute time slot
     const slotStartDateTime = setMinutes(setHours(currentDate, slotHour), slotMinute);
     const slotEndDateTime = addMinutes(slotStartDateTime, 30);
 
@@ -87,7 +99,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const meetingStartTime = new Date(meeting.startTime);
       const meetingEndTime = new Date(meeting.endTime);
       
-      // Check for any overlap between the meeting and the slot
       const hasOverlap = meetingStartTime < slotEndDateTime && meetingEndTime > slotStartDateTime;
 
       return isSameDay(meetingStartTime, currentDate) && hasOverlap;
@@ -105,7 +116,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const meetingStartHour = getHours(meetingStartTime);
       const meetingStartMinutes = getMinutes(meetingStartTime);
 
-      // A slot is the "start" of a meeting if the meeting's start time falls within that 30-minute slot.
       const isStart = meetingStartHour === slotHour && Math.floor(meetingStartMinutes / 30) === Math.floor(slotMinutes / 30);
 
       return { isStart, meeting };
@@ -113,7 +123,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
 
   const handleSlotClick = (room: Room, time: string) => {
     const meeting = getMeetingForSlot(room, time);
-    if(meeting) return; // Don't allow clicking on booked slots
+    if(meeting) return; 
 
     if (onSlotClick) {
       const hour = parseInt(time.split(':')[0]);
@@ -189,8 +199,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                       const { isStart, meeting } = getMeetingDisplayInfo(room, time);
                       const meetingInSlot = getMeetingForSlot(room, time);
 
-                      // If there's a meeting in this slot, but it's not the start, don't render anything.
-                      // The starting slot will render the full-height card.
                       if (meetingInSlot && !isStart) {
                         return null; 
                       }
