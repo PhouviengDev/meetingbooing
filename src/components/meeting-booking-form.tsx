@@ -13,6 +13,8 @@ import {
   MapPin,
   Loader2,
   List,
+  Check,
+  ChevronsUpDown,
 } from "lucide-react";
 import { collection, addDoc, onSnapshot, query, where, getDocs, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -40,6 +42,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -77,6 +87,7 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [conflictError, setConflictError] = useState<string | null>(null);
+  const [attendeesSearch, setAttendeesSearch] = useState('');
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -220,6 +231,10 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
       setIsLoading(false);
     }
   }
+
+  const filteredEmployees = employees.filter(employee => 
+    employee.name.toLowerCase().includes(attendeesSearch.toLowerCase())
+  );
 
   return (
     <Form {...form}>
@@ -381,28 +396,38 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                             {field.value?.length > 0 ? `${field.value.length} selected` : 'Select attendees'}
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-64 max-h-64 overflow-y-auto p-0">
-                         <div className="p-2">
-                             {employees.map((employee) => (
-                                <div key={employee.id} className="flex items-center space-x-2 p-2">
-                                     <Input
-                                        type="checkbox"
-                                        id={`attendee-${employee.id}`}
-                                        checked={field.value.includes(employee.email)}
-                                        onChange={(e) => {
-                                            const newAttendees = e.target.checked
-                                                ? [...field.value, employee.email]
-                                                : field.value.filter((email) => email !== employee.email);
+                    <PopoverContent className="w-[300px] p-0">
+                         <Command>
+                            <CommandInput 
+                                placeholder="Search attendees..." 
+                                value={attendeesSearch}
+                                onValueChange={setAttendeesSearch}
+                                className="h-9"
+                            />
+                            <CommandList>
+                               <CommandEmpty>No results found.</CommandEmpty>
+                               <CommandGroup>
+                                 {filteredEmployees.map((employee) => (
+                                    <CommandItem
+                                        key={employee.id}
+                                        onSelect={() => {
+                                            const newAttendees = field.value.includes(employee.email)
+                                                ? field.value.filter((email) => email !== employee.email)
+                                                : [...field.value, employee.email];
                                             field.onChange(newAttendees);
                                         }}
-                                        className="h-4 w-4"
-                                    />
-                                    <label htmlFor={`attendee-${employee.id}`} className="text-sm font-medium leading-none">
-                                        {employee.name}
-                                    </label>
-                                </div>
-                            ))}
-                        </div>
+                                    >
+                                        <div className={cn("mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
+                                            field.value.includes(employee.email) ? "bg-primary text-primary-foreground" : "opacity-50 [&_svg]:invisible"
+                                        )}>
+                                            <Check className={cn("h-4 w-4")} />
+                                        </div>
+                                        <span>{employee.name}</span>
+                                    </CommandItem>
+                                ))}
+                               </CommandGroup>
+                           </CommandList>
+                        </Command>
                     </PopoverContent>
                 </Popover>
                 <FormMessage />
@@ -417,21 +442,50 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Presenter</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <Users className="mr-2 h-4 w-4" />
-                          <SelectValue placeholder="Select a presenter" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {employees.map((employee) => (
-                          <SelectItem key={employee.id} value={employee.email}>
-                            {employee.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                     <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              className={cn("w-full justify-between", !field.value && "text-muted-foreground")}
+                            >
+                              <Users className="mr-2 h-4 w-4" />
+                              {field.value
+                                ? employees.find((employee) => employee.email === field.value)?.name
+                                : "Select a presenter"}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-full p-0">
+                          <Command>
+                            <CommandInput placeholder="Search presenter..." />
+                            <CommandList>
+                                <CommandEmpty>No presenter found.</CommandEmpty>
+                                <CommandGroup>
+                                  {employees.map((employee) => (
+                                    <CommandItem
+                                      value={employee.name}
+                                      key={employee.email}
+                                      onSelect={() => {
+                                        form.setValue("presenter", employee.email)
+                                      }}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          employee.email === field.value ? "opacity-100" : "opacity-0"
+                                        )}
+                                      />
+                                      {employee.name}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -442,21 +496,50 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Coordinator</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                           <Users className="mr-2 h-4 w-4" />
-                          <SelectValue placeholder="Select a coordinator" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {employees.map((employee) => (
-                          <SelectItem key={employee.id} value={employee.email}>
-                            {employee.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              className={cn("w-full justify-between", !field.value && "text-muted-foreground")}
+                            >
+                              <Users className="mr-2 h-4 w-4" />
+                              {field.value
+                                ? employees.find((employee) => employee.email === field.value)?.name
+                                : "Select a coordinator"}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-full p-0">
+                          <Command>
+                            <CommandInput placeholder="Search coordinator..." />
+                             <CommandList>
+                                <CommandEmpty>No coordinator found.</CommandEmpty>
+                                <CommandGroup>
+                                  {employees.map((employee) => (
+                                    <CommandItem
+                                      value={employee.name}
+                                      key={employee.email}
+                                      onSelect={() => {
+                                        form.setValue("coordinator", employee.email)
+                                      }}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          employee.email === field.value ? "opacity-100" : "opacity-0"
+                                        )}
+                                      />
+                                      {employee.name}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -494,3 +577,5 @@ export default function MeetingBookingForm({ selectedDateTime, onCancel }: Meeti
     </Form>
   );
 }
+
+    
