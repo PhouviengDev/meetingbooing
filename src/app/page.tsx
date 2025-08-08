@@ -71,9 +71,7 @@ function AppSidebar({
       className="border-r"
     >
       <SidebarHeader className="p-4">
-        <div className="flex items-center gap-2">
-          
-          
+        <div className="flex items-center gap-2">   
         <Link href="/" className="flex items-center gap-4">
           <Avatar className="h-12 w-12">
             <AvatarImage
@@ -82,13 +80,8 @@ function AppSidebar({
             />
             <AvatarFallback>C</AvatarFallback>
           </Avatar>
-          <h1 className="text-xl font-bold text-foreground">CSE Community App</h1>
+          <h1 className="text-xl font-bold text-foreground">CSE Meeting</h1>
         </Link>
-
-
-          <div className="flex flex-col">
-            <span className="text-lg font-semibold">CSE Meeting</span>
-          </div>
         </div>
       </SidebarHeader>
 
