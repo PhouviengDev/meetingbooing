@@ -33,7 +33,7 @@ export default function AdminView() {
     <>
       <div className="space-y-6">
         <header>
-          <h1 className="text-3xl font-bold">Admin Panel</h1>
+          <h1 className="text-xl font-bold">Admin Panel</h1>
         </header>
         <Card>
           <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
