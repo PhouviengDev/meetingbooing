@@ -54,7 +54,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
         </Button>
       </CardHeader>
         <CardContent className="p-6 pt-0">
-            <div className="space-y-1 mb-4 text-sm text-muted-foreground break-words">
+            <div className="space-y-1 mb-4 text-sm text-muted-foreground break-words text-justify">
                 {meeting.description && meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => {
                     const isNumbered = /^\d+\.\s/.test(line.trim());
                     return (
