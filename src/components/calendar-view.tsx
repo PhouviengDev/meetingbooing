@@ -84,7 +84,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     }
   }, [currentDate]);
 
-  const timeSlots = Array.from({ length: 12 * 2 }, (_, i) => {
+  const timeSlots = Array.from({ length: (19 - 8) * 2 + 1 }, (_, i) => {
     const hour = 8 + Math.floor(i / 2);
     const minute = (i % 2) * 30;
     return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
