@@ -87,19 +87,6 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     }
   }, [selectedDate]);
 
-  const weekDays = eachDayOfInterval({
-    start: startOfWeek(currentDate, { weekStartsOn: 0 }), // Sunday as start of week
-    end: endOfWeek(currentDate, { weekStartsOn: 0 }),
-  });
-
-  const handlePrevWeek = () => {
-    setCurrentDate(prev => addDays(prev, -7));
-  };
-
-  const handleNextWeek = () => {
-    setCurrentDate(prev => addDays(prev, 7));
-  };
-
   const handleDateClick = (day: Date) => {
     setSelectedDate(day);
   };
@@ -142,36 +129,14 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       <header className="p-4 border-b">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-                 <h1 className="text-xl font-semibold">{format(selectedDate, 'MMMM yyyy')}</h1>
+                 <h1 className="text-xl font-semibold">{format(selectedDate, 'MMMM d, yyyy')}</h1>
             </div>
             <div className="flex items-center gap-2 rounded-lg bg-muted p-1">
                 <Button size="sm" variant={view === 'Agenda' ? 'default' : 'ghost'} onClick={() => setView('Agenda')}>Agenda</Button>
                 <Button size="sm" variant={view === 'Day' ? 'default' : 'ghost'} onClick={() => setView('Day')}>Day</Button>
             </div>
         </div>
-        <div className="flex items-center justify-between mt-4">
-          <Button variant="ghost" size="icon" onClick={handlePrevWeek}>
-            <ChevronLeft className="w-5 h-5" />
-          </Button>
-            <div className="flex w-full justify-around">
-              {weekDays.map(day => (
-                <div key={day.toString()} className="text-center flex-shrink-0">
-                  <p className="text-xs text-muted-foreground">{format(day, 'EEE')}</p>
-                  <Button
-                    variant={isSameDay(day, selectedDate) ? 'default' : 'ghost'}
-                    size="icon"
-                    className={cn("w-10 h-10 rounded-full", isToday(day) && !isSameDay(day, selectedDate) && "text-primary")}
-                    onClick={() => handleDateClick(day)}
-                  >
-                    {format(day, 'd')}
-                  </Button>
-                </div>
-              ))}
-            </div>
-          <Button variant="ghost" size="icon" onClick={handleNextWeek}>
-            <ChevronRight className="w-5 h-5" />
-          </Button>
-        </div>
+        
         <div className="mt-4">
           <div className="flex items-center gap-2 mb-2">
             <MapPin className="w-5 h-5 text-muted-foreground" />
@@ -204,7 +169,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                 <div className="p-4"><Skeleton className="h-full w-full" /></div>
             ) : hours.map(hour => {
                const slotDate = setMinutes(setHours(selectedDate, hour), 0);
-               const meeting = filteredRooms.length > 0 ? getMeetingForSlot(hour, filteredRooms[0]) : null; // Simplified for one column
+               const meeting = filteredRooms.length > 0 ? getMeetingForSlot(hour, filteredRooms[0]) : null;
                
                if(meeting) {
                  const meetingStart = new Date(meeting.startTime);
@@ -249,5 +214,4 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       </div>
     </div>
   );
-
-    
+ 
