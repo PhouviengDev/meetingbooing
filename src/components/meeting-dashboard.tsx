@@ -52,6 +52,7 @@ function StatCard({
 export default function MeetingDashboard() {
   const [todaysMeetingsCount, setTodaysMeetingsCount] = useState(0);
   const [thisWeekMeetingsCount, setThisWeekMeetingsCount] = useState(0);
+  const [activeRoomsCount, setActiveRoomsCount] = useState(0);
 
   useEffect(() => {
     const today = new Date();
@@ -71,6 +72,13 @@ export default function MeetingDashboard() {
       where("startTime", ">=", Timestamp.fromDate(startOfThisWeek)),
       where("startTime", "<=", Timestamp.fromDate(endOfThisWeek))
     );
+    
+    const now = Timestamp.now();
+    const activeRoomsQuery = query(
+        collection(db, "meetings"),
+        where("startTime", "<=", now),
+        where("endTime", ">=", now)
+    );
 
     const unsubscribeToday = onSnapshot(todayQuery, (querySnapshot) => {
       setTodaysMeetingsCount(querySnapshot.size);
@@ -80,9 +88,15 @@ export default function MeetingDashboard() {
       setThisWeekMeetingsCount(querySnapshot.size);
     });
 
+    const unsubscribeActiveRooms = onSnapshot(activeRoomsQuery, (querySnapshot) => {
+        const activeRooms = new Set(querySnapshot.docs.map(doc => doc.data().room.id));
+        setActiveRoomsCount(activeRooms.size);
+    });
+
     return () => {
         unsubscribeToday();
         unsubscribeWeek();
+        unsubscribeActiveRooms();
     }
   }, []);
 
@@ -103,7 +117,7 @@ export default function MeetingDashboard() {
         />
         <StatCard
           title="Active Rooms"
-          value={5}
+          value={activeRoomsCount}
           icon={<MapPin className="text-white" />}
           gradient="linear-gradient(to right, #22c55e, #14b8a6)"
         />
