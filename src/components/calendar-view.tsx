@@ -79,7 +79,6 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       const slotHour = parseInt(time.split(':')[0]);
       const slotMinutes = parseInt(time.split(':')[1] || '0');
       
-      // A meeting block starts if its start time falls within this slot's 30-minute window
       const isStart = meetingStartTime.getHours() === slotHour && Math.floor(meetingStartTime.getMinutes() / 30) === Math.floor(slotMinutes / 30);
 
       return { isStart, meeting };
@@ -144,7 +143,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
 
           {/* Time Slot Rows */}
           {timeSlots.map(time => (
-            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch min-h-[3.5rem]">
+            <div key={time} className="grid grid-cols-[6rem_1fr] border-b items-stretch">
               <div className="p-2 text-xs text-muted-foreground text-center border-r flex items-center justify-center">
                 {format(setMinutes(setHours(new Date(), parseInt(time.split(':')[0])), parseInt(time.split(':')[1] || '0')), 'p')}
               </div>
