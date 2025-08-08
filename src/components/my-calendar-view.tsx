@@ -36,7 +36,6 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [view, setView] = useState('Day');
   const [rooms, setRooms] = useState<Room[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -131,10 +130,6 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
             <div className="flex items-center gap-2">
                  <h1 className="text-xl font-semibold">{format(selectedDate, 'MMMM d, yyyy')}</h1>
             </div>
-            <div className="flex items-center gap-2 rounded-lg bg-muted p-1">
-                <Button size="sm" variant={view === 'Agenda' ? 'default' : 'ghost'} onClick={() => setView('Agenda')}>Agenda</Button>
-                <Button size="sm" variant={view === 'Day' ? 'default' : 'ghost'} onClick={() => setView('Day')}>Day</Button>
-            </div>
         </div>
         
         <div className="mt-4">
@@ -214,4 +209,4 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       </div>
     </div>
   );
- 
+}
