@@ -184,8 +184,8 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
         <div className="grid grid-cols-[auto_1fr] h-full">
           <div className="pr-2 text-right">
             {hours.map(hour => (
-              <div key={hour} className="h-20 -mt-2.5 relative flex justify-end items-center">
-                <span className="text-xs text-muted-foreground pt-1">{hour}</span>
+              <div key={hour} className="h-20 relative flex justify-end items-center">
+                <span className="text-xs text-muted-foreground">{hour}</span>
               </div>
             ))}
           </div>
