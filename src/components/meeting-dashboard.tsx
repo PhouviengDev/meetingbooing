@@ -21,6 +21,7 @@ import {
 import { collection, onSnapshot, query, where, Timestamp, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format } from 'date-fns';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
 function StatCard({
   title,
@@ -149,7 +150,18 @@ export default function MeetingDashboard() {
         <h2 className="text-xl font-semibold mb-4 text-center">
             ລາຍການວາລະກອງປະຊຸມປະຈຳວັນທີ່ {format(new Date(), 'dd/MM/yyyy')}
         </h2>
-        <MeetingList />
+        <Tabs defaultValue="today" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="today">ວາລະກອງປະຊຸມມື້ນີ້</TabsTrigger>
+            <TabsTrigger value="tomorrow">ວາລະກອງປະຊູມມື້ອື່ນ</TabsTrigger>
+          </TabsList>
+          <TabsContent value="today">
+            <MeetingList day="today" />
+          </TabsContent>
+          <TabsContent value="tomorrow">
+            <MeetingList day="tomorrow" />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

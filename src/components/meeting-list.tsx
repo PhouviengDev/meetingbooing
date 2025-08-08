@@ -7,7 +7,7 @@ import { db } from '@/lib/firebase';
 import MeetingCard from './meeting-card';
 import type { Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
-import { startOfDay, endOfDay } from 'date-fns';
+import { startOfDay, endOfDay, addDays } from 'date-fns';
 
 const committeeOrder = [
   "Chairman Committee",
@@ -16,19 +16,25 @@ const committeeOrder = [
   "Department and Section Committee"
 ];
 
-export default function MeetingList() {
+interface MeetingListProps {
+  day: 'today' | 'tomorrow';
+}
+
+export default function MeetingList({ day }: MeetingListProps) {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    setIsLoading(true);
     const today = new Date();
-    const startOfToday = startOfDay(today);
-    const endOfToday = endOfDay(today);
+    const targetDate = day === 'tomorrow' ? addDays(today, 1) : today;
+    const startOfTargetDay = startOfDay(targetDate);
+    const endOfTargetDay = endOfDay(targetDate);
 
     const q = query(
       collection(db, "meetings"), 
-      where("startTime", ">=", startOfToday),
-      where("startTime", "<=", endOfToday),
+      where("startTime", ">=", startOfTargetDay),
+      where("startTime", "<=", endOfTargetDay),
       orderBy("startTime", "asc")
     );
     
@@ -72,11 +78,11 @@ export default function MeetingList() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [day]);
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 pt-4">
         <Skeleton className="h-48 w-full" />
         <Skeleton className="h-48 w-full" />
       </div>
@@ -84,14 +90,14 @@ export default function MeetingList() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pt-4">
       {meetings.length > 0 ? (
         meetings.map((meeting, index) => (
           <MeetingCard key={meeting.id} meeting={meeting} index={index + 1} />
         ))
       ) : (
         <p className="text-center text-muted-foreground py-8">
-          No meetings scheduled for today.
+          No meetings scheduled for {day}.
         </p>
       )}
     </div>
