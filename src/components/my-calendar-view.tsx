@@ -13,7 +13,7 @@ import {
   getHours,
   getMinutes,
 } from 'date-fns';
-import { ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
@@ -173,9 +173,9 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       </header>
       <div className="flex-1 overflow-auto relative" ref={timelineRef}>
         <div className="grid grid-cols-[auto_1fr] h-full">
-          <div className="pr-2 text-right">
+          <div className="px-2 text-center">
             {hours.map(hour => (
-              <div key={hour} className="h-20 relative flex justify-end items-center">
+              <div key={hour} className="h-20 relative flex justify-center items-center">
                 <span className="text-xs text-muted-foreground">{hour}</span>
               </div>
             ))}
@@ -207,7 +207,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                           <div key={time} className="border-t row-start-auto" style={{ gridRowEnd: `span ${Math.ceil(duration * 2)}`}}>
                              <div className="bg-red-500/80 rounded-lg m-2 p-2 text-white h-full">
                                <h3 className="font-semibold text-sm">{meeting.title}</h3>
-                               <p className="text-xs">{meeting.room.name} - {format(meetingStart, "HH:mm")}</p>
+                               <p className="text-xs">{room?.name} - {format(meetingStart, "HH:mm")}</p>
                              </div>
                           </div>
                       )
@@ -262,5 +262,6 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
+
 
     
