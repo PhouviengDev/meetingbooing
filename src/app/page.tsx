@@ -128,24 +128,6 @@ function AppSidebar({
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-
-        <SidebarMenu className="mt-auto">
-          <SidebarGroupLabel>Quick Stats</SidebarGroupLabel>
-          <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Today's Meetings" href="#">
-              <Calendar />
-              Today's Meetings
-              <span className="ml-auto text-muted-foreground">0</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Active Rooms" href="#">
-              <Book />
-              Active Rooms
-              <span className="ml-auto text-muted-foreground">0</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
       </SidebarContent>
 
       <SidebarFooter className="p-4">
