@@ -145,11 +145,11 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                  <h1 className="text-xl font-semibold">{format(selectedDate, 'MMMM d, yyyy')}</h1>
             </div>
              <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon" onClick={handlePrevDay}>
+                <Button variant="outline" size="sm" onClick={handlePrevDay}>
                     <ChevronLeft className="w-4 h-4" />
                 </Button>
                 <Button variant="outline" size="sm" className="w-1/2" onClick={() => handleDateClick(new Date()) }>Today</Button>
-                <Button variant="outline" size="icon" onClick={handleNextDay}>
+                <Button variant="outline" size="sm" onClick={handleNextDay}>
                     <ChevronRight className="w-4 h-4" />
                 </Button>
             </div>
