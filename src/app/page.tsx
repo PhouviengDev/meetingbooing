@@ -74,7 +74,7 @@ function AppSidebar({
             <Calendar className="size-5" />
           </div>
           <div className="flex flex-col">
-            <span className="text-lg font-semibold">MeetingFlow</span>
+            <span className="text-lg font-semibold">CSE Meeting</span>
             <span className="text-xs text-muted-foreground">Smart Booking Platform</span>
           </div>
         </div>
