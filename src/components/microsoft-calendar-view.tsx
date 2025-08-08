@@ -11,13 +11,16 @@ import {
   addDays,
   isSameDay,
   setHours,
-  setMinutes
+  setMinutes,
+  startOfDay,
+  endOfDay,
 } from 'date-fns';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import { Card } from './ui/card';
 import { Badge } from './ui/badge';
+import { ScrollArea, ScrollBar } from './ui/scroll-area';
 
 interface MicrosoftCalendarViewProps {
   onSlotClick?: (date: Date) => void;
@@ -52,11 +55,14 @@ export default function MicrosoftCalendarView({ onSlotClick }: MicrosoftCalendar
 
   const handleDateClick = (day: Date) => {
     setSelectedDate(day);
+    setCurrentDate(day);
   };
 
   const hours = Array.from({ length: 24 }, (_, i) => i);
 
   const calculateTopPosition = () => {
+    const startOfSelectedDay = startOfDay(selectedDate);
+    if (!isSameDay(currentTime, startOfSelectedDay)) return -1;
     const hour = currentTime.getHours();
     const minutes = currentTime.getMinutes();
     return ((hour * 60) + minutes) / (24 * 60) * 100;
@@ -72,10 +78,10 @@ export default function MicrosoftCalendarView({ onSlotClick }: MicrosoftCalendar
   return (
     <div className="flex flex-col h-full bg-background rounded-lg shadow-soft overflow-hidden">
       <header className="p-4 border-b">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
                  <h1 className="text-xl font-semibold">{format(selectedDate, 'MMMM yyyy')}</h1>
-                 <Button variant="outline" size="sm" onClick={() => setSelectedDate(new Date())}>Today</Button>
+                 <Button variant="outline" size="sm" onClick={() => handleDateClick(new Date())}>Today</Button>
             </div>
             <div className="flex items-center gap-2 rounded-lg bg-muted p-1">
                 <Button size="sm" variant={view === 'Agenda' ? 'default' : 'ghost'} onClick={() => setView('Agenda')}>Agenda</Button>
@@ -86,21 +92,24 @@ export default function MicrosoftCalendarView({ onSlotClick }: MicrosoftCalendar
           <Button variant="ghost" size="icon" onClick={handlePrevWeek}>
             <ChevronLeft className="w-5 h-5" />
           </Button>
-          <div className="flex space-x-2">
-            {weekDays.map(day => (
-              <div key={day.toString()} className="text-center">
-                <p className="text-xs text-muted-foreground">{format(day, 'EEE')}</p>
-                <Button
-                  variant={isSameDay(day, selectedDate) ? 'default' : 'ghost'}
-                  size="icon"
-                  className={cn("w-10 h-10 rounded-full", isToday(day) && !isSameDay(day, selectedDate) && "text-primary")}
-                  onClick={() => handleDateClick(day)}
-                >
-                  {format(day, 'd')}
-                </Button>
-              </div>
-            ))}
-          </div>
+          <ScrollArea className="w-full whitespace-nowrap">
+            <div className="flex space-x-2 justify-center">
+              {weekDays.map(day => (
+                <div key={day.toString()} className="text-center flex-shrink-0">
+                  <p className="text-xs text-muted-foreground">{format(day, 'EEE')}</p>
+                  <Button
+                    variant={isSameDay(day, selectedDate) ? 'default' : 'ghost'}
+                    size="icon"
+                    className={cn("w-10 h-10 rounded-full", isToday(day) && !isSameDay(day, selectedDate) && "text-primary")}
+                    onClick={() => handleDateClick(day)}
+                  >
+                    {format(day, 'd')}
+                  </Button>
+                </div>
+              ))}
+            </div>
+             <ScrollBar orientation="horizontal" />
+          </ScrollArea>
           <Button variant="ghost" size="icon" onClick={handleNextWeek}>
             <ChevronRight className="w-5 h-5" />
           </Button>
@@ -136,14 +145,6 @@ export default function MicrosoftCalendarView({ onSlotClick }: MicrosoftCalendar
           </div>
         </div>
       </div>
-      <Button
-          onClick={() => onSlotClick?.(new Date())}
-          className="fixed bottom-8 right-8 h-14 w-14 rounded-full shadow-lg z-20"
-          size="icon"
-        >
-          <Plus className="h-7 w-7" />
-          <span className="sr-only">Create Event</span>
-        </Button>
     </div>
   );
 }
