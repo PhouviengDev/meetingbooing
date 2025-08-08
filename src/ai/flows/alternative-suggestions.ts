@@ -56,7 +56,14 @@ const checkMeetingConflict = ai.defineTool({
     const newMeetingEnd = addMinutes(newMeetingStart, durationMinutes);
 
     const meetingsRef = collection(db, 'meetings');
-    const q = query(meetingsRef, where('room.id', '==', roomId));
+    // Query for meetings in the same room that end after our new meeting starts.
+    // This is a broader query to avoid a composite index. We will filter in the code.
+    const q = query(
+      meetingsRef, 
+      where('room.id', '==', roomId),
+      where('endTime', '>', Timestamp.fromDate(newMeetingStart))
+    );
+
     const querySnapshot = await getDocs(q);
 
     for (const doc of querySnapshot.docs) {
