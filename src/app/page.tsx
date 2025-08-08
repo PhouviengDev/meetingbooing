@@ -209,7 +209,7 @@ export default function Home() {
         </Button>
       </SidebarInset>
        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
+        <DialogContent className="max-h-[90svh] overflow-y-auto max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">Book a Meeting</DialogTitle>
             <DialogDescription>
