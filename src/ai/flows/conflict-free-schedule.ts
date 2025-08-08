@@ -57,22 +57,24 @@ const checkRoomAvailability = ai.defineTool(
     
     const meetingsRef = collection(db, 'meetings');
     const q = query(meetingsRef, 
-        where('room.id', '==', roomId),
-        where('startTime', '<', newMeetingEnd),
-        where('endTime', '>', newMeetingStart)
+        where('room.id', '==', roomId)
     );
     const querySnapshot = await getDocs(q);
 
-    if (!querySnapshot.empty) {
-        const existingMeeting = querySnapshot.docs[0].data();
+    for (const doc of querySnapshot.docs) {
+        const existingMeeting = doc.data();
         const existingMeetingStart = existingMeeting.startTime.toDate();
         const existingMeetingEnd = existingMeeting.endTime.toDate();
-        const conflictingStartTime = existingMeetingStart.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-        const conflictingEndTime = existingMeetingEnd.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-        return {
-          isAvailable: false,
-          conflictDetails: `The selected room is already booked from ${conflictingStartTime} to ${conflictingEndTime}. Please choose a different time or room.`,
-        };
+        
+        // Check for overlap: (StartA < EndB) and (EndA > StartB)
+        if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
+            const conflictingStartTime = existingMeetingStart.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const conflictingEndTime = existingMeetingEnd.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            return {
+              isAvailable: false,
+              conflictDetails: `The selected room is already booked from ${conflictingStartTime} to ${conflictingEndTime}. Please choose a different time or room.`,
+            };
+        }
     }
     
     if (attendees.length > 0) {
