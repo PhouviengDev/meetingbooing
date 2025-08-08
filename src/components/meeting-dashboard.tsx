@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays } from 'date-fns';
+import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
 function StatCard({
@@ -54,7 +54,7 @@ function StatCard({
 export default function MeetingDashboard() {
   const [todaysMeetingsCount, setTodaysMeetingsCount] = useState(0);
   const [thisWeekMeetingsCount, setThisWeekMeetingsCount] = useState(0);
-  const [activeRoomsCount, setActiveRoomsCount] = useState(0);
+  const [upcomingMeetingsCount, setUpcomingMeetingsCount] = useState(0);
   const [inProgressMeetingsCount, setInProgressMeetingsCount] = useState(0);
 
   useEffect(() => {
@@ -86,8 +86,9 @@ export default function MeetingDashboard() {
 
     const unsubscribe = onSnapshot(todaysQuery, (querySnapshot) => {
         const now = new Date();
-        const activeRooms = new Set<string>();
+        const oneHourFromNow = addHours(now, 1);
         let inProgressCount = 0;
+        let upcomingCount = 0;
 
         const todaysMeetings = querySnapshot.docs.map(doc => {
             const data = doc.data();
@@ -102,15 +103,15 @@ export default function MeetingDashboard() {
         todaysMeetings.forEach(meeting => {
             if (isWithinInterval(now, { start: meeting.startTime, end: meeting.endTime })) {
                 inProgressCount++;
-                if(meeting.room?.id) {
-                   activeRooms.add(meeting.room.id);
-                }
+            }
+            if (isWithinInterval(meeting.startTime, { start: now, end: oneHourFromNow })) {
+                upcomingCount++;
             }
         });
 
         setTodaysMeetingsCount(todaysMeetings.length);
         setInProgressMeetingsCount(inProgressCount);
-        setActiveRoomsCount(activeRooms.size);
+        setUpcomingMeetingsCount(upcomingCount);
     });
 
     return () => {
@@ -134,9 +135,9 @@ export default function MeetingDashboard() {
           gradient="linear-gradient(to right, #d946ef, #ec4899)"
         />
         <StatCard
-          title="Active Rooms"
-          value={activeRoomsCount}
-          icon={<MapPin className="text-white" />}
+          title="Upcoming Meetings"
+          value={upcomingMeetingsCount}
+          icon={<AlarmClock className="text-white" />}
           gradient="linear-gradient(to right, #22c55e, #14b8a6)"
         />
         <StatCard
