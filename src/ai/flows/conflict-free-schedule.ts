@@ -57,16 +57,41 @@ const checkRoomAvailability = ai.defineTool(
     
     const meetingsRef = collection(db, 'meetings');
     
-    // Query for room conflicts
-    const roomConflictQuery = query(
+    // Query for room conflicts.
+    // Firestore does not support range filters on different fields. We need to split it into two queries.
+    // Query 1: Meetings that start during the requested slot.
+    const roomConflictQuery1 = query(
         meetingsRef,
         where('room.id', '==', roomId),
-        where('startTime', '<', endTimestamp),
-        where('endTime', '>', startTimestamp)
+        where('startTime', '>=', startTimestamp),
+        where('startTime', '<', endTimestamp)
     );
-    const roomConflictSnapshot = await getDocs(roomConflictQuery);
+    // Query 2: Meetings that end during the requested slot.
+    const roomConflictQuery2 = query(
+        meetingsRef,
+        where('room.id', '==', roomId),
+        where('endTime', '>', startTimestamp),
+        where('endTime', '<=', endTimestamp)
+    );
+     // Query 3: Meetings that start before and end after the requested slot (enveloping).
+    const roomConflictQuery3 = query(
+        meetingsRef,
+        where('room.id', '==', roomId),
+        where('startTime', '<=', startTimestamp),
+        where('endTime', '>=', endTimestamp)
+    );
 
-    if (!roomConflictSnapshot.empty) {
+    const [
+        roomConflictSnapshot1,
+        roomConflictSnapshot2,
+        roomConflictSnapshot3,
+    ] = await Promise.all([
+        getDocs(roomConflictQuery1),
+        getDocs(roomConflictQuery2),
+        getDocs(roomConflictQuery3),
+    ]);
+
+    if (!roomConflictSnapshot1.empty || !roomConflictSnapshot2.empty || !roomConflictSnapshot3.empty) {
       return {
         isAvailable: false,
         conflictDetails: 'The selected room is already booked for the chosen time slot.',
