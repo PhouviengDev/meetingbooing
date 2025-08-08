@@ -54,8 +54,14 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
         </Button>
       </CardHeader>
         <CardContent className="p-6 pt-0">
-            <div className="space-y-2 mb-4">
-                <p className="text-sm text-muted-foreground break-words">{meeting.description}</p>
+            <div className="space-y-2 mb-4 text-sm text-muted-foreground break-words">
+                {meeting.description && (
+                  <ul className="list-disc list-inside space-y-1">
+                    {meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                )}
             </div>
 
             <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
