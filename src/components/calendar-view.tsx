@@ -153,13 +153,13 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
             {format(currentDate, 'eeee, MMMM d, yyyy')}
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex w-full md:w-auto items-center gap-2 flex-wrap">
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant={"outline"}
                 className={cn(
-                  "w-[280px] justify-start text-left font-normal",
+                  "w-full sm:w-auto justify-start text-left font-normal",
                   !currentDate && "text-muted-foreground"
                 )}
               >
