@@ -39,6 +39,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState('All');
+  const [unsubscribe, setUnsubscribe] = useState<() => void>(() => () => {});
   
   const timelineRef = useRef<HTMLDivElement>(null);
 
@@ -51,6 +52,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
 
   useEffect(() => {
     setIsLoading(true);
+
     const roomsQuery = query(collection(db, 'rooms'));
     const roomsUnsub = onSnapshot(roomsQuery, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room)).sort((a,b) => (a.name > b.name) ? 1 : -1);
@@ -80,10 +82,14 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       setIsLoading(false);
     });
 
-    return () => {
+    const cleanup = () => {
         roomsUnsub();
         meetingsUnsub();
     }
+    setUnsubscribe(() => cleanup);
+
+
+    return cleanup;
   }, [selectedDate]);
 
   const handleDateClick = (day: Date) => {
@@ -200,10 +206,10 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       <div className="p-4 border-b">
          <ScrollArea className="w-full whitespace-nowrap">
           <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
-              <TabsList className="p-0 h-auto bg-transparent">
-              <TabsTrigger value="All">All</TabsTrigger>
+              <TabsList className="p-0 h-auto bg-transparent space-x-2">
+              <TabsTrigger value="All" className="rounded-full data-[state=active]:bg-green-100 data-[state=active]:text-green-700 data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-500 px-4 py-1">All</TabsTrigger>
               {floors.map(floor => (
-                  <TabsTrigger key={floor} value={floor as string}>
+                  <TabsTrigger key={floor} value={floor as string} className="rounded-full data-[state=active]:bg-green-100 data-[state=active]:text-green-700 data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-500 px-4 py-1">
                   {floor}
                   </TabsTrigger>
               ))}
