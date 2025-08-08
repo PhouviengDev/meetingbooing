@@ -2,12 +2,10 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { format } from 'date-fns';
 import { SidebarTrigger } from './ui/sidebar';
 
 export default function Header({ isMobile }: { isMobile: boolean }) {
   const [greeting, setGreeting] = useState('');
-  const [currentDate, setCurrentDate] = useState('');
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -18,7 +16,6 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
     } else {
       setGreeting('Good Evening');
     }
-    setCurrentDate(format(new Date(), 'eeee, MMMM d, yyyy'));
   }, []);
 
   return (
@@ -28,7 +25,6 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
            {isMobile && <SidebarTrigger />}
           <div>
             <h1 className="text-2xl font-bold">{greeting}</h1>
-            <p className="text-muted-foreground">{currentDate}</p>
           </div>
         </div>
       </div>
