@@ -16,6 +16,8 @@ import {
   HomeIcon,
   Users,
   Shield,
+  LogIn,
+  LogOut,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -48,6 +50,7 @@ import Header from '@/components/header';
 import AdminView from '@/components/admin-view';
 import { useIsMobile } from '@/hooks/use-mobile';
 import MyCalendarView from '@/components/my-calendar-view';
+import { useAuth } from '@/context/auth-context';
 
 
 function AppSidebar({
@@ -58,6 +61,8 @@ function AppSidebar({
   setCurrentView: (view: string) => void;
 }) {
   const { setOpenMobile } = useSidebar();
+  const { user, signInWithGoogle, signOut } = useAuth();
+  const isMobile = useIsMobile();
 
   const handleMenuClick = (view: string) => {
     setCurrentView(view);
@@ -132,18 +137,36 @@ function AppSidebar({
               Admin
             </SidebarMenuButton>
           </SidebarMenuItem>
+           {!isMobile && (
+              <SidebarMenuItem>
+                {user ? (
+                   <SidebarMenuButton tooltip="Sign Out" onClick={signOut}>
+                    <LogOut />
+                    Sign Out
+                  </SidebarMenuButton>
+                ) : (
+                  <SidebarMenuButton tooltip="Sign In" onClick={signInWithGoogle}>
+                    <LogIn />
+                    Sign In
+                  </SidebarMenuButton>
+                )}
+              </SidebarMenuItem>
+           )}
         </SidebarMenu>
       </SidebarContent>
 
       <SidebarFooter className="p-4">
         <div className="flex items-center gap-2">
           <Avatar className="size-8">
+             {user ? (
+              <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+            ) : null}
             <AvatarFallback className="bg-primary text-primary-foreground">
-              U
+              {user ? user.displayName?.charAt(0) : 'U'}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col text-sm">
-            <span className="font-semibold">User</span>
+            <span className="font-semibold">{user ? user.displayName : 'User'}</span>
             <span className="text-muted-foreground">Meeting Organizer</span>
           </div>
           <Button variant="ghost" size="icon" className="ml-auto">
