@@ -9,7 +9,8 @@ import {
   User,
   GoogleAuthProvider,
   getRedirectResult,
-  browserPopupRedirectResolver
+  browserPopupRedirectResolver,
+  signOut as firebaseSignOut
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -66,7 +67,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const handleAuthError = (error: AuthError) => {
     console.error("Authentication error:", error);
     
-    if (error.code === 'auth/popup-closed-by-user') {
+    // Don't show a toast for user-cancelled popups
+    if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
       return;
     }
 
@@ -113,7 +115,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           });
         } catch (popupError) {
           const authError = popupError as AuthError;
-          if (authError.code === 'auth/popup-blocked' || authError.code === 'auth/cancelled-popup-request') {
+          // If popup fails (e.g., blocked), fall back to redirect
+          if (authError.code === 'auth/popup-blocked' || authError.code === 'auth/cancelled-popup-request' || authError.code === 'auth/popup-closed-by-user') {
              await signInWithRedirect(auth, googleProvider);
           } else {
             handleAuthError(authError);
