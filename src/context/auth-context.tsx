@@ -10,7 +10,6 @@ import {
   signOut as firebaseSignOut,
   type User,
   type AuthError,
-  browserPopupRedirectResolver,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
@@ -131,15 +130,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       // For desktop, try popup first, with redirect as a fallback.
       try {
-        await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+        await signInWithPopup(auth, googleProvider);
         toast({
           title: "Signed In",
           description: "You have successfully signed in.",
         });
       } catch (popupErr: any) {
-        if (popupErr?.code === "auth/popup-blocked" || 
-            popupErr?.code === "auth/cancelled-popup-request" || 
-            popupErr?.code === "auth/popup-closed-by-user") {
+        // If popup fails (blocked, closed, etc.), fall back to redirect.
+        if (popupErr?.code === 'auth/popup-blocked' || 
+            popupErr?.code === 'auth/cancelled-popup-request' || 
+            popupErr?.code === 'auth/popup-closed-by-user') {
           localStorage.setItem(REDIRECT_KEY, "1");
           await signInWithRedirect(auth, googleProvider);
           return;
