@@ -41,7 +41,7 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
                   </DropdownMenuContent>
                 </DropdownMenu>
             ) : (
-               <Button onClick={signInWithGoogle} variant="outline" className="h-9">
+               <Button onClick={signInWithGoogle} variant="outline" className="h-7">
                 <svg
                   version="1.1"
                   xmlns="http://www.w3.org/2000/svg"
