@@ -25,8 +25,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const REDIRECT_KEY = "fb_auth_redirect_in_progress";
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,7 +56,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       case "auth/network-request-failed":
         message = "Network error. Please check your connection.";
         break;
-      case "auth/unauthorized-domain":
+      case 'auth/unauthorized-domain':
         message = "This domain is not authorized. Please add it to the authorized domains list in your Firebase Authentication settings.";
         break;
     }
@@ -77,10 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const initializeAuth = async () => {
       try {
-        // First, check for redirect result. This is crucial for mobile.
         const result = await getRedirectResult(auth);
-        localStorage.removeItem(REDIRECT_KEY);
-
         if (result?.user && mounted) {
           setUser(result.user);
           toast({
@@ -88,21 +83,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             description: "You have successfully signed in.",
           });
         }
-
-        // Now, set up the onAuthStateChanged listener.
-        // This will handle both the initial state and any subsequent changes.
-        unsub = onAuthStateChanged(auth, (currentUser) => {
-          if (mounted) {
-            setUser(currentUser);
-            setLoading(false); // This is the single source of truth for loading state.
-          }
-        });
-
       } catch (err) {
-        localStorage.removeItem(REDIRECT_KEY);
         if (mounted) {
           handleAuthError(err as AuthError);
-          setLoading(false);
+        }
+      } finally {
+        if (mounted) {
+          unsub = onAuthStateChanged(auth, (currentUser) => {
+            if (mounted) {
+              setUser(currentUser);
+              setLoading(false);
+            }
+          });
         }
       }
     };
@@ -123,12 +115,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       if (isMobile) {
-        localStorage.setItem(REDIRECT_KEY, "1");
         await signInWithRedirect(auth, googleProvider);
         return;
       }
 
-      // For desktop, try popup first, with redirect as a fallback.
       try {
         await signInWithPopup(auth, googleProvider);
         toast({
@@ -136,21 +126,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           description: "You have successfully signed in.",
         });
       } catch (popupErr: any) {
-        // If popup fails (blocked, closed, etc.), fall back to redirect.
-        if (popupErr?.code === 'auth/popup-blocked' || 
-            popupErr?.code === 'auth/cancelled-popup-request' || 
-            popupErr?.code === 'auth/popup-closed-by-user') {
-          localStorage.setItem(REDIRECT_KEY, "1");
+        if (
+          popupErr.code === 'auth/popup-blocked' ||
+          popupErr.code === 'auth/popup-closed-by-user' ||
+          popupErr.code === 'auth/cancelled-popup-request'
+        ) {
+          // Fallback to redirect if popup fails
           await signInWithRedirect(auth, googleProvider);
-          return;
+        } else {
+          handleAuthError(popupErr);
         }
-        throw popupErr;
       }
     } catch (err) {
       handleAuthError(err as AuthError);
     } finally {
-      // Only set loading to false if we are not in a redirect flow.
-      if (localStorage.getItem(REDIRECT_KEY) !== "1") {
+      // Don't set loading to false if a redirect is initiated
+      if (!/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
         setLoading(false);
       }
     }

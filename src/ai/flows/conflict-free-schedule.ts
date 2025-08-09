@@ -75,13 +75,12 @@ const checkRoomAvailability = ai.defineTool(
 
     // Check attendee availability if needed
     if (attendees.length > 0) {
-      // This query also has multiple range filters if we check start and end time.
-      // For now, let's just check for any meeting for the attendees around that time.
-      // A full-fledged attendee conflict check might need a different data model or more queries.
+      // This query is simplified to avoid requiring a composite index.
+      // It checks for any meeting involving the attendees.
+      // A more sophisticated check might require a different data model or service.
       const attendeeQuery = query(
         meetingsRef,
-        where('attendees', 'array-contains-any', attendees),
-        where('endTime', '>', Timestamp.fromDate(newMeetingStart))
+        where('attendees', 'array-contains-any', attendees)
       );
 
       const attendeeSnapshot = await getDocs(attendeeQuery);
