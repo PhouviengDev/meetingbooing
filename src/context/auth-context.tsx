@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
@@ -10,6 +9,8 @@ import {
   getRedirectResult,
   signOut as firebaseSignOut,
   type User,
+  type AuthError,
+  browserPopupRedirectResolver,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
@@ -38,21 +39,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const clearError = () => setError(null);
 
-  const isMobile = () => {
-    if (typeof window === 'undefined') return false;
-    const toMatch = [
-      /Android/i,
-      /webOS/i,
-      /iPhone/i,
-      /iPad/i,
-      /iPod/i,
-      /BlackBerry/i,
-      /Windows Phone/i
-    ];
-    return toMatch.some((toMatchItem) => navigator.userAgent.match(toMatchItem));
-  };
-
-  const handleAuthError = (err: any) => {
+  const handleAuthError = (err: AuthError) => {
     console.error("[Auth] error:", err);
     const code = err?.code;
 
@@ -73,7 +60,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         message = "Network error. Please check your connection.";
         break;
       case "auth/unauthorized-domain":
-        message = "This domain is not authorized for Firebase Authentication.";
+        message = "This domain is not authorized. Please add it to the authorized domains list in your Firebase Authentication settings.";
         break;
     }
 
@@ -101,7 +88,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             title: "Signed In",
             description: "You have successfully signed in.",
           });
-          // Don't set loading to false yet, let the onAuthStateChanged listener do it.
         }
 
         // Now, set up the onAuthStateChanged listener.
@@ -116,7 +102,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } catch (err) {
         localStorage.removeItem(REDIRECT_KEY);
         if (mounted) {
-          handleAuthError(err);
+          handleAuthError(err as AuthError);
           setLoading(false);
         }
       }
@@ -136,7 +122,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
 
     try {
-      if (isMobile()) {
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      if (isMobile) {
         localStorage.setItem(REDIRECT_KEY, "1");
         await signInWithRedirect(auth, googleProvider);
         return;
@@ -144,7 +131,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       // For desktop, try popup first, with redirect as a fallback.
       try {
-        await signInWithPopup(auth, googleProvider);
+        await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
         toast({
           title: "Signed In",
           description: "You have successfully signed in.",
@@ -160,7 +147,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         throw popupErr;
       }
     } catch (err) {
-      handleAuthError(err);
+      handleAuthError(err as AuthError);
     } finally {
       // Only set loading to false if we are not in a redirect flow.
       if (localStorage.getItem(REDIRECT_KEY) !== "1") {
