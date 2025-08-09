@@ -7,7 +7,7 @@ import { useAuth } from '@/context/auth-context';
 import { Button } from './ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
-import { LogOut, User } from 'lucide-react';
+import { LogOut, User, LogIn } from 'lucide-react';
 
 export default function Header({ isMobile }: { isMobile: boolean }) {
   const { user, signInWithGoogle, signOut } = useAuth();
@@ -41,8 +41,8 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
                   </DropdownMenuContent>
                 </DropdownMenu>
             ) : (
-               <Button onClick={signInWithGoogle} variant="outline" className="h-7">
-                Sign In
+               <Button onClick={signInWithGoogle} variant="ghost" size="icon">
+                <LogIn />
               </Button>
             )
           )}
