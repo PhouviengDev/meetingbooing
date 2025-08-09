@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
@@ -38,36 +39,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   });
 
   useEffect(() => {
-    const handleRedirect = async () => {
+    // This function handles both the redirect result and sets up the auth state listener.
+    const handleAuthentication = async () => {
       try {
+        // First, check if the user is coming back from a redirect.
         const result = await getRedirectResult(auth);
         if (result?.user) {
+          // If they are, their user info is in the result.
+          setUser(result.user);
           toast({
             title: "Signed In",
-            description: "You have successfully signed in.",
+            description: "You have successfully signed in via redirect.",
           });
         }
       } catch (error) {
         handleAuthError(error as AuthError);
       } finally {
-        // Now set up the auth state listener *after* handling the redirect.
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-          setUser(user);
+        // After handling the redirect, set up the normal auth state listener.
+        // This will catch any other auth changes (like signing out or a session expiring).
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+          setUser(currentUser);
+          // Only set loading to false after the initial check is complete.
           setLoading(false);
         });
+        
+        // Make sure to clean up the listener when the component unmounts.
         return unsubscribe;
       }
     };
-
-    const unsubscribePromise = handleRedirect();
     
-    return () => {
-      unsubscribePromise.then(unsubscribe => {
-        if (unsubscribe) {
-          unsubscribe();
-        }
-      });
-    };
+    handleAuthentication();
+
   }, [toast]);
 
 
@@ -117,13 +119,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         await signInWithRedirect(auth, googleProvider);
       } else {
         try {
-          await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+          // For desktop, try the popup first.
+          const result = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
           toast({
             title: "Signed In",
             description: "You have successfully signed in.",
           });
         } catch (popupError) {
           const authError = popupError as AuthError;
+          // If the popup is blocked or cancelled, fall back to redirect.
           if (authError.code === 'auth/popup-blocked' || authError.code === 'auth/cancelled-popup-request' || authError.code === 'auth/popup-closed-by-user') {
              await signInWithRedirect(auth, googleProvider);
           } else {
@@ -134,10 +138,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       handleAuthError(error as AuthError);
     } finally {
-      // Don't set loading to false here for redirect flow
+      // Don't set loading to false here for redirect flow, as the page will navigate away.
       const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       if (!isMobile) {
-        setLoading(false);
+        // Only stop loading for the popup flow if it didn't switch to redirect.
+        if (auth.currentUser) {
+            setLoading(false);
+        }
       }
     }
   };
