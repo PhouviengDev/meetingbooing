@@ -10,7 +10,6 @@ import {
   signOut as firebaseSignOut,
   type User,
   type AuthError,
-  browserPopupRedirectResolver,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
@@ -133,8 +132,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       try {
-        const result = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
-        setUser(result.user);
+        await signInWithPopup(auth, googleProvider);
         toast({
           title: "Signed In",
           description: "You have successfully signed in.",
