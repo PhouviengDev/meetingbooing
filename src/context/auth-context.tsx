@@ -38,11 +38,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   });
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-
     const handleRedirect = async () => {
       try {
         const result = await getRedirectResult(auth);
@@ -54,13 +49,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
       } catch (error) {
         handleAuthError(error as AuthError);
+      } finally {
+        // Now set up the auth state listener *after* handling the redirect.
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+          setUser(user);
+          setLoading(false);
+        });
+        return unsubscribe;
       }
     };
 
-    handleRedirect();
-
-    return () => unsubscribe();
+    const unsubscribePromise = handleRedirect();
+    
+    return () => {
+      unsubscribePromise.then(unsubscribe => {
+        if (unsubscribe) {
+          unsubscribe();
+        }
+      });
+    };
   }, [toast]);
+
 
   const clearError = () => setError(null);
 
@@ -115,7 +124,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           });
         } catch (popupError) {
           const authError = popupError as AuthError;
-          // If popup fails (e.g., blocked), fall back to redirect
           if (authError.code === 'auth/popup-blocked' || authError.code === 'auth/cancelled-popup-request' || authError.code === 'auth/popup-closed-by-user') {
              await signInWithRedirect(auth, googleProvider);
           } else {
@@ -126,7 +134,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       handleAuthError(error as AuthError);
     } finally {
-      setLoading(false);
+      // Don't set loading to false here for redirect flow
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      if (!isMobile) {
+        setLoading(false);
+      }
     }
   };
   
@@ -159,7 +171,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signOut,
       clearError
     }}>
-      {children}
+      {!loading && children}
     </AuthContext.Provider>
   );
 };
