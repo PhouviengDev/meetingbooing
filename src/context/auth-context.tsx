@@ -10,6 +10,7 @@ import {
   signOut as firebaseSignOut,
   type User,
   type AuthError,
+  browserPopupRedirectResolver,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
@@ -42,7 +43,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     console.error("[Auth] error:", err);
     const code = err?.code;
 
-    // Don't show a toast for user-cancelled actions
     if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
       return;
     }
@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         message = "Network error. Please check your connection.";
         break;
       case "auth/unauthorized-domain":
-        message = "This domain is not authorized for authentication. Please add it in your Firebase console under Authentication -> Settings -> Authorized domains.";
+        message = `This domain is not authorized for authentication. Please add '${window.location.hostname}' to the authorized domains list in your Firebase console under Authentication -> Settings -> Authorized domains.`;
         break;
     }
 
@@ -74,48 +74,45 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     let isMounted = true;
-
-    const initializeAuth = async () => {
-      try {
-        // First, check for redirect result. This is crucial.
+    
+    const handleRedirectResult = async () => {
         if (sessionStorage.getItem(REDIRECT_KEY)) {
-          const result = await getRedirectResult(auth);
-          sessionStorage.removeItem(REDIRECT_KEY);
-          if (result?.user && isMounted) {
-            setUser(result.user);
-            toast({
-              title: "Signed In",
-              description: "You have successfully signed in.",
-            });
-          }
+            try {
+                const result = await getRedirectResult(auth);
+                sessionStorage.removeItem(REDIRECT_KEY);
+                if (result?.user && isMounted) {
+                    setUser(result.user);
+                    toast({
+                        title: "Signed In",
+                        description: "You have successfully signed in.",
+                    });
+                }
+            } catch (err) {
+                if (isMounted) {
+                    handleAuthError(err as AuthError);
+                }
+            }
         }
-      } catch (err) {
-        if (isMounted) {
-          handleAuthError(err as AuthError);
-        }
-      } finally {
-        // After handling redirect, set up the normal auth state listener.
+    };
+    
+    handleRedirectResult().finally(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-          if (isMounted) {
-            setUser(currentUser);
-            setLoading(false);
-          }
+            if (isMounted) {
+                if (currentUser) {
+                    setUser(currentUser);
+                }
+                setLoading(false);
+            }
         });
 
-        // Cleanup function
         return () => {
-          isMounted = false;
-          unsubscribe();
+            isMounted = false;
+            unsubscribe();
         };
-      }
-    };
+    });
 
-    const unsubscribePromise = initializeAuth();
-    
     return () => {
         isMounted = false;
-        // Await the async function's returned cleanup function
-        unsubscribePromise.then(cleanup => cleanup && cleanup());
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -131,35 +128,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (isMobile) {
         sessionStorage.setItem(REDIRECT_KEY, "true");
         await signInWithRedirect(auth, googleProvider);
-        // Redirect will happen, so no need to setLoading(false) here.
         return;
       }
 
-      // For desktop, try popup first.
       try {
-        const result = await signInWithPopup(auth, googleProvider);
+        const result = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
         setUser(result.user);
         toast({
           title: "Signed In",
           description: "You have successfully signed in.",
         });
       } catch (popupError) {
-        // If popup fails (e.g., blocked), fall back to redirect.
+        const authError = popupError as AuthError;
         if (
-          (popupError as AuthError).code === 'auth/popup-blocked' ||
-          (popupError as AuthError).code === 'auth/popup-closed-by-user' ||
-          (popupError as AuthError).code === 'auth/cancelled-popup-request'
+          authError.code === 'auth/popup-blocked' ||
+          authError.code === 'auth/popup-closed-by-user' ||
+          authError.code === 'auth/cancelled-popup-request'
         ) {
           sessionStorage.setItem(REDIRECT_KEY, "true");
           await signInWithRedirect(auth, googleProvider);
+          return; // Redirect is in progress
         } else {
-          handleAuthError(popupError as AuthError);
+          handleAuthError(authError);
         }
       }
     } catch (err) {
       handleAuthError(err as AuthError);
     } finally {
-      // Only set loading to false if we didn't redirect
        if (!sessionStorage.getItem(REDIRECT_KEY)) {
         setLoading(false);
       }
