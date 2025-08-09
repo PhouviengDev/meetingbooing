@@ -137,42 +137,48 @@ function AppSidebar({
               Admin
             </SidebarMenuButton>
           </SidebarMenuItem>
-           {!isMobile && (
-              <SidebarMenuItem>
-                {user ? (
-                   <SidebarMenuButton tooltip="Sign Out" onClick={signOut}>
-                    <LogOut />
-                    Sign Out
-                  </SidebarMenuButton>
-                ) : (
-                  <SidebarMenuButton tooltip="Sign In" onClick={signInWithGoogle}>
-                    <LogIn />
-                    Sign In
-                  </SidebarMenuButton>
-                )}
-              </SidebarMenuItem>
-           )}
         </SidebarMenu>
       </SidebarContent>
 
       <SidebarFooter className="p-4">
-        <div className="flex items-center gap-2">
-          <Avatar className="size-8">
-             {user ? (
-              <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
-            ) : null}
-            <AvatarFallback className="bg-primary text-primary-foreground">
-              {user ? user.displayName?.charAt(0) : 'U'}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col text-sm">
-            <span className="font-semibold">{user ? user.displayName : 'User'}</span>
-            <span className="text-muted-foreground">Meeting Organizer</span>
-          </div>
-          <Button variant="ghost" size="icon" className="ml-auto">
-            <Settings />
-          </Button>
-        </div>
+        {!isMobile && (
+          user ? (
+            <div className="flex items-center gap-2">
+              <Avatar className="size-8">
+                <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+                <AvatarFallback className="bg-primary text-primary-foreground">
+                  {user.displayName?.charAt(0) || 'U'}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col text-sm">
+                <span className="font-semibold">{user.displayName}</span>
+                <span className="text-muted-foreground">Meeting Organizer</span>
+              </div>
+              <Button variant="ghost" size="icon" className="ml-auto" onClick={signOut}>
+                <LogOut />
+              </Button>
+            </div>
+          ) : (
+             <SidebarMenuButton tooltip="Sign In" onClick={signInWithGoogle}>
+                <LogIn />
+                Sign In
+              </SidebarMenuButton>
+          )
+        )}
+         {isMobile && user && (
+            <div className="flex items-center gap-2">
+              <Avatar className="size-8">
+                <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+                <AvatarFallback className="bg-primary text-primary-foreground">
+                  {user.displayName?.charAt(0) || 'U'}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col text-sm">
+                <span className="font-semibold">{user.displayName}</span>
+                <span className="text-muted-foreground">Meeting Organizer</span>
+              </div>
+            </div>
+        )}
       </SidebarFooter>
     </Sidebar>
   );
