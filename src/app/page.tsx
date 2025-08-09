@@ -154,7 +154,7 @@ function AppSidebar({
                 <span className="font-semibold">{user.displayName}</span>
                 <span className="text-muted-foreground">Meeting Organizer</span>
               </div>
-              <Button variant="ghost" size="icon" className="ml-auto" onClick={signOut}>
+              <Button variant="ghost" size="icon" className="ml-auto ml-1" onClick={signOut}>
                 <LogOut />
               </Button>
             </div>
