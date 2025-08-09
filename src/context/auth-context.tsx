@@ -75,7 +75,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     let isMounted = true;
     
-    const handleRedirectResult = async () => {
+    const initializeAuth = async () => {
+        // First, check for redirect result
         if (sessionStorage.getItem(REDIRECT_KEY)) {
             try {
                 const result = await getRedirectResult(auth);
@@ -88,31 +89,31 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     });
                 }
             } catch (err) {
-                if (isMounted) {
+                 if (isMounted) {
                     handleAuthError(err as AuthError);
                 }
             }
         }
-    };
-    
-    handleRedirectResult().finally(() => {
+
+        // Then, set up the onAuthStateChanged listener
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (isMounted) {
-                if (currentUser) {
-                    setUser(currentUser);
-                }
+                setUser(currentUser);
                 setLoading(false);
             }
         });
 
+        // Cleanup subscription on unmount
         return () => {
             isMounted = false;
             unsubscribe();
         };
-    });
+    };
+
+    initializeAuth();
 
     return () => {
-        isMounted = false;
+      isMounted = false;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -193,7 +194,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         clearError,
       }}
     >
-      {children}
+      {!loading && children}
     </AuthContext.Provider>
   );
 };
