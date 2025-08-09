@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
@@ -6,11 +5,11 @@ import {
   onAuthStateChanged, 
   signInWithPopup, 
   signInWithRedirect, 
-  signOut as firebaseSignOut,
   AuthError,
   User,
   GoogleAuthProvider,
-  getRedirectResult
+  getRedirectResult,
+  browserPopupRedirectResolver
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -34,8 +33,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({
-    prompt: 'select_account',
-    login_hint: ''
+    prompt: 'select_account'
   });
 
   useEffect(() => {
@@ -84,6 +82,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       case 'auth/network-request-failed':
         errorMessage = "Network error. Please check your connection.";
         break;
+      case 'auth/unauthorized-domain':
+        errorMessage = "This domain is not authorized for authentication. Please add it in your Firebase console under Authentication -> Settings -> Authorized domains.";
+        break;
     }
 
     setError(errorMessage);
@@ -98,30 +99,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       setLoading(true);
       clearError();
-      window.focus();
-      await new Promise(resolve => setTimeout(resolve, 100));
-
+      
       const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
       if (isMobile) {
         await signInWithRedirect(auth, googleProvider);
       } else {
-        // Fixed Promise.race implementation
         try {
-          const popupPromise = signInWithPopup(auth, googleProvider);
-          const timeoutPromise = new Promise((_, reject) => {
-            setTimeout(() => reject(new Error('Popup timeout')), 5000);
-          });
-          
-          await Promise.race([popupPromise, timeoutPromise]);
-          
+          await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
           toast({
             title: "Signed In",
             description: "You have successfully signed in.",
           });
         } catch (popupError) {
-          console.log('Popup failed, falling back to redirect', popupError);
-          await signInWithRedirect(auth, googleProvider);
+          const authError = popupError as AuthError;
+          if (authError.code === 'auth/popup-blocked' || authError.code === 'auth/cancelled-popup-request') {
+             await signInWithRedirect(auth, googleProvider);
+          } else {
+            handleAuthError(authError);
+          }
         }
       }
     } catch (error) {
