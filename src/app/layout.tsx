@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Noto_Sans_Lao } from 'next/font/google';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
+import { AuthProvider } from '@/context/auth-context';
 
 const notoSansLao = Noto_Sans_Lao({ 
   subsets: ['lao'], 
@@ -28,7 +29,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={`${notoSansLao.variable} font-body antialiased bg-background`}>
-        {children}
+        <AuthProvider>
+          {children}
+        </AuthProvider>
         <Toaster />
       </body>
     </html>
