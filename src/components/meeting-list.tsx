@@ -94,7 +94,7 @@ export default function MeetingList({ day }: MeetingListProps) {
       return 'ມື້ນີ້ ບໍ່ມີວາລະປະຊຸມ';
     }
     if (day === 'tomorrow') {
-        return 'ມື້ອື່ນ ບໍ່ມີປະຊຸມ';
+        return 'ມື້ອື່ນ ບໍ່ມີວາລະປະຊຸມ';
     }
     return `No meetings scheduled for ${day}.`;
   }
