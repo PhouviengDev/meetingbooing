@@ -152,7 +152,7 @@ export default function MeetingDashboard() {
           gradient="linear-gradient(to right, #d946ef, #ec4899)"
         />
         <StatCard
-          title="ກອງປະຊຸມໃນມໍ່ໆນີ້"
+          title="ກອງປະຊຸມໃນອີກ 1 ຊົ່ວໂມງຖັດໄປ"
           value={upcomingMeetingsCount}
           icon={<AlarmClock className="text-white" />}
           gradient="linear-gradient(to right, #22c55e, #14b8a6)"
