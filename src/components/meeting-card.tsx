@@ -25,6 +25,13 @@ interface MeetingCardProps {
   index: number;
 }
 
+const meetingTypeTranslations: { [key: string]: string } = {
+    "Chairman Committee": "ຄະນະປະທານ",
+    "Vice Chairman Committee": "ຄະນະຮອງປະທານ",
+    "Director Committee": "ຄະນະຜູ້ອຳນວຍການ",
+    "Department and Section Committee": "ຄະນະຝ່າຍ ແລະ ຂະແໜງ",
+};
+
 export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
   const [showCountdown, setShowCountdown] = React.useState(false);
@@ -49,6 +56,8 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   
   const displayedAttendees = meeting.attendees.slice(0, 3);
   const remainingAttendees = meeting.attendees.length > 3 ? meeting.attendees.length - 3 : 0;
+  
+  const translatedTitle = meetingTypeTranslations[meeting.title] || meeting.title;
 
   return (
     <Card className="overflow-hidden shadow-soft">
@@ -60,7 +69,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
             <span
                 className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent"
             >
-                {meeting.title}
+                {translatedTitle}
             </span>
              {showCountdown && <Countdown startTime={new Date(meeting.startTime)} endTime={new Date(meeting.endTime)} />}
         </CardTitle>
