@@ -32,7 +32,13 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
           .replace(/days|day/, 'ມື້');
         return `ເຫຼືອເວລາ ${timeString}`;
       }
-      return formatDistanceToNowStrict(start, { addSuffix: true });
+      // For upcoming meetings
+      const upcomingTimeString = formatDistanceToNowStrict(start, { addSuffix: false })
+        .replace(/minutes|minute/, 'ນາທີ')
+        .replace(/hours|hour/, 'ຊົ່ວໂມງ')
+        .replace(/seconds|second/, 'ວິນາທີ')
+        .replace(/days|day/, 'ມື້');
+      return `ປະຊຸມໃນ ${upcomingTimeString}`;
     };
 
     const update = () => {
@@ -51,7 +57,7 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
   }
 
   const isInProgress = status.startsWith('ເຫຼືອເວລາ');
-  const isUpcoming = !isInProgress && !status.startsWith('Finished');
+  const isUpcoming = status.startsWith('ປະຊຸມໃນ');
 
   return (
     <Badge 
