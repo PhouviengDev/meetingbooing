@@ -24,7 +24,7 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
         return 'Finished';
       }
       if (isPast(start) && !isPast(end)) {
-        return `เหลือเวลา ${formatDistanceToNowStrict(end, { addSuffix: false })}`;
+        return `ເຫຼືອເວລາ ${formatDistanceToNowStrict(end, { addSuffix: false })}`;
       }
       return formatDistanceToNowStrict(start, { addSuffix: true });
     };
@@ -44,7 +44,7 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
     return null;
   }
 
-  const isInProgress = status.startsWith('เหลือเวลา');
+  const isInProgress = status.startsWith('ເຫຼືອເວລາ');
 
   return (
     <Badge 
