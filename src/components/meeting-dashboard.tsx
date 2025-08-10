@@ -153,12 +153,12 @@ export default function MeetingDashboard() {
             ລາຍການວາລະກອງປະຊຸມ
         </h2>
         <Tabs defaultValue="today" className="w-full">
-          <TabsList className="w-full justify-center rounded-none border-b bg-transparent p-0">
-            <TabsTrigger value="today" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
+          <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-transparent p-0">
+            <TabsTrigger value="today" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-1 sm:px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
                 <CalendarCheck2 className="mr-2 h-4 w-4" />
                 {format(new Date(), 'dd/MM/yyyy')}
             </TabsTrigger>
-            <TabsTrigger value="tomorrow" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
+            <TabsTrigger value="tomorrow" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-1 sm:px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
                 <List className="mr-2 h-4 w-4" />
                 {format(addDays(new Date(), 1), 'dd/MM/yyyy')}
             </TabsTrigger>
