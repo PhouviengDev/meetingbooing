@@ -242,7 +242,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
              </div>
 
             {/* Main Grid */}
-             <div className="grid" style={{ gridTemplateColumns, gridTemplateRows: `repeat(${timeSlots.length}, 4rem)` }}>
+             <div className="grid" style={{ gridTemplateColumns, gridTemplateRows: `repeat(${timeSlots.length}, auto)` }}>
                {isLoading ? (
                   <div className="p-4 col-span-full row-span-full"><Skeleton className="h-full w-full" /></div>
                ) : (
@@ -264,7 +264,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                        <div 
                         key={`${room.id}-${time}`} 
                         className={cn(
-                          "border-r border-t relative p-1", 
+                          "border-r border-t relative p-1 min-h-[4rem]",
                           isClickable && "cursor-pointer hover:bg-accent group",
                           !isClickable && "bg-primary/10"
                         )}
@@ -303,9 +303,9 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                         });
                         
                         return (
-                          <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center flex-wrap gap-2" onClick={() => handleAllSlotClick(time)}>
+                          <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center flex-wrap gap-2 min-h-[4rem]" onClick={() => handleAllSlotClick(time)}>
                               {availableRooms.map(room => (
-                                <Badge key={room.id} variant="outline" className="bg-green-100 text-green-800">{room.name}</Badge>
+                                <Badge key={room.id} variant="outline" className="bg-green-100 text-green-800 border-green-300">{room.name}</Badge>
                               ))}
                               {bookedMeetings.map(meeting => (
                                 <Badge key={meeting.id} variant="destructive">{rooms.find(r => r.id === meeting.room.id)?.name || 'Booked'}</Badge>
@@ -337,3 +337,4 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
+
