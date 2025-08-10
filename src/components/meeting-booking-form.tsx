@@ -296,14 +296,14 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                 <FormControl>
                   <SelectTrigger>
                     <List className="mr-2 h-4 w-4" />
-                    <SelectValue placeholder="Select a meeting type" />
+                    <SelectValue placeholder="ເລືອກປະເພດກອງປະຊຸມ" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="Chairman Committee">Chairman Committee</SelectItem>
-                  <SelectItem value="Vice Chairman Committee">Vice Chairman Committee</SelectItem>
-                  <SelectItem value="Director Committee">Director Committee</SelectItem>
-                  <SelectItem value="Department and Section Committee">Department and Section Committee</SelectItem>
+                  <SelectItem value="Chairman Committee">ຄະນະປະທານ</SelectItem>
+                  <SelectItem value="Vice Chairman Committee">ຄະນະຮອງປະທານ</SelectItem>
+                  <SelectItem value="Director Committee">ຄະນະອຳນວຍການ</SelectItem>
+                  <SelectItem value="Department and Section Committee">ຄະນະຝ່າຍ ແລະ ຂະແໜງ</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
