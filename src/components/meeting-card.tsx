@@ -33,10 +33,10 @@ const meetingTypeTranslations: { [key: string]: string } = {
 };
 
 const meetingTypeRomance: { [key: string]: string } = {
-    "Chairman Committee": "Number One Romance",
-    "Vice Chairman Committee": "Number Two Romance",
-    "Director Committee": "Number Three Romance",
-    "Department and Section Committee": "Number Four Romance",
+    "Chairman Committee": "I",
+    "Vice Chairman Committee": "II",
+    "Director Committee": "III",
+    "Department and Section Committee": "IV",
 };
 
 export default function MeetingCard({ meeting, index }: MeetingCardProps) {
