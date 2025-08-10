@@ -168,7 +168,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
           </div>
           <div className="flex w-full flex-col sm:flex-row sm:w-auto items-center gap-2 flex-wrap">
             <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))}>
+              <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))} className="h-8 w-8">
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               <Popover>
@@ -193,7 +193,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                   />
                 </PopoverContent>
               </Popover>
-              <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 1))}>
+              <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 1))} className="h-8 w-8">
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
