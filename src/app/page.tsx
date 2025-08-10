@@ -271,7 +271,7 @@ export default function Home() {
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">ຈອງຫ້ອງປະຊຸມ</DialogTitle>
           </DialogHeader>
-          <div className="py-4">
+          <div className="pt-2 pb-4">
             <MeetingBookingForm selectedDateTime={selectedDateTime} selectedRoomId={selectedRoomId} onCancel={closeDialog} />
           </div>
         </DialogContent>
