@@ -61,9 +61,9 @@ const meetingTypes = [
 ];
 
 const timeOfDayOptions = [
-    { value: 'all', label: 'All Day' },
-    { value: 'morning', label: 'Morning' },
-    { value: 'evening', label: 'Evening' },
+    { value: 'all', label: 'ໝົດມື້' },
+    { value: 'morning', label: 'ຕອນເຊົ້າ' },
+    { value: 'evening', label: 'ຕອນບ່າຍ' },
 ]
 
 export default function MeetingDashboard() {
