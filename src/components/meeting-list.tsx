@@ -111,13 +111,22 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }:
     }
     return `No meetings scheduled for ${day}.`;
   }
+  
+  let lastMeetingType: string | null = null;
+  let typeCounter = 0;
 
   return (
     <div className="space-y-4 pt-4">
       {meetings.length > 0 ? (
-        meetings.map((meeting, index) => (
-          <MeetingCard key={meeting.id} meeting={meeting} index={index + 1} />
-        ))
+        meetings.map((meeting) => {
+            if (meeting.title !== lastMeetingType) {
+              lastMeetingType = meeting.title;
+              typeCounter = 1;
+            } else {
+              typeCounter++;
+            }
+          return <MeetingCard key={meeting.id} meeting={meeting} index={typeCounter} />
+        })
       ) : (
         <p className="text-center text-muted-foreground py-8">
           {noMeetingsMessage()}
