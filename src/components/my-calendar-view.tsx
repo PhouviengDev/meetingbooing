@@ -205,16 +205,18 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       </header>
       <div className="p-4 border-b">
          <ScrollArea className="w-full whitespace-nowrap">
-          <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-full">
-              <TabsList className="p-0 h-auto bg-transparent space-x-1">
-              <TabsTrigger value="All" className="rounded-full data-[state=active]:bg-green-100 data-[state=active]:text-green-700 data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-500 px-3 py-1 sm:px-4">All</TabsTrigger>
-              {floors.map(floor => (
-                  <TabsTrigger key={floor} value={floor as string} className="rounded-full data-[state=active]:bg-green-100 data-[state=active]:text-green-700 data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-500 px-3 py-1 sm:px-4">
-                  {floor}
-                  </TabsTrigger>
-              ))}
-              </TabsList>
-          </Tabs>
+           <div className="flex justify-center">
+              <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-auto">
+                  <TabsList className="p-0 h-auto bg-transparent space-x-1">
+                  <TabsTrigger value="All" className="rounded-full data-[state=active]:bg-green-100 data-[state=active]:text-green-700 data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-500 px-3 py-1 sm:px-4">All</TabsTrigger>
+                  {floors.map(floor => (
+                      <TabsTrigger key={floor} value={floor as string} className="rounded-full data-[state=active]:bg-green-100 data-[state=active]:text-green-700 data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-500 px-3 py-1 sm:px-4">
+                      {floor}
+                      </TabsTrigger>
+                  ))}
+                  </TabsList>
+              </Tabs>
+            </div>
            <ScrollBar orientation="horizontal" />
         </ScrollArea>
       </div>
@@ -337,3 +339,5 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
+
+    
