@@ -51,10 +51,11 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
   }
 
   const isInProgress = status.startsWith('ເຫຼືອເວລາ');
+  const isUpcoming = !isInProgress && !status.startsWith('Finished');
 
   return (
     <Badge 
-      variant={isInProgress ? 'in-progress' : 'secondary'}
+      variant={isInProgress ? 'in-progress' : isUpcoming ? 'upcoming' : 'secondary'}
       className={cn(isInProgress && 'animate-blink')}
     >
       {status}
