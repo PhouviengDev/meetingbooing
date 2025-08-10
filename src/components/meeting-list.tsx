@@ -89,6 +89,16 @@ export default function MeetingList({ day }: MeetingListProps) {
     );
   }
 
+  const noMeetingsMessage = () => {
+    if (day === 'today') {
+      return 'ມື້ນີ້ ບໍ່ມີວາລະປະຊຸມ';
+    }
+    if (day === 'tomorrow') {
+        return 'ມື້ອື່ນ ບໍ່ມີປະຊຸມ';
+    }
+    return `No meetings scheduled for ${day}.`;
+  }
+
   return (
     <div className="space-y-4 pt-4">
       {meetings.length > 0 ? (
@@ -97,7 +107,7 @@ export default function MeetingList({ day }: MeetingListProps) {
         ))
       ) : (
         <p className="text-center text-muted-foreground py-8">
-          {day === 'today' ? 'ມື້ນີ້ ບໍ່ມີວາລະປະຊຸມ' : `No meetings scheduled for ${day}.`}
+          {noMeetingsMessage()}
         </p>
       )}
     </div>
