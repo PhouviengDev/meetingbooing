@@ -21,7 +21,7 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
       const end = new Date(endTime);
 
       if (isPast(end)) {
-        return 'Finished';
+        return 'ສຳເລັດ';
       }
       if (isPast(start) && !isPast(end)) {
         // Replace English time units with Lao
@@ -52,12 +52,17 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
     return () => clearInterval(timer);
   }, [startTime, endTime]);
 
-  if (!status || status === 'Finished') {
+  if (!status) {
     return null;
   }
 
   const isInProgress = status.startsWith('ເຫຼືອເວລາ');
   const isUpcoming = status.startsWith('ປະຊຸມໃນ');
+  const isFinished = status === 'ສຳເລັດ';
+
+  if (isFinished) {
+    return <Badge className="bg-green-500 text-white">{status}</Badge>
+  }
 
   return (
     <Badge 
