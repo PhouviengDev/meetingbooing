@@ -24,7 +24,13 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
         return 'Finished';
       }
       if (isPast(start) && !isPast(end)) {
-        return `ເຫຼືອເວລາ ${formatDistanceToNowStrict(end, { addSuffix: false })}`;
+        // Replace English time units with Lao
+        const timeString = formatDistanceToNowStrict(end, { addSuffix: false })
+          .replace(/minutes|minute/, 'ນາທີ')
+          .replace(/hours|hour/, 'ຊົ່ວໂມງ')
+          .replace(/seconds|second/, 'ວິນາທີ')
+          .replace(/days|day/, 'ມື້');
+        return `ເຫຼືອເວລາ ${timeString}`;
       }
       return formatDistanceToNowStrict(start, { addSuffix: true });
     };
@@ -55,5 +61,3 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
     </Badge>
   );
 }
-
-    
