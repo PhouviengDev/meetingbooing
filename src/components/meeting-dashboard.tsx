@@ -37,7 +37,7 @@ function StatCard({
   gradient: string;
 }) {
   return (
-    <Card className="p-2 flex items-center shadow-soft bg-card">
+    <Card className="p-2 flex items-center shadow-soft bg-card h-[80%]">
       <div className="flex-1">
         <p className="text-xs font-medium text-muted-foreground">{title}</p>
         <p className="text-base font-bold">{value}</p>
