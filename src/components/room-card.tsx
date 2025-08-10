@@ -83,7 +83,7 @@ export default function RoomCard({ room }: { room: Room }) {
         <div className="text-sm text-muted-foreground mt-auto pt-4 border-t">
           {room.meetingsToday > 0
             ? `${room.meetingsToday} meeting${room.meetingsToday > 1 ? 's' : ''} today`
-            : 'No meetings today'}
+            : 'ມື້ນີ້ ບໍ່ມີປະຊຸມ'}
         </div>
       </CardContent>
     </Card>
