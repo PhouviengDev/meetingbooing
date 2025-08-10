@@ -437,7 +437,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                   <FormControl>
                     <SelectTrigger>
                       <MapPin className="mr-2 h-4 w-4" />
-                      <SelectValue placeholder="Select a room" />
+                      <SelectValue placeholder="ເລືອກຫ້ອງປະຊຸມ" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -463,7 +463,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                     <PopoverTrigger asChild>
                          <Button variant="outline" className="w-full justify-start text-muted-foreground">
                             <Users className="mr-2 h-4 w-4" />
-                            {field.value?.length > 0 ? `${field.value.length} selected` : 'Select attendees'}
+                            {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກຜູ້ເຂົ້າຮ່ວມ'}
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[300px] p-0">
@@ -524,7 +524,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                               <Users className="mr-2 h-4 w-4" />
                               {field.value
                                 ? employees.find((employee) => employee.email === field.value)?.name
-                                : "Select a presenter"}
+                                : "ເລືອກຜູ້ນຳສະເໜີ"}
                               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                           </FormControl>
@@ -578,7 +578,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                               <Users className="mr-2 h-4 w-4" />
                               {field.value
                                 ? employees.find((employee) => employee.email === field.value)?.name
-                                : "Select a coordinator"}
+                                : "ເລືອກຜູ້ປະສານງານ"}
                               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                           </FormControl>
@@ -625,7 +625,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
               <FormLabel>ລາຍລະອຽດ</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Provide a brief description or agenda for the meeting."
+                  placeholder="ອະທິບາຍເນື້ອໃນຂອງກອງປະຊຸມ"
                   className="resize-none"
                   {...field}
                 />
