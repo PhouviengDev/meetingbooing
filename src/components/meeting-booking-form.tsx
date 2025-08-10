@@ -85,14 +85,14 @@ interface MeetingBookingFormProps {
 }
 
 const durationOptions = [
-    { label: '30 minutes', value: 30 },
-    { label: '1 hour', value: 60 },
-    { label: '1 hour 30 minutes', value: 90 },
-    { label: '2 hours', value: 120 },
-    { label: '2 hours 30 minutes', value: 150 },
-    { label: '3 hours', value: 180 },
-    { label: '3 hours 30 minutes', value: 210 },
-    { label: '4 hours', value: 240 },
+    { label: '30 ນາທີ', value: 30 },
+    { label: '1 ຊົ່ວໂມງ', value: 60 },
+    { label: '1 ຊົ່ວໂມງ 30 ນາທີ', value: 90 },
+    { label: '2 ຊົ່ວໂມງ', value: 120 },
+    { label: '2 ຊົ່ວໂມງ 30 ນາທີ', value: 150 },
+    { label: '3 ຊົ່ວໂມງ', value: 180 },
+    { label: '3 ຊົ່ວໂມງ 30 ນາທີ', value: 210 },
+    { label: '4 ຊົ່ວໂມງ', value: 240 },
 ];
 
 export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, onCancel }: MeetingBookingFormProps) {
