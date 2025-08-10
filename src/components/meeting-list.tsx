@@ -68,18 +68,18 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }:
 
       // Custom sort logic
       const sortedMeetings = meetingsData.sort((a, b) => {
-        const aIndex = committeeOrder.indexOf(a.title);
-        const bIndex = committeeOrder.indexOf(b.title);
+        const aRank = committeeOrder.indexOf(a.title);
+        const bRank = committeeOrder.indexOf(b.title);
 
-        // If one or both titles are not in the order array, handle them gracefully
-        const aRank = aIndex === -1 ? committeeOrder.length : aIndex;
-        const bRank = bIndex === -1 ? committeeOrder.length : bIndex;
-        
+        // If ranks are different, sort by rank
         if (aRank !== bRank) {
-          return aRank - bRank;
+          // Handle cases where a title might not be in the committeeOrder array
+          const finalARank = aRank === -1 ? committeeOrder.length : aRank;
+          const finalBRank = bRank === -1 ? committeeOrder.length : bRank;
+          return finalARank - finalBRank;
         }
 
-        // If ranks are the same, sort by time
+        // If ranks are the same, sort by time (earliest first)
         const aTime = new Date(a.startTime).getTime();
         const bTime = new Date(b.startTime).getTime();
         return aTime - bTime;
