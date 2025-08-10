@@ -55,20 +55,18 @@ export default function MeetingList({ day }: MeetingListProps) {
       const sortedMeetings = meetingsData.sort((a, b) => {
         const aIndex = committeeOrder.indexOf(a.title);
         const bIndex = committeeOrder.indexOf(b.title);
-
-        // If both titles are in the committee order list, sort by their index
-        if (aIndex !== -1 && bIndex !== -1) {
-          if (aIndex < bIndex) return -1;
-          if (aIndex > bIndex) return 1;
-        }
-        // If only a's title is in the list, a comes first
-        if (aIndex !== -1) return -1;
-        // If only b's title is in the list, b comes first
-        if (bIndex !== -1) return 1;
-
-        // If titles are the same or neither are in the list, sort by time
         const aTime = new Date(a.startTime).getTime();
         const bTime = new Date(b.startTime).getTime();
+
+        // If titles are different and both are in the custom order, sort by their index
+        if (aIndex !== bIndex) {
+            const effectiveAIndex = aIndex === -1 ? Infinity : aIndex;
+            const effectiveBIndex = bIndex === -1 ? Infinity : bIndex;
+            if (effectiveAIndex < effectiveBIndex) return -1;
+            if (effectiveAIndex > effectiveBIndex) return 1;
+        }
+
+        // If titles are the same or neither are in the custom order, sort by time
         return aTime - bTime;
       });
 
