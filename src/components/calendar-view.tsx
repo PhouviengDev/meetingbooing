@@ -253,12 +253,12 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                             {isStart && meetingInSlot && (
                               <div className="bg-primary/10 border-l-4 border-primary rounded-md p-2 text-xs h-full flex flex-col justify-center">
                                 <Badge className="mb-1 text-[10px] px-1 py-0 w-fit">{meetingInSlot.title}</Badge>
-                                <p className="text-muted-foreground text-xs truncate">
-                                  {meetingInSlot.room.location}
-                                </p>
-                                <p className="text-muted-foreground text-xs truncate">
-                                    {format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}
-                                </p>
+                                <div className="flex flex-wrap gap-x-2 text-muted-foreground text-xs">
+                                  <p className="truncate">{meetingInSlot.room.location}</p>
+                                  <p className="truncate">
+                                      {format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}
+                                  </p>
+                                </div>
                               </div>
                             )}
                           </div>
@@ -324,5 +324,4 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </TooltipProvider>
   );
 }
-
     
