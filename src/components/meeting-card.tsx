@@ -71,15 +71,15 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
     <Card className="overflow-hidden shadow-soft">
       <CardHeader className="flex flex-row items-center justify-between p-3">
         <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <div>
-              {romanceTitle && <b className="mr-1">{romanceTitle}.</b>}
-              <span
-                  className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent"
-              >
-                  {translatedTitle}
-              </span>
-            </div>
-             {showCountdown && <Countdown startTime={new Date(meeting.startTime)} endTime={new Date(meeting.endTime)} />}
+          <div
+            className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent"
+          >
+            {romanceTitle && <b className="mr-1">{romanceTitle}.</b>}
+            <span>
+                {translatedTitle}
+            </span>
+          </div>
+          {showCountdown && <Countdown startTime={new Date(meeting.startTime)} endTime={new Date(meeting.endTime)} />}
         </CardTitle>
         <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6">
