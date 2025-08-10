@@ -2,6 +2,7 @@
 "use client";
 
 import React from 'react';
+import Link from 'next/link';
 import { SidebarTrigger } from './ui/sidebar';
 import { useAuth } from '@/context/auth-context';
 import { Button } from './ui/button';
@@ -15,8 +16,16 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
   return (
     <header className="bg-muted p-3 border-b">
       <div className="grid grid-cols-[auto_1fr_auto] items-center">
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
            {isMobile && <SidebarTrigger />}
+            {isMobile && (
+              <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" />
+                  <AvatarFallback>C</AvatarFallback>
+                </Avatar>
+              </Link>
+            )}
         </div>
         <div className="w-full text-center px-2">
           <h1 className="text-lg font-bold text-center break-words">ຍິນດີຕ້ອນຮັບສູ່ລະບົບແຈ້ງວາລະກອງປະຊຸມ</h1>
