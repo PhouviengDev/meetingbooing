@@ -14,14 +14,14 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
   
   return (
     <header className="bg-muted p-3 border-b">
-      <div className="flex items-center justify-between relative">
-        <div className="absolute left-0 flex items-center">
+      <div className="grid grid-cols-[auto_1fr_auto] items-center">
+        <div className="flex items-center">
            {isMobile && <SidebarTrigger />}
         </div>
-        <div className="w-full text-center">
-          <h1 className="text-lg font-bold text-center">ຍິນດີຕ້ອນຮັບສູ່ລະບົບແຈ້ງວາລະປະຊຸມ</h1>
+        <div className="w-full text-center px-2">
+          <h1 className="text-lg font-bold text-center break-words">ຍິນດີຕ້ອນຮັບສູ່ລະບົບແຈ້ງວາລະປະຊຸມ</h1>
         </div>
-        <div className="absolute right-0 flex items-center">
+        <div className="flex items-center justify-end">
           {isMobile && (
             user ? (
                 <DropdownMenu>
