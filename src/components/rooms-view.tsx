@@ -37,7 +37,7 @@ export default function RoomsView() {
     <div className="flex flex-col h-full">
       <header className="flex items-center justify-between pb-6">
         <div>
-          <h1 className="text-xl font-bold">Meeting Rooms</h1>
+          <h1 className="text-xl font-bold">ຫ້ອງປະຊຸມ</h1>
         </div>
       </header>
       <div className="mb-6">
