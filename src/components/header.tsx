@@ -42,7 +42,10 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
                 </DropdownMenu>
             ) : (
                <Button onClick={signInWithGoogle} variant="ghost" size="icon">
-                <LogIn />
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" />
+                  <AvatarFallback>C</AvatarFallback>
+                </Avatar>
               </Button>
             )
           )}
