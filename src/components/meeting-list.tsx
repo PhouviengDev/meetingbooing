@@ -58,15 +58,15 @@ export default function MeetingList({ day }: MeetingListProps) {
         const aTime = new Date(a.startTime).getTime();
         const bTime = new Date(b.startTime).getTime();
 
-        // If titles are different and both are in the custom order, sort by their index
-        if (aIndex !== bIndex) {
-            const effectiveAIndex = aIndex === -1 ? Infinity : aIndex;
-            const effectiveBIndex = bIndex === -1 ? Infinity : bIndex;
-            if (effectiveAIndex < effectiveBIndex) return -1;
-            if (effectiveAIndex > effectiveBIndex) return 1;
+        const effectiveAIndex = aIndex === -1 ? Infinity : aIndex;
+        const effectiveBIndex = bIndex === -1 ? Infinity : bIndex;
+
+        // First, sort by the committee order
+        if (effectiveAIndex !== effectiveBIndex) {
+          return effectiveAIndex - effectiveBIndex;
         }
 
-        // If titles are the same or neither are in the custom order, sort by time
+        // If committee types are the same, sort by time
         return aTime - bTime;
       });
 
