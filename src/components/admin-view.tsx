@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import ManageRoomsTable from './manage-rooms-table';
 import ManageEmployeesTable from './manage-employees-table';
+import ManageOrganizersTable from './manage-organizers-table';
 import { Button } from './ui/button';
 import { Plus } from 'lucide-react';
 import {
@@ -16,10 +17,12 @@ import {
 } from '@/components/ui/dialog';
 import AddRoomForm from './add-room-form';
 import AddEmployeeForm from './add-employee-form';
+import AddOrganizerForm from './add-organizer-form';
 
 export default function AdminView() {
   const [isAddRoomDialogOpen, setIsAddRoomDialogOpen] = useState(false);
   const [isAddEmployeeDialogOpen, setIsAddEmployeeDialogOpen] = useState(false);
+  const [isAddOrganizerDialogOpen, setIsAddOrganizerDialogOpen] = useState(false);
 
   const handleAddRoomSuccess = () => {
     setIsAddRoomDialogOpen(false);
@@ -27,6 +30,10 @@ export default function AdminView() {
 
   const handleAddEmployeeSuccess = () => {
     setIsAddEmployeeDialogOpen(false);
+  };
+  
+  const handleAddOrganizerSuccess = () => {
+    setIsAddOrganizerDialogOpen(false);
   };
 
   return (
@@ -70,6 +77,24 @@ export default function AdminView() {
             <ManageEmployeesTable />
           </CardContent>
         </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <CardTitle>Manage Organizers</CardTitle>
+              <CardDescription>
+                Here you can view, add, edit, or delete organizers.
+              </CardDescription>
+            </div>
+            <Button onClick={() => setIsAddOrganizerDialogOpen(true)} size="sm" className="w-full md:w-auto">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Organizer
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <ManageOrganizersTable />
+          </CardContent>
+        </Card>
       </div>
 
       <Dialog open={isAddRoomDialogOpen} onOpenChange={setIsAddRoomDialogOpen}>
@@ -100,6 +125,22 @@ export default function AdminView() {
             <AddEmployeeForm
               onSuccess={handleAddEmployeeSuccess}
               onCancel={() => setIsAddEmployeeDialogOpen(false)}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isAddOrganizerDialogOpen} onOpenChange={setIsAddOrganizerDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add a New Organizer</DialogTitle>
+            <DialogDescription>
+              Fill out the details below to add a new organizer.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <AddOrganizerForm
+              onSuccess={handleAddOrganizerSuccess}
+              onCancel={() => setIsAddOrganizerDialogOpen(false)}
             />
           </div>
         </DialogContent>

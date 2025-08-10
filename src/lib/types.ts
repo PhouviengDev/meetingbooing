@@ -51,3 +51,11 @@ export interface Employee {
   email: string;
   avatarUrl?: string;
 }
+
+export interface Organizer {
+  id: string;
+  name: string;
+  mobilePhone: string;
+  email: string;
+  status: 'active' | 'inactive';
+}
