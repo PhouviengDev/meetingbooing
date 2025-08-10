@@ -71,9 +71,6 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
     <Card className="overflow-hidden shadow-soft">
       <CardHeader className="flex flex-row items-center justify-between p-3">
         <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <div className="flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">
-                {index}
-            </div>
             <div>
               {romanceTitle && <b className="mr-1">{romanceTitle}</b>}
               <span
@@ -84,9 +81,14 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
             </div>
              {showCountdown && <Countdown startTime={new Date(meeting.startTime)} endTime={new Date(meeting.endTime)} />}
         </CardTitle>
-        <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6">
-            <RefreshCw className="w-4 h-4"/>
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6">
+                <RefreshCw className="w-4 h-4"/>
+            </Button>
+            <div className="flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">
+                {index}
+            </div>
+        </div>
       </CardHeader>
         <CardContent className="p-6 pt-0">
             <div className="space-y-1 mb-4 text-sm text-muted-foreground break-words text-justify">
