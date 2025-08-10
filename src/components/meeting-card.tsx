@@ -32,6 +32,13 @@ const meetingTypeTranslations: { [key: string]: string } = {
     "Department and Section Committee": "ຄະນະຝ່າຍ ແລະ ຂະແໜງ",
 };
 
+const meetingTypeRomance: { [key: string]: string } = {
+    "Chairman Committee": "Number One Romance",
+    "Vice Chairman Committee": "Number Two Romance",
+    "Director Committee": "Number Three Romance",
+    "Department and Section Committee": "Number Four Romance",
+};
+
 export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
   const [showCountdown, setShowCountdown] = React.useState(false);
@@ -58,6 +65,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   const remainingAttendees = meeting.attendees.length > 3 ? meeting.attendees.length - 3 : 0;
   
   const translatedTitle = meetingTypeTranslations[meeting.title] || meeting.title;
+  const romanceTitle = meetingTypeRomance[meeting.title];
 
   return (
     <Card className="overflow-hidden shadow-soft">
@@ -66,11 +74,14 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
             <div className="flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">
                 {index}
             </div>
-            <span
-                className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent"
-            >
-                {translatedTitle}
-            </span>
+            <div>
+              {romanceTitle && <b className="mr-1">{romanceTitle}</b>}
+              <span
+                  className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent"
+              >
+                  {translatedTitle}
+              </span>
+            </div>
              {showCountdown && <Countdown startTime={new Date(meeting.startTime)} endTime={new Date(meeting.endTime)} />}
         </CardTitle>
         <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6">
