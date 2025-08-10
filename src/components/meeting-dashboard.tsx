@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -141,7 +140,7 @@ export default function MeetingDashboard() {
           gradient="linear-gradient(to right, #22c55e, #14b8a6)"
         />
         <StatCard
-          title="In Progress"
+          title="ກຳລັງປະຊຸມ"
           value={inProgressMeetingsCount}
           icon={<User className="text-white" />}
           gradient="linear-gradient(to right, #f97316, #f59e0b)"
