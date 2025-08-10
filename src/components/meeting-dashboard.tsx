@@ -23,6 +23,7 @@ import { collection, onSnapshot, query, where, Timestamp, getDocs } from 'fireba
 import { db } from '@/lib/firebase';
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 function StatCard({
   title,
@@ -51,11 +52,27 @@ function StatCard({
   );
 }
 
+const meetingTypes = [
+    { value: 'all', label: 'ທຸກປະເພດກອງປະຊຸມ' },
+    { value: "Chairman Committee", label: "ຄະນະປະທານ" },
+    { value: "Vice Chairman Committee", label: "ຄະນະຮອງປະທານ" },
+    { value: "Director Committee", label: "ຄະນະຜູ້ອຳນວຍການ" },
+    { value: "Department and Section Committee", label: "ຄະນະຝ່າຍ ແລະ ຂະແໜງ" },
+];
+
+const timeOfDayOptions = [
+    { value: 'all', label: 'All Day' },
+    { value: 'morning', label: 'Morning' },
+    { value: 'evening', label: 'Evening' },
+]
+
 export default function MeetingDashboard() {
   const [todaysMeetingsCount, setTodaysMeetingsCount] = useState(0);
   const [thisWeekMeetingsCount, setThisWeekMeetingsCount] = useState(0);
   const [upcomingMeetingsCount, setUpcomingMeetingsCount] = useState(0);
   const [inProgressMeetingsCount, setInProgressMeetingsCount] = useState(0);
+  const [meetingTypeFilter, setMeetingTypeFilter] = useState('all');
+  const [timeOfDayFilter, setTimeOfDayFilter] = useState('all');
 
   useEffect(() => {
     const today = new Date();
@@ -149,9 +166,33 @@ export default function MeetingDashboard() {
       </div>
 
       <div className="lg:col-span-3">
-        <h2 className="text-xl font-semibold mb-4 text-center">
-            ລາຍການວາລະກອງປະຊຸມ
-        </h2>
+        <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-4">
+            <h2 className="text-xl font-semibold text-center">
+                ລາຍການວາລະກອງປະຊຸມ
+            </h2>
+            <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+                <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
+                    <SelectTrigger className="w-full sm:w-[240px]">
+                        <SelectValue placeholder="Filter by type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {meetingTypes.map(type => (
+                             <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <Select value={timeOfDayFilter} onValueChange={setTimeOfDayFilter}>
+                    <SelectTrigger className="w-full sm:w-[180px]">
+                        <SelectValue placeholder="Filter by time" />
+                    </SelectTrigger>
+                    <SelectContent>
+                       {timeOfDayOptions.map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                       ))}
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
         <Tabs defaultValue="today" className="w-full">
           <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-transparent p-0">
             <TabsTrigger value="today" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-1 sm:px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
@@ -164,10 +205,10 @@ export default function MeetingDashboard() {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="today">
-            <MeetingList day="today" />
+            <MeetingList day="today" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} />
           </TabsContent>
           <TabsContent value="tomorrow">
-            <MeetingList day="tomorrow" />
+            <MeetingList day="tomorrow" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} />
           </TabsContent>
         </Tabs>
       </div>

@@ -7,7 +7,7 @@ import { db } from '@/lib/firebase';
 import MeetingCard from './meeting-card';
 import type { Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
-import { startOfDay, endOfDay, addDays } from 'date-fns';
+import { startOfDay, endOfDay, addDays, getHours } from 'date-fns';
 
 const committeeOrder = [
   "Chairman Committee",
@@ -18,9 +18,11 @@ const committeeOrder = [
 
 interface MeetingListProps {
   day: 'today' | 'tomorrow';
+  meetingTypeFilter: string;
+  timeOfDayFilter: string;
 }
 
-export default function MeetingList({ day }: MeetingListProps) {
+export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }: MeetingListProps) {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -39,7 +41,7 @@ export default function MeetingList({ day }: MeetingListProps) {
     );
     
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const meetingsData: Meeting[] = [];
+      let meetingsData: Meeting[] = [];
       querySnapshot.forEach((doc) => {
         const data = doc.data();
         meetingsData.push({
@@ -51,22 +53,23 @@ export default function MeetingList({ day }: MeetingListProps) {
         } as Meeting);
       });
 
+      // Apply filters
+      if (meetingTypeFilter !== 'all') {
+        meetingsData = meetingsData.filter(m => m.title === meetingTypeFilter);
+      }
+      if (timeOfDayFilter !== 'all') {
+        meetingsData = meetingsData.filter(m => {
+            const startHour = getHours(new Date(m.startTime));
+            if (timeOfDayFilter === 'morning') return startHour < 12;
+            if (timeOfDayFilter === 'evening') return startHour >= 12;
+            return true;
+        });
+      }
+
       // Custom sort logic
       const sortedMeetings = meetingsData.sort((a, b) => {
-        const aIndex = committeeOrder.indexOf(a.title);
-        const bIndex = committeeOrder.indexOf(b.title);
         const aTime = new Date(a.startTime).getTime();
         const bTime = new Date(b.startTime).getTime();
-
-        const effectiveAIndex = aIndex === -1 ? Infinity : aIndex;
-        const effectiveBIndex = bIndex === -1 ? Infinity : bIndex;
-
-        // First, sort by the committee order
-        if (effectiveAIndex !== effectiveBIndex) {
-          return effectiveAIndex - effectiveBIndex;
-        }
-
-        // If committee types are the same, sort by time
         return aTime - bTime;
       });
 
@@ -76,7 +79,7 @@ export default function MeetingList({ day }: MeetingListProps) {
     });
 
     return () => unsubscribe();
-  }, [day]);
+  }, [day, meetingTypeFilter, timeOfDayFilter]);
 
   if (isLoading) {
     return (
