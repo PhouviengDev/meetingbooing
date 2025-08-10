@@ -302,7 +302,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                 <SelectContent>
                   <SelectItem value="Chairman Committee">ຄະນະປະທານ</SelectItem>
                   <SelectItem value="Vice Chairman Committee">ຄະນະຮອງປະທານ</SelectItem>
-                  <SelectItem value="Director Committee">ຄະນະອຳນວຍການ</SelectItem>
+                  <SelectItem value="Director Committee">ຄະນະຜູ້ອຳນວຍການ</SelectItem>
                   <SelectItem value="Department and Section Committee">ຄະນະຝ່າຍ ແລະ ຂະແໜງ</SelectItem>
                 </SelectContent>
               </Select>
