@@ -166,8 +166,8 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
           <div>
             <h1 className="text-2xl font-bold">Room Schedule</h1>
           </div>
-          <div className="flex w-full md:w-auto items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-2">
+          <div className="flex w-full flex-col sm:flex-row sm:w-auto items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -1))}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
@@ -176,7 +176,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
                   <Button
                     variant={"outline"}
                     className={cn(
-                      "w-full sm:w-auto justify-start text-left font-normal",
+                      "w-full justify-start text-left font-normal",
                       !currentDate && "text-muted-foreground"
                     )}
                   >
@@ -324,3 +324,5 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </TooltipProvider>
   );
 }
+
+    
