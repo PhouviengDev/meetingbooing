@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -51,6 +51,8 @@ import AdminView from '@/components/admin-view';
 import { useIsMobile } from '@/hooks/use-mobile';
 import MyCalendarView from '@/components/my-calendar-view';
 import { useAuth } from '@/context/auth-context';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 
 function AppSidebar({
@@ -63,6 +65,23 @@ function AppSidebar({
   const { setOpenMobile } = useSidebar();
   const { user, signInWithGoogle, signOut } = useAuth();
   const isMobile = useIsMobile();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (user?.email) {
+      const q = query(
+        collection(db, 'organizers'),
+        where('email', '==', user.email),
+        where('status', '==', 'active')
+      );
+      const unsubscribe = onSnapshot(q, (snapshot) => {
+        setIsAdmin(!snapshot.empty);
+      });
+      return () => unsubscribe();
+    } else {
+      setIsAdmin(false);
+    }
+  }, [user]);
 
   const handleMenuClick = (view: string) => {
     setCurrentView(view);
@@ -126,17 +145,19 @@ function AppSidebar({
               Meeting Room
             </SidebarMenuButton>
           </SidebarMenuItem>
-           <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip="Admin"
-              href="#"
-              isActive={currentView === 'admin'}
-              onClick={() => handleMenuClick('admin')}
-            >
-              <Shield />
-              Admin
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {isAdmin && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="Admin"
+                href="#"
+                isActive={currentView === 'admin'}
+                onClick={() => handleMenuClick('admin')}
+              >
+                <Shield />
+                Admin
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
       </SidebarContent>
 
@@ -152,7 +173,7 @@ function AppSidebar({
               </Avatar>
               <div className="flex flex-col text-sm">
                 <span className="font-semibold">{user.displayName}</span>
-                <span className="text-muted-foreground">Meeting Organizer</span>
+                <span className="text-muted-foreground">{isAdmin ? 'Administrator' : 'Meeting Organizer'}</span>
               </div>
               <Button variant="ghost" size="icon" className="ml-auto ml-1" onClick={signOut}>
                 <LogOut />
@@ -200,7 +221,7 @@ function AppSidebar({
               </Avatar>
               <div className="flex flex-col text-sm">
                 <span className="font-semibold">{user.displayName}</span>
-                <span className="text-muted-foreground">Meeting Organizer</span>
+                <span className="text-muted-foreground">{isAdmin ? 'Administrator' : 'Meeting Organizer'}</span>
               </div>
             </div>
         )}
