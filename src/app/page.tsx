@@ -42,7 +42,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import CalendarView from '@/components/calendar-view';
 import RoomsView from '@/components/rooms-view';
@@ -271,9 +270,6 @@ export default function Home() {
         <DialogContent className="max-h-[90svh] w-[95vw] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">ຈອງຫ້ອງປະຊຸມ</DialogTitle>
-            <DialogDescription>
-             Schedule your next meeting with smart conflict detection
-            </DialogDescription>
           </DialogHeader>
           <div className="py-4">
             <MeetingBookingForm selectedDateTime={selectedDateTime} selectedRoomId={selectedRoomId} onCancel={closeDialog} />
