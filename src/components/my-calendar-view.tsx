@@ -208,7 +208,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
            <div className="flex justify-center">
               <Tabs defaultValue={activeFilter} onValueChange={setActiveFilter} className="w-auto">
                   <TabsList className="p-0 h-auto bg-transparent space-x-1">
-                  <TabsTrigger value="All" className="rounded-full data-[state=active]:bg-green-100 data-[state=active]:text-green-700 data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-500 px-3 py-1 sm:px-4">All</TabsTrigger>
+                  <TabsTrigger value="All" className="rounded-full data-[state=active]:bg-green-100 data-[state=active]:text-green-700 data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-500 px-3 py-1 sm:px-4">ທຸກຫ້ອງ</TabsTrigger>
                   {floors.map(floor => (
                       <TabsTrigger key={floor} value={floor as string} className="rounded-full data-[state=active]:bg-green-100 data-[state=active]:text-green-700 data-[state=inactive]:bg-gray-100 data-[state=inactive]:text-gray-500 px-3 py-1 sm:px-4">
                       {floor}
@@ -239,7 +239,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                     <div key={room.id} className="p-2 text-sm font-semibold text-center border-r truncate">{room.name}</div>
                   ))
                 ) : (
-                  <div className="p-2 text-sm font-semibold text-center truncate">All Rooms</div>
+                  <div className="p-2 text-sm font-semibold text-center truncate">ທຸກຫ້ອງ</div>
                 )}
              </div>
 
@@ -339,5 +339,3 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
-
-    
