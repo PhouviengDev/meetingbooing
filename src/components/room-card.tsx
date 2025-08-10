@@ -40,7 +40,7 @@ export default function RoomCard({ room }: { room: Room }) {
   const remainingAmenities = room.amenities.length - 3;
 
   return (
-    <Card className="flex flex-col h-full">
+    <Card className="flex flex-col h-full bg-gradient-to-br from-blue-50 via-purple-50 to-gray-50 text-gray-800">
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle className="text-xl font-bold">{room.name}</CardTitle>
         {room.status === 'occupied' && (
@@ -67,20 +67,20 @@ export default function RoomCard({ room }: { room: Room }) {
             {displayedAmenities.map(amenity => {
               const Icon = iconMap[amenity.icon];
               return (
-                <Badge key={amenity.name} variant="outline" className="font-normal">
+                <Badge key={amenity.name} variant="outline" className="font-normal bg-white/50">
                   {Icon && <Icon className="h-4 w-4 mr-1.5" />}
                   {amenity.name}
                 </Badge>
               );
             })}
             {remainingAmenities > 0 && (
-              <Badge variant="outline" className="font-normal">
+              <Badge variant="outline" className="font-normal bg-white/50">
                 +{remainingAmenities} more
               </Badge>
             )}
           </div>
         </div>
-        <div className="text-sm text-muted-foreground mt-auto pt-4 border-t">
+        <div className="text-sm text-muted-foreground mt-auto pt-4 border-t border-gray-200">
           {room.meetingsToday > 0
             ? `${room.meetingsToday} meeting${room.meetingsToday > 1 ? 's' : ''} today`
             : 'ມື້ນີ້ ບໍ່ມີປະຊຸມ'}
