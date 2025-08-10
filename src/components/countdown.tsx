@@ -24,7 +24,7 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
         return 'Finished';
       }
       if (isPast(start) && !isPast(end)) {
-        return 'ກຳລັງປະຊຸມ';
+        return `เหลือเวลา ${formatDistanceToNowStrict(end, { addSuffix: false })}`;
       }
       return formatDistanceToNowStrict(start, { addSuffix: true });
     };
@@ -35,7 +35,7 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
 
     update(); // Initial call
 
-    const timer = setInterval(update, 1000 * 60); // Update every minute
+    const timer = setInterval(update, 1000); 
 
     return () => clearInterval(timer);
   }, [startTime, endTime]);
@@ -44,14 +44,16 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
     return null;
   }
 
-  const isInProgress = status === 'ກຳລັງປະຊຸມ';
+  const isInProgress = status.startsWith('เหลือเวลา');
 
   return (
     <Badge 
       variant={isInProgress ? 'destructive' : 'secondary'}
-      className={cn('animate-blink')}
+      className={cn(isInProgress && 'animate-blink')}
     >
       {status}
     </Badge>
   );
 }
+
+    
