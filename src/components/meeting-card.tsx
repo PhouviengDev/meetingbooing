@@ -2,7 +2,7 @@
 "use client";
 
 import type { Meeting } from '@/lib/types';
-import { format, isBefore, differenceInMinutes } from 'date-fns';
+import { format, isBefore, differenceInMinutes, isWithinInterval } from 'date-fns';
 import {
   Clock,
   MapPin,
@@ -36,8 +36,11 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
       setMeetingTime(`${format(startTime, 'HH:mm')} - ${format(endTime, 'HH:mm')}`);
 
       const now = new Date();
-      if (isBefore(now, startTime) && differenceInMinutes(startTime, now) <= 15) {
-        setShowCountdown(true);
+       // Show countdown if meeting is starting within 15 minutes or is currently in progress
+      if (isBefore(now, endTime)) {
+         if (differenceInMinutes(startTime, now) <= 15 || isWithinInterval(now, { start: startTime, end: endTime })) {
+            setShowCountdown(true);
+         }
       } else {
         setShowCountdown(false);
       }
@@ -59,7 +62,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
             >
                 {meeting.title}
             </span>
-             {showCountdown && <Countdown startTime={new Date(meeting.startTime)} />}
+             {showCountdown && <Countdown startTime={new Date(meeting.startTime)} endTime={new Date(meeting.endTime)} />}
         </CardTitle>
         <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6">
             <RefreshCw className="w-4 h-4"/>
