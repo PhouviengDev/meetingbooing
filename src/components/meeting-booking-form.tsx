@@ -291,7 +291,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Meeting Type</FormLabel>
+              <FormLabel>ປະເພດກອງປະຊຸມ</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
