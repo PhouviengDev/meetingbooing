@@ -270,7 +270,7 @@ export default function Home() {
        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-h-[90svh] w-[95vw] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold">ຈອງຫ້ອປະຊຸມ</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">ຈອງຫ້ອງປະຊຸມ</DialogTitle>
             <DialogDescription>
              Schedule your next meeting with smart conflict detection
             </DialogDescription>
