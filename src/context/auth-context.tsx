@@ -59,7 +59,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         message = "Network error. Please check your connection.";
         break;
       case "auth/unauthorized-domain":
-        message = `This domain is not authorized for authentication. Please add '${window.location.hostname}' to the authorized domains list in your Firebase console under Authentication -> Settings -> Authorized domains.`;
+        message = `This domain (${window.location.hostname}) is not authorized. Please add it to Firebase Authorized Domains.`;
         break;
     }
 
@@ -75,88 +75,76 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     let isMounted = true;
     
     const initializeAuth = async () => {
-        // First, check for redirect result
-        if (sessionStorage.getItem(REDIRECT_KEY)) {
-            try {
-                const result = await getRedirectResult(auth);
-                sessionStorage.removeItem(REDIRECT_KEY);
-                if (result?.user && isMounted) {
-                    setUser(result.user);
-                    toast({
-                        title: "Signed In",
-                        description: "You have successfully signed in.",
-                    });
-                }
-            } catch (err) {
-                 if (isMounted) {
-                    handleAuthError(err as AuthError);
-                }
-            }
+      // Check for redirect result first
+      if (sessionStorage.getItem(REDIRECT_KEY)) {
+        try {
+          const result = await getRedirectResult(auth);
+          sessionStorage.removeItem(REDIRECT_KEY);
+          if (result?.user && isMounted) {
+            setUser(result.user);
+            toast({
+              title: "Signed In",
+              description: "You have successfully signed in.",
+            });
+          }
+        } catch (err) {
+          if (isMounted) {
+            handleAuthError(err as AuthError);
+          }
         }
+      }
 
-        // Then, set up the onAuthStateChanged listener
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            if (isMounted) {
-                setUser(currentUser);
-                setLoading(false);
-            }
-        });
+      // Set up the auth state listener
+      const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        if (isMounted) {
+          setUser(currentUser);
+          setLoading(false);
+        }
+      });
 
-        // Cleanup subscription on unmount
-        return () => {
-            isMounted = false;
-            unsubscribe();
-        };
+      return () => {
+        isMounted = false;
+        unsubscribe();
+      };
     };
 
     initializeAuth();
 
-    return () => {
-      isMounted = false;
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
 
   const signInWithGoogle = async () => {
     clearError();
     setLoading(true);
 
-    try {
-      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+    );
 
-      if (isMobile) {
+    if (isMobile) {
         sessionStorage.setItem(REDIRECT_KEY, "true");
         await signInWithRedirect(auth, googleProvider);
-        return;
-      }
+        return; 
+    }
 
-      try {
+    try {
         await signInWithPopup(auth, googleProvider);
         toast({
           title: "Signed In",
           description: "You have successfully signed in.",
         });
-      } catch (popupError) {
-        const authError = popupError as AuthError;
-        if (
-          authError.code === 'auth/popup-blocked' ||
-          authError.code === 'auth/popup-closed-by-user' ||
-          authError.code === 'auth/cancelled-popup-request'
-        ) {
-          sessionStorage.setItem(REDIRECT_KEY, "true");
-          await signInWithRedirect(auth, googleProvider);
-          return; // Redirect is in progress
-        } else {
-          handleAuthError(authError);
-        }
-      }
-    } catch (err) {
-      handleAuthError(err as AuthError);
-    } finally {
-       if (!sessionStorage.getItem(REDIRECT_KEY)) {
         setLoading(false);
-      }
+    } catch (popupError) {
+        const authError = popupError as AuthError;
+        // If the popup fails for any reason (blocked, closed, etc.), fall back to redirect.
+        // This is more robust for environments like iframes (e.g., Cloud Workstations).
+        try {
+            sessionStorage.setItem(REDIRECT_KEY, "true");
+            await signInWithRedirect(auth, googleProvider);
+        } catch (redirectError) {
+            handleAuthError(redirectError as AuthError);
+            setLoading(false);
+        }
     }
   };
 
