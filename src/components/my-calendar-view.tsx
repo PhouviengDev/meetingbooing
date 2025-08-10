@@ -99,7 +99,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     setCurrentDate(day);
   };
   
-  const floors = [...new Set(rooms.map(room => room.location?.split(',')[0].trim()).filter(Boolean))].sort();
+  const floors = [...new Set(rooms.map(room => room.location?.split(',')[0].trim()).filter(Boolean))].sort().filter(floor => floor.toLowerCase() !== 'online');
 
   const filteredRooms = rooms.filter(room => {
     if (activeFilter === 'All') return true;
@@ -341,3 +341,4 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
+
