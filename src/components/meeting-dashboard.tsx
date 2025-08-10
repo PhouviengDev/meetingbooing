@@ -166,13 +166,13 @@ export default function MeetingDashboard() {
       </div>
 
       <div className="lg:col-span-3">
-        <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-4">
-            <h2 className="text-xl font-semibold text-center">
+        <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-2">
+            <h2 className="text-xl font-semibold text-center sm:text-left flex-shrink-0">
                 ລາຍການວາລະກອງປະຊຸມ
             </h2>
-            <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row items-center gap-2 w-full">
                 <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
-                    <SelectTrigger className="w-full sm:w-[240px]">
+                    <SelectTrigger className="w-full">
                         <SelectValue placeholder="Filter by type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -182,7 +182,7 @@ export default function MeetingDashboard() {
                     </SelectContent>
                 </Select>
                 <Select value={timeOfDayFilter} onValueChange={setTimeOfDayFilter}>
-                    <SelectTrigger className="w-full sm:w-[180px]">
+                    <SelectTrigger className="w-full">
                         <SelectValue placeholder="Filter by time" />
                     </SelectTrigger>
                     <SelectContent>
