@@ -180,12 +180,8 @@ function AppSidebar({
             </div>
           ) : (
             <div className="flex justify-center">
-              <Button onClick={signInWithGoogle} className="w-full">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" />
-                  <AvatarFallback>C</AvatarFallback>
-                </Avatar>
-                Sign In
+              <Button onClick={signInWithGoogle} variant="ghost" size="icon">
+                <LogIn />
               </Button>
             </div>
           )
@@ -254,7 +250,7 @@ export default function Home() {
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
       <SidebarInset className="flex flex-col">
          <Header isMobile={isMobile} />
-        <main className="flex-1 overflow-auto p-4">
+        <main className="flex-1 overflow-auto p-4 lg:p-6">
           {renderView()}
         </main>
          <Button
