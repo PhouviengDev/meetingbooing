@@ -317,7 +317,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             name="startTime"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Start Time</FormLabel>
+                <FormLabel>ເວລາເລີ່ມ</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -365,7 +365,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
           />
 
           <div>
-            <FormLabel>Duration</FormLabel>
+            <FormLabel>ໄລຍະເວລາ</FormLabel>
             <Select onValueChange={handleDurationChange} defaultValue={String(duration)}>
                 <FormControl>
                     <SelectTrigger>
@@ -389,7 +389,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             name="endTime"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>End Time</FormLabel>
+                <FormLabel>ເວລາສິ້ນສຸດ</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -432,7 +432,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             name="room"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Location</FormLabel>
+                <FormLabel>ສະຖານທີ</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
@@ -458,7 +458,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
           name="attendees"
           render={({ field }) => (
             <FormItem>
-               <FormLabel>Attendees</FormLabel>
+               <FormLabel>ຜູ້ເຂົ້າຮ່ວມ</FormLabel>
                 <Popover>
                     <PopoverTrigger asChild>
                          <Button variant="outline" className="w-full justify-start text-muted-foreground">
@@ -512,7 +512,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                 name="presenter"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Presenter</FormLabel>
+                    <FormLabel>ຜູ້ນຳສະເໜີ</FormLabel>
                      <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -566,7 +566,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                 name="coordinator"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Coordinator</FormLabel>
+                    <FormLabel>ຜູ້ປະສານງານ</FormLabel>
                     <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -622,7 +622,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>ລາຍລະອຽດ</FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Provide a brief description or agenda for the meeting."
