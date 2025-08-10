@@ -44,7 +44,7 @@ export default function RoomsView() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input 
-            placeholder="Search rooms by name or location..." 
+            placeholder="ຄົ້ນຫາຫ້ອງດ້ວຍຊື່ ຫຼື ຊັ້ນ ..." 
             className="pl-10" 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
