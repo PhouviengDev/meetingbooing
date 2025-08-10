@@ -129,7 +129,7 @@ export default function MeetingDashboard() {
           gradient="linear-gradient(to right, #4f46e5, #7c3aed)"
         />
         <StatCard
-          title="This Week"
+          title="ປະຊຸມອາທິດນີ້"
           value={thisWeekMeetingsCount}
           icon={<CalendarClock className="text-white" />}
           gradient="linear-gradient(to right, #d946ef, #ec4899)"
