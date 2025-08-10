@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -122,7 +123,7 @@ export default function MeetingDashboard() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="col-span-1 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-3">
         <StatCard
-          title="ປະຊຸມມື້ນີ້"
+          title="ກອງປະຊຸມມື້ນີ້"
           value={todaysMeetingsCount}
           icon={<CalendarCheck2 className="text-white" />}
           gradient="linear-gradient(to right, #4f46e5, #7c3aed)"
