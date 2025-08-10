@@ -137,8 +137,8 @@ export default function MeetingDashboard() {
   }, []);
 
   return (
-    <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-3">
-      <div className="col-span-1 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:col-span-3">
+    <div className="grid grid-cols-1 gap-1 lg:grid-cols-3">
+      <div className="col-span-1 grid grid-cols-1 gap-1 sm:grid-cols-2 lg:col-span-3">
         <StatCard
           title="ກອງປະຊຸມມື້ນີ້"
           value={todaysMeetingsCount}
