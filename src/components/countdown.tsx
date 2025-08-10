@@ -62,9 +62,9 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
   return (
     <Badge 
       variant={isInProgress ? 'in-progress' : isUpcoming ? 'upcoming' : 'secondary'}
-      className={cn(isInProgress && 'animate-blink')}
     >
       {status}
     </Badge>
   );
 }
+
