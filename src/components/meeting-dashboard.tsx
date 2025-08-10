@@ -170,7 +170,7 @@ export default function MeetingDashboard() {
             <h2 className="text-xl font-semibold text-center">
                 ລາຍການວາລະກອງປະຊຸມ
             </h2>
-            <div className="flex flex-row items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
                 <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
                     <SelectTrigger className="w-full sm:w-[240px]">
                         <SelectValue placeholder="Filter by type" />
@@ -215,3 +215,5 @@ export default function MeetingDashboard() {
     </div>
   );
 }
+
+    
