@@ -19,7 +19,7 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
            {isMobile && <SidebarTrigger />}
         </div>
         <div className="w-full text-center px-2">
-          <h1 className="text-lg font-bold text-center break-words">ຍິນດີຕ້ອນຮັບສູ່ລະບົບແຈ້ງວາລະປະຊຸມ</h1>
+          <h1 className="text-lg font-bold text-center break-words">ຍິນດີຕ້ອນຮັບສູ່ລະບົບແຈ້ງວາລະກອງປະຊຸມ</h1>
         </div>
         <div className="flex items-center justify-end">
           {isMobile && (
