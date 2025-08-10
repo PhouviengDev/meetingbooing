@@ -97,7 +97,7 @@ export default function MeetingList({ day }: MeetingListProps) {
         ))
       ) : (
         <p className="text-center text-muted-foreground py-8">
-          No meetings scheduled for {day}.
+          {day === 'today' ? 'ມື້ນີ້ ບໍ່ມີວາລະປະຊຸມ' : `No meetings scheduled for ${day}.`}
         </p>
       )}
     </div>
