@@ -193,12 +193,12 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     <div className="flex flex-col h-full bg-card text-card-foreground rounded-lg shadow-soft overflow-hidden">
       <header className="p-4 border-b flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-xl font-semibold whitespace-nowrap">{format(selectedDate, 'MMMM d, yyyy')}</h1>
-        <div className="flex items-center gap-2 flex-wrap justify-center">
-          <Button variant="outline" size="sm" onClick={handlePrevDay}>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" onClick={handlePrevDay}>
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <Button variant="outline" size="sm" className="w-[70%] sm:w-auto" onClick={() => handleDateClick(new Date())}>Today</Button>
-          <Button variant="outline" size="sm" onClick={handleNextDay}>
+          <Button variant="outline" size="sm" onClick={() => handleDateClick(new Date())}>Today</Button>
+          <Button variant="outline" size="icon" onClick={handleNextDay}>
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>
@@ -337,4 +337,3 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
-
