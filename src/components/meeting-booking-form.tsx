@@ -637,11 +637,11 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
 
         <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            ຍົກເລີກ
           </Button>
           <Button type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Book Meeting
+            ກົດສ້າງ
           </Button>
         </div>
       </form>
