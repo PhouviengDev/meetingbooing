@@ -19,6 +19,7 @@ export interface Room {
   status?: 'available' | 'occupied';
   amenities?: Amenity[];
   meetingsToday?: number;
+  imageUrl?: string;
 }
 
 export interface Person {

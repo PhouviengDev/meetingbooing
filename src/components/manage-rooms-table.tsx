@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { collection, onSnapshot, deleteDoc, doc, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import Image from 'next/image';
 import {
   Table,
   TableBody,
@@ -13,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from './ui/button';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, ImageOff } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,6 +85,7 @@ export default function ManageRoomsTable() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Image</TableHead>
                 <TableHead>Room Name</TableHead>
                 <TableHead>Capacity</TableHead>
                 <TableHead>Location</TableHead>
@@ -94,6 +96,21 @@ export default function ManageRoomsTable() {
             <TableBody>
               {rooms.map((room) => (
                 <TableRow key={room.id}>
+                  <TableCell>
+                    {room.imageUrl ? (
+                      <Image
+                        src={room.imageUrl}
+                        alt={room.name}
+                        width={40}
+                        height={40}
+                        className="rounded-md object-cover"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 bg-muted rounded-md flex items-center justify-center">
+                        <ImageOff className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                    )}
+                  </TableCell>
                   <TableCell className="font-medium">{room.name}</TableCell>
                   <TableCell>{room.capacity}</TableCell>
                   <TableCell>{room.location}</TableCell>

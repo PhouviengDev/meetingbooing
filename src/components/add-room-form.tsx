@@ -33,6 +33,7 @@ const formSchema = z.object({
     message: "Location must be at least 2 characters.",
   }),
   amenities: z.string().optional(),
+  imageUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
 });
 
 type AddRoomFormValues = z.infer<typeof formSchema>;
@@ -52,6 +53,7 @@ export default function AddRoomForm({ onSuccess, onCancel }: AddRoomFormProps) {
       capacity: 1,
       location: "",
       amenities: "",
+      imageUrl: "",
     },
   });
 
@@ -66,6 +68,7 @@ export default function AddRoomForm({ onSuccess, onCancel }: AddRoomFormProps) {
         capacity: data.capacity,
         location: data.location,
         amenities: newAmenities,
+        imageUrl: data.imageUrl,
       };
 
       await addDoc(collection(db, "rooms"), newRoomData);
@@ -142,6 +145,19 @@ export default function AddRoomForm({ onSuccess, onCancel }: AddRoomFormProps) {
               <FormDescription>
                 Enter a comma-separated list of amenities.
               </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="imageUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Image URL</FormLabel>
+              <FormControl>
+                <Input placeholder="https://example.com/image.png" {...field} />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}

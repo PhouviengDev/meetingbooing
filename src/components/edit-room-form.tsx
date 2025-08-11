@@ -35,6 +35,7 @@ const formSchema = z.object({
   }),
   amenities: z.string().optional(),
   status: z.enum(['available', 'occupied']).optional(),
+  imageUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
 });
 
 type EditRoomFormValues = z.infer<typeof formSchema>;
@@ -56,6 +57,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
       location: room.location,
       amenities: room.amenities?.map(a => a.name).join(', ') || '',
       status: room.status || 'available',
+      imageUrl: room.imageUrl || '',
     },
   });
 
@@ -73,6 +75,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
         location: data.location,
         amenities: updatedAmenities,
         status: data.status,
+        imageUrl: data.imageUrl,
       };
 
       await updateDoc(roomRef, updatedRoomData);
@@ -149,6 +152,19 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
               <FormDescription>
                 Enter a comma-separated list of amenities.
               </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="imageUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Image URL</FormLabel>
+              <FormControl>
+                <Input placeholder="https://example.com/image.png" {...field} />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}
