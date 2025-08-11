@@ -53,7 +53,7 @@ function StatCard({
 }
 
 const meetingTypes = [
-    { value: 'all', label: 'ທຸກປະເພດກອງປະຊຸມ' },
+    { value: 'all', label: 'ທຸກປະເພດ' },
     { value: "Chairman Committee", label: "ຄະນະປະທານ" },
     { value: "Vice Chairman Committee", label: "ຄະນະຮອງປະທານ" },
     { value: "Director Committee", label: "ຄະນະຜູ້ອຳນວຍການ" },
@@ -167,7 +167,7 @@ export default function MeetingDashboard() {
 
       <div className="lg:col-span-3">
         <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-4">
-            <h2 className="text-lg font-semibold text-center sm:text-left flex-shrink-0">
+            <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
                 ລາຍການວາລະກອງປະຊຸມ
             </h2>
             <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[400px]">
