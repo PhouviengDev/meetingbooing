@@ -83,7 +83,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
             <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6">
                 <RefreshCw className="w-4 h-4"/>
             </Button>
-            <div className="flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">
+            <div className="flex items-center justify-center h-6 w-6 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 text-white text-xs font-bold">
                 {index}
             </div>
         </div>
