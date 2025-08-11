@@ -18,10 +18,11 @@ import {
   User,
   RefreshCw,
   List,
+  CalendarX,
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours } from 'date-fns';
+import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours, subDays } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
@@ -194,7 +195,11 @@ export default function MeetingDashboard() {
             </div>
         </div>
         <Tabs defaultValue="today" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-transparent p-0">
+          <TabsList className="grid w-full grid-cols-3 rounded-none border-b bg-transparent p-0">
+             <TabsTrigger value="yesterday" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-1 sm:px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
+                <CalendarX className="mr-2 h-4 w-4" />
+                {format(subDays(new Date(), 1), 'dd/MM/yyyy')}
+            </TabsTrigger>
             <TabsTrigger value="today" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-1 sm:px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
                 <CalendarCheck2 className="mr-2 h-4 w-4" />
                 {format(new Date(), 'dd/MM/yyyy')}
@@ -204,6 +209,9 @@ export default function MeetingDashboard() {
                 {format(addDays(new Date(), 1), 'dd/MM/yyyy')}
             </TabsTrigger>
           </TabsList>
+           <TabsContent value="yesterday">
+            <MeetingList day="yesterday" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} />
+          </TabsContent>
           <TabsContent value="today">
             <MeetingList day="today" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} />
           </TabsContent>

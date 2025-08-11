@@ -7,7 +7,7 @@ import { db } from '@/lib/firebase';
 import MeetingCard from './meeting-card';
 import type { Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
-import { startOfDay, endOfDay, addDays, getHours } from 'date-fns';
+import { startOfDay, endOfDay, addDays, getHours, subDays } from 'date-fns';
 
 const committeeOrder = [
   "Chairman Committee",
@@ -17,7 +17,7 @@ const committeeOrder = [
 ];
 
 interface MeetingListProps {
-  day: 'today' | 'tomorrow';
+  day: 'yesterday' | 'today' | 'tomorrow';
   meetingTypeFilter: string;
   timeOfDayFilter: string;
 }
@@ -29,7 +29,15 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }:
   useEffect(() => {
     setIsLoading(true);
     const today = new Date();
-    const targetDate = day === 'tomorrow' ? addDays(today, 1) : today;
+    let targetDate;
+    if (day === 'tomorrow') {
+        targetDate = addDays(today, 1);
+    } else if (day === 'yesterday') {
+        targetDate = subDays(today, 1);
+    } else {
+        targetDate = today;
+    }
+
     const startOfTargetDay = startOfDay(targetDate);
     const endOfTargetDay = endOfDay(targetDate);
 
@@ -116,6 +124,9 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }:
     }
     if (day === 'tomorrow') {
         return 'ມື້ອື່ນ ບໍ່ມີວາລະປະຊຸມ';
+    }
+    if (day === 'yesterday') {
+        return 'ມື້ວານນີ້ ບໍ່ມີວາລະປະຊຸມ';
     }
     return `No meetings scheduled for ${day}.`;
   }
