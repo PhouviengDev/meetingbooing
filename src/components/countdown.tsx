@@ -61,7 +61,7 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
   const isFinished = status === 'ສຳເລັດ';
 
   if (isFinished) {
-    return <Badge className="bg-green-500 text-white">{status}</Badge>
+    return <Badge variant="finished">{status}</Badge>
   }
 
   return (
@@ -72,4 +72,3 @@ export default function Countdown({ startTime, endTime }: CountdownProps) {
     </Badge>
   );
 }
-
