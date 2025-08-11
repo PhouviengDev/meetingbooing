@@ -35,7 +35,6 @@ const checkRoomAvailability = ai.defineTool(
       roomId: z.string(),
       startTime: z.string(),
       endTime: z.string(),
-      attendees: z.array(z.string()),
     }),
     outputSchema: z.object({
       isAvailable: z.boolean(),
@@ -43,15 +42,18 @@ const checkRoomAvailability = ai.defineTool(
     }),
   },
   async input => {
-    const { roomId, startTime, endTime, attendees } = input;
+    const { roomId, startTime, endTime } = input;
     const newMeetingStart = new Date(startTime);
     const newMeetingEnd = new Date(endTime);
     
     const meetingsRef = collection(db, 'meetings');
-    // Query for meetings in the same room that might overlap.
     const q = query(
       meetingsRef,
-      where('room.id', '==', roomId)
+      where('room.id', '==', roomId),
+      // We can't do two range filters on different fields in Firestore without a composite index.
+      // So we query for potential overlaps and filter in code.
+      // This query gets all meetings that start before the new meeting ends.
+      where('startTime', '<', Timestamp.fromDate(newMeetingEnd))
     );
 
     const querySnapshot = await getDocs(q);
@@ -61,50 +63,14 @@ const checkRoomAvailability = ai.defineTool(
         const existingMeetingStart = existingMeeting.startTime.toDate();
         const existingMeetingEnd = existingMeeting.endTime.toDate();
 
-        // Standard overlap check: (StartA < EndB) and (EndA > StartB)
-        if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
+        // The second part of the overlap check: the existing meeting must end after the new one starts.
+        if (existingMeetingEnd > newMeetingStart) {
              const conflictingTime = `${existingMeetingStart.toLocaleTimeString()} - ${existingMeetingEnd.toLocaleTimeString()}`;
             return {
               isAvailable: false,
               conflictDetails: `Room is already booked from ${conflictingTime}.`,
             };
         }
-    }
-
-    // Check attendee availability if needed
-    if (attendees.length > 0) {
-      // This query is simplified to avoid requiring a composite index.
-      // It checks for any meeting involving the attendees.
-      // A more sophisticated check might require a different data model or service.
-      const attendeeQuery = query(
-        meetingsRef,
-        where('attendees', 'array-contains-any', attendees.map(email => ({ email }))) // This needs to match the structure in Firestore
-      );
-
-      const attendeeSnapshot = await getDocs(attendeeQuery);
-       if (!attendeeSnapshot.empty) {
-        const busyAttendees = new Set<string>();
-        attendeeSnapshot.forEach(doc => {
-          const meeting = doc.data();
-           const meetingStart = meeting.startTime.toDate();
-          const meetingEnd = meeting.endTime.toDate();
-          
-          if (newMeetingStart < meetingEnd && newMeetingEnd > meetingStart) {
-              meeting.attendees.forEach((attendee: any) => {
-                if (attendees.includes(attendee.email)) {
-                  busyAttendees.add(attendee.email);
-                }
-              });
-          }
-        });
-
-        if (busyAttendees.size > 0) {
-             return {
-                isAvailable: true, // Room is available, but warn about attendees
-                conflictDetails: `Warning: These attendees have conflicts: ${Array.from(busyAttendees).join(', ')}`,
-            };
-        }
-      }
     }
 
     return { isAvailable: true };
@@ -114,58 +80,50 @@ const checkRoomAvailability = ai.defineTool(
 const createBooking = ai.defineTool(
   {
     name: 'createBooking',
-    description: 'Creates a new meeting booking after verifying no conflicts',
-    inputSchema: ConflictFreeScheduleInputSchema,
-    outputSchema: ConflictFreeScheduleOutputSchema,
+    description: 'Creates a new meeting booking. This should ONLY be called after successfully verifying no conflicts with checkRoomAvailability.',
+    inputSchema: z.object({
+        title: z.string(),
+        description: z.string().optional(),
+        startTime: z.string(),
+        endTime: z.string(),
+        roomId: z.string(),
+        roomName: z.string(),
+        roomLocation: z.string(),
+        attendees: z.array(z.object({ name: z.string(), email: z.string(), avatarUrl: z.string().optional() })),
+        presenter: z.object({ name: z.string(), email: z.string() }),
+        coordinator: z.object({ name: z.string(), email: z.string() }),
+    }),
+    outputSchema: z.object({
+      success: z.boolean(),
+      bookingId: z.string().optional(),
+    }),
   },
   async input => {
-    const { roomId, preferredSlotStart, preferredSlotEnd, attendees } = input;
-    
-    // First check availability
-    const availability = await checkRoomAvailability({
-      roomId,
-      startTime: preferredSlotStart,
-      endTime: preferredSlotEnd,
-      attendees
-    });
-
-    if (!availability.isAvailable) {
-      return {
-        success: false,
-        conflictDetails: availability.conflictDetails || 'Room is not available',
-      };
-    }
-
-    // Create the booking
     try {
       const docRef = await addDoc(collection(db, 'meetings'), {
+        title: input.title,
+        description: input.description,
+        startTime: Timestamp.fromDate(new Date(input.startTime)),
+        endTime: Timestamp.fromDate(new Date(input.endTime)),
         room: {
-          id: roomId,
-          name: `Room ${roomId}` // Update with actual room name lookup if needed
+          id: input.roomId,
+          name: input.roomName,
+          location: input.roomLocation
         },
-        startTime: Timestamp.fromDate(new Date(preferredSlotStart)),
-        endTime: Timestamp.fromDate(new Date(preferredSlotEnd)),
-        attendees,
-        meetingType: input.meetingType,
-        meetingSize: input.meetingSize,
-        requiredAmenities: input.requiredAmenities,
+        attendees: input.attendees,
+        presenter: input.presenter,
+        coordinator: input.coordinator,
         createdAt: Timestamp.now(),
       });
 
       return {
         success: true,
         bookingId: docRef.id,
-        recommendedRoom: `Room ${roomId}`,
-        startTime: preferredSlotStart,
-        endTime: preferredSlotEnd,
-        // Pass along the attendee conflict warning if it exists
-        conflictDetails: availability.conflictDetails || undefined
       };
     } catch (error) {
       console.error('Booking creation failed:', error);
       return {
         success: false,
-        conflictDetails: 'Failed to create booking. Please try again.',
       };
     }
   }
@@ -174,21 +132,25 @@ const createBooking = ai.defineTool(
 const scheduleMeetingPrompt = ai.definePrompt({
   name: 'scheduleMeetingPrompt',
   tools: [checkRoomAvailability, createBooking],
-  input: { schema: ConflictFreeScheduleInputSchema },
+  input: { schema: z.any() }, // Accept combined input
   output: { schema: ConflictFreeScheduleOutputSchema },
-  prompt: `You are a meeting scheduling assistant. The user wants to schedule a meeting.
+  prompt: `You are a meeting scheduling assistant. Your primary instruction is to prevent double bookings.
 
-  Meeting Details:
-  - Size: {{{meetingSize}}}
-  - Type: {{{meetingType}}}
+  User's Request:
+  - Meeting Type: {{{meetingType}}}
   - Time: {{{preferredSlotStart}}} to {{{preferredSlotEnd}}}
   - Room: {{{roomId}}}
   - Attendees: {{#each attendees}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
-  - Amenities: {{#each requiredAmenities}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
-  First, you MUST use the checkRoomAvailability tool to verify the room is available at the specified time.
-  If the checkRoomAvailability tool returns isAvailable as true, you should then use the createBooking tool to finalize the reservation.
-  If the checkRoomAvailability tool returns isAvailable as false, you MUST return the conflictDetails in the response and set success to false. Do not proceed with booking.
+  **Workflow:**
+  1.  **MANDATORY FIRST STEP:** You **MUST** call the \`checkRoomAvailability\` tool using the exact \`roomId\`, \`startTime\`, and \`endTime\` from the user's request.
+  2.  **Analyze the Result:**
+      -   If \`checkRoomAvailability\` returns \`isAvailable: false\`, the room is booked. You **MUST NOT** proceed. Your task is complete. Return \`success: false\` and provide the exact \`conflictDetails\` from the tool's response.
+      -   If \`checkRoomAvailability\` returns \`isAvailable: true\`, the room is free. You may proceed to the next step.
+  3.  **Create Booking (only if available):** If, and only if, the room is available, you will call the \`createBooking\` tool to finalize the reservation. Pass all the necessary information from the user's request to this tool.
+  4.  **Final Response:** Return the result from the \`createBooking\` tool.
+
+  **CRITICAL RULE:** Never call \`createBooking\` if \`checkRoomAvailability\` indicates a conflict.
   `,
 });
 
