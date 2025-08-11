@@ -143,7 +143,6 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
                     </div>
                 </div>
               </div>
-               <Badge variant="outline" className="font-medium">{meeting.type}</Badge>
             </div>
         </CardContent>
     </Card>
