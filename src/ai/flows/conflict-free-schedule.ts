@@ -48,12 +48,10 @@ const checkRoomAvailability = ai.defineTool(
     const newMeetingEnd = new Date(endTime);
     
     const meetingsRef = collection(db, 'meetings');
-    // Query for meetings in the same room that end after our new meeting starts.
-    // This is a broader query to avoid a composite index. We will filter in the code.
+    // Query for meetings in the same room that might overlap.
     const q = query(
       meetingsRef,
-      where('room.id', '==', roomId),
-      where('endTime', '>', Timestamp.fromDate(newMeetingStart))
+      where('room.id', '==', roomId)
     );
 
     const querySnapshot = await getDocs(q);
