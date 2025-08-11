@@ -32,12 +32,7 @@ const meetingTypeTranslations: { [key: string]: string } = {
     "Department and Section Committee": "ຄະນະຝ່າຍ ແລະ ຂະແໜງ",
 };
 
-const meetingTypeRomance: { [key: string]: string } = {
-    "Chairman Committee": "I",
-    "Vice Chairman Committee": "II",
-    "Director Committee": "III",
-    "Department and Section Committee": "IV",
-};
+const romanceNumerals = ["I", "II", "III", "IV"];
 
 export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
@@ -65,7 +60,10 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
   const remainingAttendees = meeting.attendees.length > 3 ? meeting.attendees.length - 3 : 0;
   
   const translatedTitle = meetingTypeTranslations[meeting.title] || meeting.title;
-  const romanceTitle = meetingTypeRomance[meeting.title];
+  const romanceTitle = meeting.rank !== undefined && meeting.rank >= 0 && meeting.rank < romanceNumerals.length
+    ? romanceNumerals[meeting.rank]
+    : null;
+
 
   return (
     <Card className="overflow-hidden shadow-soft">

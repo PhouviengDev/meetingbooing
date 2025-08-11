@@ -43,6 +43,7 @@ export interface Meeting {
   type: string;
   isOnlineMeeting: boolean;
   joinUrl?: string;
+  rank?: number;
 }
 
 export interface Employee {

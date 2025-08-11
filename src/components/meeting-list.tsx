@@ -53,7 +53,7 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }:
         } as Meeting);
       });
 
-      // Apply filters
+      // Apply filters before sorting and ranking
       if (meetingTypeFilter !== 'all') {
         meetingsData = meetingsData.filter(m => m.title === meetingTypeFilter);
       }
@@ -65,6 +65,11 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }:
             return true;
         });
       }
+
+      // Determine the present ranks for dynamic numbering
+      const presentMeetingTypes = [...new Set(meetingsData.map(m => m.title))];
+      const dynamicCommitteeOrder = committeeOrder.filter(type => presentMeetingTypes.includes(type));
+
 
       // Custom sort logic
       const sortedMeetings = meetingsData.sort((a, b) => {
@@ -83,7 +88,10 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }:
         const aTime = new Date(a.startTime).getTime();
         const bTime = new Date(b.startTime).getTime();
         return aTime - bTime;
-      });
+      }).map(meeting => ({
+          ...meeting,
+          rank: dynamicCommitteeOrder.indexOf(meeting.title)
+      }));
 
 
       setMeetings(sortedMeetings);
