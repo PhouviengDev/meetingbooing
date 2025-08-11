@@ -66,7 +66,7 @@ const checkRoomAvailability = ai.defineTool(
              const conflictingTime = `${existingMeetingStart.toLocaleTimeString()} - ${existingMeetingEnd.toLocaleTimeString()}`;
             return {
               isAvailable: false,
-              conflictDetails: `Room is already booked from ${conflictingTime}. Time and Location Overlapping.`,
+              conflictDetails: `Room is already booked from ${conflictingTime}.`,
             };
         }
     }
@@ -78,7 +78,7 @@ const checkRoomAvailability = ai.defineTool(
       // A more sophisticated check might require a different data model or service.
       const attendeeQuery = query(
         meetingsRef,
-        where('attendees', 'array-contains-any', attendees)
+        where('attendees', 'array-contains-any', attendees.map(email => ({ email }))) // This needs to match the structure in Firestore
       );
 
       const attendeeSnapshot = await getDocs(attendeeQuery);
@@ -186,9 +186,9 @@ const scheduleMeetingPrompt = ai.definePrompt({
   - Attendees: {{#each attendees}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
   - Amenities: {{#each requiredAmenities}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
-  First use checkRoomAvailability to verify the room is available.
-  If the room is available, use createBooking to finalize the reservation.
-  If the room is not available, you MUST return the conflict details from checkRoomAvailability in the conflictDetails field and set success to false. Do not try to book the meeting.
+  First, you MUST use the checkRoomAvailability tool to verify the room is available at the specified time.
+  If the checkRoomAvailability tool returns isAvailable as true, you should then use the createBooking tool to finalize the reservation.
+  If the checkRoomAvailability tool returns isAvailable as false, you MUST return the conflictDetails in the response and set success to false. Do not proceed with booking.
   `,
 });
 
