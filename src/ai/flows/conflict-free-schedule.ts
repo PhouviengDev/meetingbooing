@@ -50,9 +50,7 @@ const checkRoomAvailability = ai.defineTool(
     const q = query(
       meetingsRef,
       where('room.id', '==', roomId),
-      // We can't do two range filters on different fields in Firestore without a composite index.
-      // So we query for potential overlaps and filter in code.
-      // This query gets all meetings that start before the new meeting ends.
+      // Query for any meeting that starts before the new one ends.
       where('startTime', '<', Timestamp.fromDate(newMeetingEnd))
     );
 
@@ -60,11 +58,11 @@ const checkRoomAvailability = ai.defineTool(
 
     for (const doc of querySnapshot.docs) {
         const existingMeeting = doc.data();
-        const existingMeetingStart = existingMeeting.startTime.toDate();
-        const existingMeetingEnd = existingMeeting.endTime.toDate();
-
-        // The second part of the overlap check: the existing meeting must end after the new one starts.
-        if (existingMeetingEnd > newMeetingStart) {
+        const existingMeetingEnd = existingMeeting.startTime.toDate();
+        
+        // And check if that meeting ends after the new one starts.
+        // This is the classic overlap check: (StartA < EndB) and (EndA > StartB)
+        if (existingMeeting.endTime.toDate() > newMeetingStart) {
             const timeZone = 'Asia/Vientiane';
             const formatter = new Intl.DateTimeFormat('en-US', {
               hour: 'numeric',
@@ -73,7 +71,7 @@ const checkRoomAvailability = ai.defineTool(
               hour12: true,
               timeZone: timeZone,
             });
-             const conflictingTime = `${formatter.format(existingMeetingStart)} - ${formatter.format(existingMeetingEnd)}`;
+             const conflictingTime = `${formatter.format(existingMeeting.startTime.toDate())} - ${formatter.format(existingMeeting.endTime.toDate())}`;
             return {
               isAvailable: false,
               conflictDetails: `Room is already booked from ${conflictingTime}.`,
