@@ -65,7 +65,15 @@ const checkRoomAvailability = ai.defineTool(
 
         // The second part of the overlap check: the existing meeting must end after the new one starts.
         if (existingMeetingEnd > newMeetingStart) {
-             const conflictingTime = `${existingMeetingStart.toLocaleTimeString()} - ${existingMeetingEnd.toLocaleTimeString()}`;
+            const timeZone = 'Asia/Vientiane';
+            const formatter = new Intl.DateTimeFormat('en-US', {
+              hour: 'numeric',
+              minute: 'numeric',
+              second: 'numeric',
+              hour12: true,
+              timeZone: timeZone,
+            });
+             const conflictingTime = `${formatter.format(existingMeetingStart)} - ${formatter.format(existingMeetingEnd)}`;
             return {
               isAvailable: false,
               conflictDetails: `Room is already booked from ${conflictingTime}.`,
