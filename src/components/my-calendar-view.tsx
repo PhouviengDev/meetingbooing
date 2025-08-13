@@ -164,7 +164,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   }
 
   const checkAndHandleSlotClick = (newDate: Date, roomId?: string) => {
-     if (isBefore(newDate, startOfMinute(new Date()))) {
+     if (isBefore(newDate, new Date())) {
         toast({
             variant: "destructive",
             title: "ເວລາບໍ່ຖືກຕ້ອງ",
@@ -272,7 +272,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                   activeFilter !== 'All' ?
                   (filteredRooms.map((room, roomIndex) => {
                     const slotDateTime = setMinutes(setHours(selectedDate, parseInt(time.split(':')[0])), parseInt(time.split(':')[1]));
-                    const isPast = isBefore(slotDateTime, startOfMinute(new Date()));
+                    const isPast = isBefore(slotDateTime, new Date());
                     const { isStart, meeting } = getMeetingDisplayInfo(room, time);
                     const meetingInSlot = getMeetingForSlot(room, time);
 
@@ -322,7 +322,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                   (
                     (() => {
                         const slotDateTime = setMinutes(setHours(selectedDate, parseInt(time.split(':')[0])), parseInt(time.split(':')[1]));
-                        const isPast = isBefore(slotDateTime, startOfMinute(new Date()));
+                        const isPast = isBefore(slotDateTime, new Date());
                         const availableRooms = rooms.filter(room => !getMeetingForSlot(room, time));
                         const isAllBooked = availableRooms.length === 0;
 
