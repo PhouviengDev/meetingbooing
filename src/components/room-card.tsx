@@ -17,9 +17,11 @@ import {
   Coffee,
   Volume2,
   Mic,
+  Edit,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
+import { Button } from './ui/button';
 
 const iconMap: { [key: string]: React.ElementType } = {
   Monitor,
@@ -35,7 +37,7 @@ const iconMap: { [key: string]: React.ElementType } = {
   Mic,
 };
 
-export default function RoomCard({ room }: { room: Room }) {
+export default function RoomCard({ room, onEdit }: { room: Room, onEdit: (room: Room) => void }) {
   const displayedAmenities = room.amenities.slice(0, 3);
   const remainingAmenities = room.amenities.length - 3;
 
@@ -43,13 +45,18 @@ export default function RoomCard({ room }: { room: Room }) {
     <Card className="flex flex-col h-full bg-gradient-to-br from-blue-50 via-purple-50 to-gray-50 text-gray-800">
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle className="text-xl font-bold">{room.name}</CardTitle>
-        {room.status === 'occupied' && (
-          <Badge
-            variant={'destructive'}
-          >
-            Booked
-          </Badge>
-        )}
+        <div className="flex items-center gap-2">
+            {room.status === 'occupied' && (
+            <Badge
+                variant={'destructive'}
+            >
+                Booked
+            </Badge>
+            )}
+             <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6" onClick={() => onEdit(room)}>
+                <Edit className="w-4 h-4"/>
+            </Button>
+        </div>
       </CardHeader>
       <CardContent className="flex-grow flex flex-col justify-between">
         <div>
