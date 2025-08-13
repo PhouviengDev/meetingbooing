@@ -163,8 +163,8 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
                             <div className="flex flex-col gap-2">
                                 <h4 className="font-medium leading-none">ລາຍຊື່ຜູ້ເຂົ້າຮ່ວມທັງໝົດ</h4>
                                 <ol className="list-decimal list-inside text-sm text-muted-foreground">
-                                    {meeting.attendees.map((attendee) => (
-                                        <li key={attendee.email}>ທ່ານ {attendee.name}</li>
+                                    {meeting.attendees.map((attendee, index) => (
+                                        <li key={`${attendee.email}-${index}`}>ທ່ານ {attendee.name}</li>
                                     ))}
                                 </ol>
                             </div>
