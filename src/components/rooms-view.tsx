@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { collection, onSnapshot, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Input } from './ui/input';
@@ -16,6 +16,8 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import EditRoomForm from './edit-room-form';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import ReportView from './report-view';
 
 export default function RoomsView() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -23,7 +25,7 @@ export default function RoomsView() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const q = query(collection(db, 'rooms'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({
@@ -58,25 +60,37 @@ export default function RoomsView() {
       <div className="flex flex-col h-full">
         <header className="flex items-center justify-between pb-6">
           <div>
-            <h1 className="text-xl font-bold">ຫ້ອງປະຊຸມ ({rooms.length})</h1>
+            <h1 className="text-xl font-bold">Meeting Room</h1>
           </div>
         </header>
-        <div className="mb-6">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input 
-              placeholder="ຄົ້ນຫາຫ້ອງດ້ວຍຊື່ ຫຼື ຊັ້ນ ..." 
-              className="pl-10" 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-        </div>
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 overflow-auto">
-          {filteredRooms.map(room => (
-            <RoomCard key={room.id} room={room} onEdit={handleEditClick} />
-          ))}
-        </div>
+
+        <Tabs defaultValue="rooms" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="rooms">Rooms</TabsTrigger>
+                <TabsTrigger value="report">Report</TabsTrigger>
+            </TabsList>
+            <TabsContent value="rooms">
+                <div className="mt-6 mb-6">
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input 
+                        placeholder="ຄົ້ນຫາຫ້ອງດ້ວຍຊື່ ຫຼື ຊັ້ນ ..." 
+                        className="pl-10" 
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </div>
+                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 overflow-auto">
+                    {filteredRooms.map(room => (
+                        <RoomCard key={room.id} room={room} onEdit={handleEditClick} />
+                    ))}
+                </div>
+            </TabsContent>
+            <TabsContent value="report">
+                <ReportView />
+            </TabsContent>
+        </Tabs>
       </div>
        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-w-md">
