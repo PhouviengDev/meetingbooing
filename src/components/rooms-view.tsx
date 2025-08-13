@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { collection, onSnapshot, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Input } from './ui/input';
-import { Search } from 'lucide-react';
+import { List, Search, BarChart2 } from 'lucide-react';
 import type { Room } from '@/lib/types';
 import RoomCard from './room-card';
 import {
@@ -65,9 +65,15 @@ export default function RoomsView() {
         </header>
 
         <Tabs defaultValue="rooms" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="rooms">Rooms</TabsTrigger>
-                <TabsTrigger value="report">Report</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-transparent p-0">
+                <TabsTrigger value="rooms" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
+                    <List className="mr-2 h-4 w-4" />
+                    Rooms
+                </TabsTrigger>
+                <TabsTrigger value="report" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
+                    <BarChart2 className="mr-2 h-4 w-4" />
+                    Report
+                </TabsTrigger>
             </TabsList>
             <TabsContent value="rooms">
                 <div className="mt-6 mb-6">
