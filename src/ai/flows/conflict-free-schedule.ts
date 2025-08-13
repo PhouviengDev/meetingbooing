@@ -50,7 +50,7 @@ const checkRoomAvailability = ai.defineTool(
     const q = query(
       meetingsRef,
       where('room.id', '==', roomId),
-      // Query for any meeting that starts before the new one ends.
+      // Query for any meeting that starts before the new one ends...
       where('startTime', '<', Timestamp.fromDate(newMeetingEnd))
     );
 
@@ -58,9 +58,8 @@ const checkRoomAvailability = ai.defineTool(
 
     for (const doc of querySnapshot.docs) {
         const existingMeeting = doc.data();
-        const existingMeetingEnd = existingMeeting.startTime.toDate();
         
-        // And check if that meeting ends after the new one starts.
+        // ...and check if that meeting ends after the new one starts.
         // This is the classic overlap check: (StartA < EndB) and (EndA > StartB)
         if (existingMeeting.endTime.toDate() > newMeetingStart) {
             const timeZone = 'Asia/Vientiane';
