@@ -324,24 +324,41 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                         const slotDateTime = setMinutes(setHours(selectedDate, parseInt(time.split(':')[0])), parseInt(time.split(':')[1]));
                         const isPast = isBefore(slotDateTime, startOfMinute(new Date()));
                         const availableRooms = rooms.filter(room => !getMeetingForSlot(room, time));
+                        const isAllBooked = availableRooms.length === 0;
+
                         const bookedMeetings = meetings.filter(meeting => {
                              const meetingStartTime = new Date(meeting.startTime);
                               const slotHour = parseInt(time.split(':')[0]);
                               const slotMinutes = parseInt(time.split(':')[1] || '0');
                               const meetingStartHour = getHours(meetingStartTime);
                               const meetingStartMinutes = getMinutes(meetingStartTime);
-                              return meetingStartHour === slotHour && Math.floor(meetingStartMinutes / 30) === Math.floor(slotMinutes / 30);
+                              const isStart = meetingStartHour === slotHour && Math.floor(meetingStartMinutes / 30) === Math.floor(slotMinutes / 30);
+                              return isStart;
                         });
                         
                         return (
-                          <div key={time} className={cn("border-t group p-2 flex items-center flex-wrap gap-2 min-h-[4rem]", isPast ? 'bg-muted/50 cursor-not-allowed' : 'cursor-pointer hover:bg-accent')} onClick={() => !isPast && handleAllSlotClick(time)}>
-                              {availableRooms.map(room => (
-                                <Badge key={room.id} variant="outline" className="bg-green-100 text-green-800 border-green-300">{room.name}</Badge>
-                              ))}
-                              {bookedMeetings.map(meeting => (
-                                <Badge key={meeting.id} variant="destructive">{rooms.find(r => r.id === meeting.room.id)?.name || 'Booked'}</Badge>
-                              ))}
-                              {rooms.length === 0 && (
+                          <div 
+                            key={time} 
+                            className={cn(
+                              "border-t group p-2 flex items-center flex-wrap gap-2 min-h-[4rem]", 
+                              isPast ? 'bg-gray-100 cursor-not-allowed' 
+                                   : isAllBooked ? 'bg-red-100 cursor-not-allowed'
+                                   : 'bg-green-50 cursor-pointer hover:bg-green-100'
+                            )}
+                            onClick={() => !isPast && !isAllBooked && handleAllSlotClick(time)}>
+                              {isAllBooked ? (
+                                <div className="text-red-600 text-sm font-medium">All rooms booked</div>
+                              ) : (
+                                <>
+                                  {availableRooms.map(room => (
+                                    <Badge key={room.id} variant="outline" className="bg-white border-green-300 text-green-800">{room.name}</Badge>
+                                  ))}
+                                  {bookedMeetings.map(meeting => (
+                                    <Badge key={meeting.id} variant="destructive" className="bg-red-200 text-red-800 border-red-300">{rooms.find(r => r.id === meeting.room.id)?.name || 'Booked'}</Badge>
+                                  ))}
+                                </>
+                              )}
+                              {rooms.length === 0 && !isLoading && (
                                   <div className="flex items-center justify-center text-muted-foreground text-sm">
                                     No rooms found.
                                   </div>
