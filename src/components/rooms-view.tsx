@@ -81,9 +81,9 @@ export default function RoomsView() {
        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit Room</DialogTitle>
+            <DialogTitle>ແກ້ໄຂຂໍ້ມູນຫ້ອງ</DialogTitle>
             <DialogDescription>
-              Update the details for the room below.
+              ອັບເດດລາຍລະອຽດຂອງຫ້ອງຂ້າງລຸ່ມນີ້.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">

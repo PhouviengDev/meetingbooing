@@ -103,7 +103,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Room Name</FormLabel>
+              <FormLabel>ຊື່ຫ້ອງ</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., Conference Room A" {...field} />
               </FormControl>
@@ -116,7 +116,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
           name="capacity"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Capacity</FormLabel>
+              <FormLabel>ຈຳນວນຄົນ</FormLabel>
               <FormControl>
                 <Input type="number" placeholder="e.g., 10" {...field} />
               </FormControl>
@@ -129,7 +129,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
           name="location"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Location</FormLabel>
+              <FormLabel>ສະຖານທີ່</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., Floor 2, West Wing" {...field} />
               </FormControl>
@@ -142,7 +142,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
           name="amenities"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Amenities</FormLabel>
+              <FormLabel>ສິ່ງອຳນວຍຄວາມສະດວກ</FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="e.g., Projector, Whiteboard, Wifi"
@@ -150,7 +150,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
                 />
               </FormControl>
               <FormDescription>
-                Enter a comma-separated list of amenities.
+                ໃສ່ລາຍການສິ່ງອໍານວຍຄວາມສະດວກໂດຍຂັ້ນດ້ວຍເຄື່ອງໝາຍຈຸດ.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -161,7 +161,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
           name="imageUrl"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Image URL</FormLabel>
+              <FormLabel>URL ຮູບພາບ</FormLabel>
               <FormControl>
                 <Input placeholder="https://example.com/image.png" {...field} />
               </FormControl>
@@ -174,7 +174,7 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
           name="status"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Status</FormLabel>
+              <FormLabel>ສະຖານະ</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -182,8 +182,8 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="available">Available</SelectItem>
-                  <SelectItem value="occupied">Booked</SelectItem>
+                  <SelectItem value="available">ວ່າງ</SelectItem>
+                  <SelectItem value="occupied">ຖືກຈອງແລ້ວ</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -192,9 +192,9 @@ export default function EditRoomForm({ room, onSuccess, onCancel }: EditRoomForm
         />
         <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            ຍົກເລີກ
           </Button>
-          <Button type="submit">Save Changes</Button>
+          <Button type="submit">ບັນທຶກການປ່ຽນແປງ</Button>
         </div>
       </form>
     </Form>
