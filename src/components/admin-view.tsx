@@ -143,7 +143,7 @@ export default function AdminView() {
         <Card>
             <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div>
-                    <CardTitle>Manage Reports</CardTitle>
+                    <CardTitle>Manage Reporters</CardTitle>
                     <CardDescription>
                         Here you can view, add, edit, or delete reporters.
                     </CardDescription>

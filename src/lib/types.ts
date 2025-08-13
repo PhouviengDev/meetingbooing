@@ -70,3 +70,11 @@ export interface Reporter {
   email: string;
   status: 'active' | 'inactive';
 }
+
+export interface Admin {
+  id: string;
+  name: string;
+  mobilePhone: string;
+  email: string;
+  status: 'active' | 'inactive';
+}
