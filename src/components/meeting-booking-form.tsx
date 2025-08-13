@@ -5,16 +5,13 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, addMinutes, isBefore, startOfMinute } from "date-fns";
+import { format, isBefore, startOfMinute, parse } from "date-fns";
 import {
   Calendar as CalendarIcon,
-  Clock,
   Users,
   MapPin,
   Loader2,
   List,
-  Check,
-  ChevronsUpDown,
   PlusCircle,
 } from "lucide-react";
 import { collection, addDoc, onSnapshot, Timestamp, query } from 'firebase/firestore';
@@ -55,29 +52,28 @@ import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { Room, Employee, Meeting } from '@/lib/types';
-
-import { TimePicker } from './time-picker';
 import { Checkbox } from './ui/checkbox';
 
 const createFormSchema = (meetings: Meeting[]) => z.object({
   title: z.string().min(1, { message: "A title is required." }),
-  startTime: z.date({ required_error: "A start time is required." }).refine((date) => {
-    return !isBefore(date, startOfMinute(new Date()));
-  }, {
-    message: "You cannot book a meeting in the past. Please select a future time.",
-  }),
-  endTime: z.date({ required_error: "An end time is required." }),
+  date: z.date({ required_error: "A date is required." }),
+  startTime: z.string().min(1, "Start time is required."),
+  endTime: z.string().min(1, "End time is required."),
   description: z.string().optional(),
   room: z.string().min(1, { message: "A room is required." }),
   presenters: z.array(z.string()).min(1, { message: "At least one presenter is required." }),
   coordinators: z.array(z.string()).min(1, { message: "At least one coordinator is required." }),
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
-}).refine(data => data.endTime > data.startTime, {
+}).refine(data => {
+    const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const endDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    return endDateTime > startDateTime;
+}, {
     message: "End time must be after start time.",
     path: ["endTime"],
 }).superRefine((data, ctx) => {
-    const newBookingStart = data.startTime;
-    const newBookingEnd = data.endTime;
+    const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
 
     for (const existingBooking of meetings) {
         if (existingBooking.room.id !== data.room) continue;
@@ -105,17 +101,6 @@ interface MeetingBookingFormProps {
   onCancel: () => void;
 }
 
-const durationOptions = [
-    { label: '30 ນາທີ', value: 30 },
-    { label: '1 ຊົ່ວໂມງ', value: 60 },
-    { label: '1 ຊົ່ວໂມງ 30 ນາທີ', value: 90 },
-    { label: '2 ຊົ່ວໂມງ', value: 120 },
-    { label: '2 ຊົ່ວໂມງ 30 ນາທີ', value: 150 },
-    { label: '3 ຊົ່ວໂມງ', value: 180 },
-    { label: '3 ຊົ່ວໂມງ 30 ນາທີ', value: 210 },
-    { label: '4 ຊົ່ວໂມງ', value: 240 },
-];
-
 export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, onCancel }: MeetingBookingFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -124,7 +109,6 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const [attendeesSearch, setAttendeesSearch] = useState('');
   const [presentersSearch, setPresentersSearch] = useState('');
   const [coordinatorsSearch, setCoordinatorsSearch] = useState('');
-  const [duration, setDuration] = useState<number>(60);
   const { toast } = useToast();
 
   const formSchema = createFormSchema(meetings);
@@ -135,8 +119,9 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       title: "",
       description: "",
       attendees: [],
-      startTime: selectedDateTime ? startOfMinute(selectedDateTime) : startOfMinute(new Date()),
-      endTime: selectedDateTime ? addMinutes(startOfMinute(selectedDateTime), 60) : addMinutes(startOfMinute(new Date()), 60),
+      date: selectedDateTime || new Date(),
+      startTime: selectedDateTime ? format(selectedDateTime, 'HH:mm') : '',
+      endTime: '',
       presenters: [],
       coordinators: [],
       room: selectedRoomId || ""
@@ -179,27 +164,16 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
 
   useEffect(() => {
      if (selectedDateTime) {
-      const newStartTime = startOfMinute(selectedDateTime);
       form.reset({
         ...form.getValues(),
-        startTime: newStartTime,
-        endTime: addMinutes(newStartTime, duration),
+        date: selectedDateTime,
+        startTime: format(selectedDateTime, 'HH:mm'),
         room: selectedRoomId || form.getValues('room')
       });
     }
-  }, [selectedDateTime, selectedRoomId, form, duration]);
+  }, [selectedDateTime, selectedRoomId, form]);
 
 
-  const handleDurationChange = (value: string) => {
-    const newDuration = parseInt(value, 10);
-    setDuration(newDuration);
-    const startTime = form.getValues('startTime');
-    if (startTime) {
-      const newEndTime = addMinutes(startTime, newDuration);
-      form.setValue('endTime', newEndTime, { shouldValidate: true });
-    }
-  };
-  
   const mapEmailsToPeople = (emails: string[]) => {
       return emails.map(email => {
           const employee = employees.find(e => e.email === email);
@@ -239,13 +213,16 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
         setIsLoading(false);
         return;
     }
+
+    const startDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const endDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
         
     try {
         const meetingData = {
             title: values.title,
             description: values.description,
-            startTime: Timestamp.fromDate(values.startTime),
-            endTime: Timestamp.fromDate(values.endTime),
+            startTime: Timestamp.fromDate(startDateTime),
+            endTime: Timestamp.fromDate(endDateTime),
             room: {
                 id: roomDetails.id,
                 name: roomDetails.name,
@@ -261,7 +238,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
         
         toast({
           title: "Meeting Booked!",
-          description: `Room ${roomDetails.name} booked from ${format(values.startTime, 'p')} to ${format(values.endTime, 'p')}.`,
+          description: `Room ${roomDetails.name} booked from ${format(startDateTime, 'p')} to ${format(endDateTime, 'p')}.`,
         });
 
         form.reset();
@@ -326,85 +303,12 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
           )}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="startTime"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel>ເວລາເລີ່ມ</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-full pl-3 text-left font-normal",
-                          !field.value && "text-muted-foreground"
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "PPP p")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={(date) => {
-                        if(date) {
-                            const newDate = new Date(date.setHours(field.value.getHours(), field.value.getMinutes()));
-                            field.onChange(newDate);
-                             form.setValue('endTime', addMinutes(newDate, duration));
-                        }
-                      }}
-                      disabled={(date) => date < new Date()}
-                      initialFocus
-                    />
-                    <div className="p-4 border-t">
-                      <TimePicker date={field.value} setDate={(date) => {
-                         field.onChange(date);
-                         form.setValue('endTime', addMinutes(date, duration));
-                      }} />
-                    </div>
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div>
-            <FormLabel>ໄລຍະເວລາ</FormLabel>
-            <Select onValueChange={handleDurationChange} defaultValue={String(duration)}>
-                <FormControl>
-                    <SelectTrigger>
-                        <Clock className="mr-2 h-4 w-4" />
-                        <SelectValue placeholder="Select duration" />
-                    </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                    {durationOptions.map(option => (
-                        <SelectItem key={option.value} value={String(option.value)}>
-                            {option.label}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-          </div>
-
-        </div>
         <FormField
             control={form.control}
-            name="endTime"
+            name="date"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>ເວລາສິ້ນສຸດ</FormLabel>
+                <FormLabel>ວັນທີ</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -416,7 +320,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                         )}
                       >
                         {field.value ? (
-                          format(field.value, "PPP p")
+                          format(field.value, "PPP")
                         ) : (
                           <span>Pick a date</span>
                         )}
@@ -429,18 +333,45 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                       mode="single"
                       selected={field.value}
                       onSelect={field.onChange}
-                       disabled={(date) => date < form.getValues('startTime')}
+                      disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
                       initialFocus
                     />
-                     <div className="p-4 border-t">
-                      <TimePicker date={field.value} setDate={field.onChange} />
-                    </div>
                   </PopoverContent>
                 </Popover>
                 <FormMessage />
               </FormItem>
             )}
           />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="startTime"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ເວລາເລີ່ມ</FormLabel>
+                <FormControl>
+                  <Input type="time" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="endTime"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ເວລາສິ້ນສຸດ</FormLabel>
+                <FormControl>
+                  <Input type="time" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
 
          <FormField
             control={form.control}
