@@ -395,6 +395,9 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                     <SelectItem value="60">1 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="90">1.5 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="120">2 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="150">2.5 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="180">3 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="210">3.5 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="240">4 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="480">8 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="540">9 ຊົ່ວໂມງ</SelectItem>
@@ -679,5 +682,3 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
-
-    
