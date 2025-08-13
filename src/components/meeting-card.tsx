@@ -111,11 +111,11 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
                 </div>
                 <div className="flex items-center gap-2">
                     <Mic className="h-4 w-4" />
-                    <span>{meeting.presenter.name}</span>
+                    <span>{meeting.presenter.map(p => p.name).join(', ')}</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <UserCog className="h-4 w-4" />
-                    <span>{meeting.coordinator.name}</span>
+                    <span>{meeting.coordinator.map(c => c.name).join(', ')}</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <Users className="h-4 w-4" />

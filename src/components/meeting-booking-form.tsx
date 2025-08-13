@@ -68,8 +68,8 @@ const createFormSchema = (meetings: Meeting[]) => z.object({
   endTime: z.date({ required_error: "An end time is required." }),
   description: z.string().optional(),
   room: z.string().min(1, { message: "A room is required." }),
-  presenter: z.string().min(1, { message: "A presenter is required." }),
-  coordinator: z.string().min(1, { message: "A coordinator is required." }),
+  presenters: z.array(z.string()).min(1, { message: "At least one presenter is required." }),
+  coordinators: z.array(z.string()).min(1, { message: "At least one coordinator is required." }),
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
 }).refine(data => data.endTime > data.startTime, {
     message: "End time must be after start time.",
@@ -121,6 +121,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [attendeesSearch, setAttendeesSearch] = useState('');
+  const [presentersSearch, setPresentersSearch] = useState('');
+  const [coordinatorsSearch, setCoordinatorsSearch] = useState('');
   const [duration, setDuration] = useState<number>(60);
   const { toast } = useToast();
 
@@ -134,8 +136,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       attendees: [],
       startTime: selectedDateTime ? startOfMinute(selectedDateTime) : startOfMinute(new Date()),
       endTime: selectedDateTime ? addMinutes(startOfMinute(selectedDateTime), 60) : addMinutes(startOfMinute(new Date()), 60),
-      presenter: "",
-      coordinator: "",
+      presenters: [],
+      coordinators: [],
       room: selectedRoomId || ""
     },
   });
@@ -196,6 +198,13 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       form.setValue('endTime', newEndTime, { shouldValidate: true });
     }
   };
+  
+  const mapEmailsToPeople = (emails: string[]) => {
+      return emails.map(email => {
+          const employee = employees.find(e => e.email === email);
+          return { name: employee?.name || email, email: email, avatarUrl: employee?.avatarUrl || '' };
+      })
+  }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -206,10 +215,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
         setIsLoading(false);
         return;
     }
-    
-    const presenterEmployee = employees.find(e => e.email === values.presenter);
-    const coordinatorEmployee = employees.find(e => e.email === values.coordinator);
-    
+        
     try {
         const meetingData = {
             title: values.title,
@@ -221,12 +227,9 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                 name: roomDetails.name,
                 location: roomDetails.location
             },
-            attendees: values.attendees.map(email => {
-                const employee = employees.find(e => e.email === email);
-                return { name: employee?.name || email, email: email, avatarUrl: employee?.avatarUrl || '' };
-            }),
-            presenter: { name: presenterEmployee?.name || values.presenter, email: values.presenter },
-            coordinator: { name: coordinatorEmployee?.name || values.coordinator, email: values.coordinator },
+            attendees: mapEmailsToPeople(values.attendees),
+            presenter: mapEmailsToPeople(values.presenters),
+            coordinator: mapEmailsToPeople(values.coordinators),
             createdAt: Timestamp.now()
         };
         
@@ -255,6 +258,16 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const filteredEmployees = employees.filter(employee => 
     employee.name.toLowerCase().includes(attendeesSearch.toLowerCase()) ||
     employee.email.toLowerCase().includes(attendeesSearch.toLowerCase())
+  );
+  
+  const filteredPresenters = employees.filter(employee => 
+    employee.name.toLowerCase().includes(presentersSearch.toLowerCase()) ||
+    employee.email.toLowerCase().includes(presentersSearch.toLowerCase())
+  );
+  
+  const filteredCoordinators = employees.filter(employee => 
+    employee.name.toLowerCase().includes(coordinatorsSearch.toLowerCase()) ||
+    employee.email.toLowerCase().includes(coordinatorsSearch.toLowerCase())
   );
 
   return (
@@ -488,51 +501,54 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
              <FormField
                 control={form.control}
-                name="presenter"
+                name="presenters"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>ຜູ້ນຳສະເໜີ</FormLabel>
                      <Popover>
                         <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              className={cn("w-full justify-between", !field.value && "text-muted-foreground")}
-                            >
-                              <Users className="mr-2 h-4 w-4" />
-                              {field.value
-                                ? employees.find((employee) => employee.email === field.value)?.name
-                                : "ເລືອກຜູ້ນຳສະເໜີ"}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            <Button variant="outline" className="w-full justify-start text-muted-foreground">
+                                <Users className="mr-2 h-4 w-4" />
+                                {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກຜູ້ນຳສະເໜີ'}
                             </Button>
-                          </FormControl>
                         </PopoverTrigger>
                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                           <Command>
-                            <CommandInput placeholder="Search presenter..." />
+                            <CommandInput 
+                                placeholder="Search presenters..." 
+                                value={presentersSearch}
+                                onValueChange={setPresentersSearch}
+                                className="h-9"
+                            />
                             <CommandList>
-                                <CommandEmpty>No presenter found.</CommandEmpty>
+                                <CommandEmpty>No results found.</CommandEmpty>
                                 <CommandGroup>
-                                  {employees.map((employee) => (
+                                 {filteredPresenters.map((employee) => (
                                     <CommandItem
-                                      value={employee.name}
-                                      key={employee.email}
-                                      onSelect={() => {
-                                        form.setValue("presenter", employee.email)
-                                      }}
+                                        key={employee.id}
+                                        value={`${employee.name} ${employee.email}`}
+                                        onSelect={() => {
+                                            const newValues = field.value.includes(employee.email)
+                                                ? field.value.filter((email) => email !== employee.email)
+                                                : [...field.value, employee.email];
+                                            field.onChange(newValues);
+                                        }}
                                     >
-                                      <Check
-                                        className={cn(
-                                          "mr-2 h-4 w-4",
-                                          employee.email === field.value ? "opacity-100" : "opacity-0"
-                                        )}
-                                      />
-                                      {employee.name}
+                                        <Checkbox
+                                            className="mr-2"
+                                            checked={field.value.includes(employee.email)}
+                                            onCheckedChange={(checked) => {
+                                                const newValues = checked
+                                                    ? [...field.value, employee.email]
+                                                    : field.value.filter((email) => email !== employee.email);
+                                                return field.onChange(newValues);
+                                            }}
+                                        />
+                                        <span>{employee.name}</span>
                                     </CommandItem>
-                                  ))}
-                                </CommandGroup>
-                            </CommandList>
+                                ))}
+                               </CommandGroup>
+                           </CommandList>
                           </Command>
                         </PopoverContent>
                       </Popover>
@@ -542,50 +558,53 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
               />
                <FormField
                 control={form.control}
-                name="coordinator"
+                name="coordinators"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>ຜູ້ປະສານງານ</FormLabel>
                     <Popover>
                         <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              className={cn("w-full justify-between", !field.value && "text-muted-foreground")}
-                            >
-                              <Users className="mr-2 h-4 w-4" />
-                              {field.value
-                                ? employees.find((employee) => employee.email === field.value)?.name
-                                : "ເລືອກຜູ້ປະສານງານ"}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            <Button variant="outline" className="w-full justify-start text-muted-foreground">
+                                <Users className="mr-2 h-4 w-4" />
+                                {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກຜູ້ປະສານງານ'}
                             </Button>
-                          </FormControl>
                         </PopoverTrigger>
                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                           <Command>
-                            <CommandInput placeholder="Search coordinator..." />
+                            <CommandInput 
+                                placeholder="Search coordinators..." 
+                                value={coordinatorsSearch}
+                                onValueChange={setCoordinatorsSearch}
+                                className="h-9"
+                            />
                              <CommandList>
-                                <CommandEmpty>No coordinator found.</CommandEmpty>
+                                <CommandEmpty>No results found.</CommandEmpty>
                                 <CommandGroup>
-                                  {employees.map((employee) => (
+                                 {filteredCoordinators.map((employee) => (
                                     <CommandItem
-                                      value={employee.name}
-                                      key={employee.email}
-                                      onSelect={() => {
-                                        form.setValue("coordinator", employee.email)
-                                      }}
+                                        key={employee.id}
+                                        value={`${employee.name} ${employee.email}`}
+                                        onSelect={() => {
+                                            const newValues = field.value.includes(employee.email)
+                                                ? field.value.filter((email) => email !== employee.email)
+                                                : [...field.value, employee.email];
+                                            field.onChange(newValues);
+                                        }}
                                     >
-                                      <Check
-                                        className={cn(
-                                          "mr-2 h-4 w-4",
-                                          employee.email === field.value ? "opacity-100" : "opacity-0"
-                                        )}
-                                      />
-                                      {employee.name}
+                                        <Checkbox
+                                            className="mr-2"
+                                            checked={field.value.includes(employee.email)}
+                                            onCheckedChange={(checked) => {
+                                                const newValues = checked
+                                                    ? [...field.value, employee.email]
+                                                    : field.value.filter((email) => email !== employee.email);
+                                                return field.onChange(newValues);
+                                            }}
+                                        />
+                                        <span>{employee.name}</span>
                                     </CommandItem>
-                                  ))}
-                                </CommandGroup>
+                                ))}
+                               </CommandGroup>
                               </CommandList>
                           </Command>
                         </PopoverContent>
@@ -627,3 +646,4 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
+

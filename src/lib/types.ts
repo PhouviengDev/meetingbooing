@@ -25,6 +25,7 @@ export interface Room {
 export interface Person {
     name: string;
     email: string;
+    avatarUrl?: string;
 }
 
 export interface Meeting {
@@ -38,9 +39,9 @@ export interface Meeting {
     name: string;
     location?: string;
   };
-  attendees: Attendee[];
-  coordinator: Person;
-  presenter: Person;
+  attendees: Person[];
+  coordinator: Person[];
+  presenter: Person[];
   type: string;
   isOnlineMeeting: boolean;
   joinUrl?: string;
