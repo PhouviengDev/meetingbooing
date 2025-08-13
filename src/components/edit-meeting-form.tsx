@@ -640,7 +640,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
           </Button>
           <Button type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Save Changes
+            ບັນທຶກການປ່ຽນແປງ
           </Button>
         </div>
       </form>
