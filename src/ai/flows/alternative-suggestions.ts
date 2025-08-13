@@ -15,7 +15,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { db } from '@/lib/firebase'; // Import the initialized Firestore instance
 import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
-import { addMinutes } from 'date-fns';
+import { addMinutes, startOfHour } from 'date-fns';
 
 const SuggestAlternativeTimesInputSchema = z.object({
   meetingDurationMinutes: z.number().describe('The duration of the meeting in minutes.'),
@@ -56,58 +56,24 @@ const checkMeetingConflict = ai.defineTool({
     const newMeetingEnd = addMinutes(newMeetingStart, durationMinutes);
 
     const meetingsRef = collection(db, 'meetings');
-    // Query for meetings in the same room. We will filter by time in the code.
     const q = query(
       meetingsRef, 
-      where('room.id', '==', roomId)
+      where('room.id', '==', roomId),
+      where('startTime', '<', Timestamp.fromDate(newMeetingEnd))
     );
 
     const querySnapshot = await getDocs(q);
 
     for (const doc of querySnapshot.docs) {
         const existingMeeting = doc.data();
-        const existingMeetingStart = existingMeeting.startTime.toDate();
         const existingMeetingEnd = existingMeeting.endTime.toDate();
 
-        // Standard overlap check: (StartA < EndB) and (EndA > StartB)
-        if (newMeetingStart < existingMeetingEnd && newMeetingEnd > existingMeetingStart) {
+        if (existingMeetingEnd > newMeetingStart) {
             return true; // Conflict found
         }
     }
 
     return false; // No conflict
-});
-
-const suggestAlternativeTimesPrompt = ai.definePrompt({
-  name: 'suggestAlternativeTimesPrompt',
-  tools: [checkMeetingConflict],
-  input: {schema: SuggestAlternativeTimesInputSchema},
-  output: {schema: SuggestAlternativeTimesOutputSchema},
-  prompt: `You are a meeting scheduling assistant. The user wants to schedule a meeting but the desired time slot is unavailable. Consider the meeting duration, attendees, and the specific room requested.
-
-  Desired start time: {{{desiredStartTime}}}
-  Meeting duration: {{{meetingDurationMinutes}}} minutes
-  Attendees: {{#each attendees}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
-  Room ID: {{{roomId}}}
-
-  First, use the checkMeetingConflict tool to check if the desired time slot is available in the specified room for the provided attendees. If there is a conflict, use the checkMeetingConflict tool to find 3 alternative time suggestions that are conflict-free, within the next 24 hours. 
-
-  Return the alternative time suggestions, including the start time, the room ID and the reason for the suggestion. Use the same room if possible. Suggest only conflict-free times.
-  Make sure that the startTime field is a valid ISO date.
-
-  If no alternative times can be found return an empty array.
-  `,config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HATE_SPEECH',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-    ],
-  }
 });
 
 const suggestAlternativeTimesFlow = ai.defineFlow(
@@ -116,8 +82,38 @@ const suggestAlternativeTimesFlow = ai.defineFlow(
     inputSchema: SuggestAlternativeTimesInputSchema,
     outputSchema: SuggestAlternativeTimesOutputSchema,
   },
-  async input => {
-    const {output} = await suggestAlternativeTimesPrompt(input);
-    return output!;
+  async (input) => {
+    const suggestions: z.infer<typeof SuggestAlternativeTimesOutputSchema>['alternativeTimeSuggestions'] = [];
+    
+    // Start looking for slots from the next half-hour mark after the desired time.
+    let nextSlot = startOfHour(addMinutes(new Date(input.desiredStartTime), 30));
+    const now = new Date();
+    if (nextSlot < now) {
+      nextSlot = startOfHour(addMinutes(now, 30));
+    }
+
+    const maxSearchDate = addMinutes(nextSlot, 24 * 60); // Search up to 24 hours ahead
+
+    while (suggestions.length < 3 && nextSlot < maxSearchDate) {
+      const hasConflict = await checkMeetingConflict({
+        startTime: nextSlot.toISOString(),
+        durationMinutes: input.meetingDurationMinutes,
+        roomId: input.roomId,
+        attendees: input.attendees,
+      });
+
+      if (!hasConflict) {
+        suggestions.push({
+          startTime: nextSlot.toISOString(),
+          roomId: input.roomId,
+          reason: 'This time slot is available and conflict-free.',
+        });
+      }
+
+      // Check next 30-minute slot
+      nextSlot = addMinutes(nextSlot, 30);
+    }
+    
+    return { alternativeTimeSuggestions: suggestions };
   }
 );
