@@ -16,7 +16,7 @@ import {
   Check,
   ChevronsUpDown,
 } from "lucide-react";
-import { collection, addDoc, onSnapshot, Timestamp, query } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, Timestamp, query, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
@@ -53,15 +53,12 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import type { Room, Employee } from '@/lib/types';
+import type { Room, Employee, Meeting } from '@/lib/types';
 
-import { conflictFreeSchedule } from "@/ai/flows/conflict-free-schedule";
 import { TimePicker } from './time-picker';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { suggestAlternativeTimes } from '@/ai/flows/alternative-suggestions';
 import { Checkbox } from './ui/checkbox';
 
-const formSchema = z.object({
+const createFormSchema = (meetings: Meeting[]) => z.object({
   title: z.string().min(1, { message: "A title is required." }),
   startTime: z.date({ required_error: "A start time is required." }).refine((date) => {
     return !isBefore(date, startOfMinute(new Date()));
@@ -77,7 +74,29 @@ const formSchema = z.object({
 }).refine(data => data.endTime > data.startTime, {
     message: "End time must be after start time.",
     path: ["endTime"],
+}).superRefine((data, ctx) => {
+    const newBookingStart = data.startTime;
+    const newBookingEnd = data.endTime;
+
+    for (const existingBooking of meetings) {
+        if (existingBooking.room.id !== data.room) continue;
+
+        const existingStart = new Date(existingBooking.startTime);
+        const existingEnd = new Date(existingBooking.endTime);
+        
+        const overlaps = newBookingStart < existingEnd && newBookingEnd > existingStart;
+        
+        if (overlaps) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: `ຫ້ອງປະຊຸມຖືກຈອງແລ້ວໃນເວລານີ້ ${format(existingStart, 'p')} - ${format(existingEnd, 'p')}.`,
+                path: ["startTime"],
+            });
+            break;
+        }
+    }
 });
+
 
 interface MeetingBookingFormProps {
   selectedDateTime: Date | null;
@@ -100,11 +119,12 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const [isLoading, setIsLoading] = useState(false);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
-  const [conflictError, setConflictError] = useState<string | null>(null);
-  const [alternativeSuggestions, setAlternativeSuggestions] = useState<any[]>([]);
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [attendeesSearch, setAttendeesSearch] = useState('');
   const [duration, setDuration] = useState<number>(60);
   const { toast } = useToast();
+
+  const formSchema = createFormSchema(meetings);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -133,9 +153,24 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       setEmployees(employeesData);
     });
 
+    const meetingsQuery = query(collection(db, 'meetings'));
+    const meetingsUnsub = onSnapshot(meetingsQuery, (snapshot) => {
+      const meetingsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          startTime: data.startTime.toDate().toISOString(),
+          endTime: data.endTime.toDate().toISOString(),
+        } as Meeting;
+      });
+      setMeetings(meetingsData);
+    });
+
     return () => {
       roomsUnsub();
       employeesUnsub();
+      meetingsUnsub();
     }
   }, []);
 
@@ -161,21 +196,10 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       form.setValue('endTime', newEndTime, { shouldValidate: true });
     }
   };
-  
-  const handleSuggestionClick = (suggestion: any) => {
-    const newStartTime = new Date(suggestion.startTime);
-    form.setValue('startTime', newStartTime);
-    form.setValue('endTime', addMinutes(newStartTime, duration));
-    form.setValue('room', suggestion.roomId);
-    setConflictError(null);
-    setAlternativeSuggestions([]);
-  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    setConflictError(null);
-    setAlternativeSuggestions([]);
-
+    
     const roomDetails = rooms.find(r => r.id === values.room);
     if (!roomDetails) {
         toast({ variant: 'destructive', title: 'Error', description: 'Selected room not found.' });
@@ -185,41 +209,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     
     const presenterEmployee = employees.find(e => e.email === values.presenter);
     const coordinatorEmployee = employees.find(e => e.email === values.coordinator);
-
-    const allAttendeeEmails = new Set(values.attendees);
-    if (presenterEmployee) allAttendeeEmails.add(presenterEmployee.email);
-    if (coordinatorEmployee) allAttendeeEmails.add(coordinatorEmployee.email);
-
-
+    
     try {
-      const result = await conflictFreeSchedule({
-        meetingSize: allAttendeeEmails.size,
-        meetingType: values.title,
-        preferredSlotStart: values.startTime.toISOString(),
-        preferredSlotEnd: values.endTime.toISOString(),
-        attendees: Array.from(allAttendeeEmails),
-        requiredAmenities: [],
-        roomId: values.room,
-      });
-
-      const isRoomConflict = result.conflictDetails?.toLowerCase().includes('ຫ້ອງປະຊຸມຖືກຈອງແລ້ວ');
-
-      if (isRoomConflict) {
-        setConflictError(result.conflictDetails);
-
-        // Fetch alternative suggestions
-        const suggestionsResult = await suggestAlternativeTimes({
-          meetingDurationMinutes: duration,
-          desiredStartTime: values.startTime.toISOString(),
-          attendees: Array.from(allAttendeeEmails),
-          roomId: values.room,
-        });
-
-        if (suggestionsResult.alternativeTimeSuggestions.length > 0) {
-          setAlternativeSuggestions(suggestionsResult.alternativeTimeSuggestions);
-        }
-
-      } else {
         const meetingData = {
             title: values.title,
             description: values.description,
@@ -241,22 +232,21 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
         
         await addDoc(collection(db, "meetings"), meetingData);
         
-        let toastDescription = `Room ${roomDetails.name} booked from ${format(values.startTime, 'p')} to ${format(values.endTime, 'p')}.`;
-        if (result.conflictDetails) {
-            toastDescription += ` ${result.conflictDetails}`;
-        }
-        
         toast({
           title: "Meeting Booked!",
-          description: toastDescription,
+          description: `Room ${roomDetails.name} booked from ${format(values.startTime, 'p')} to ${format(values.endTime, 'p')}.`,
         });
 
         form.reset();
         onCancel();
-      }
+
     } catch (error: any) {
       console.error("Error booking meeting: ", error);
-      setConflictError(error.message || "An unexpected error occurred while saving the meeting.");
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not book the meeting. Please try again.",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -270,26 +260,6 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        {conflictError && (
-          <Alert variant="destructive">
-            <AlertTitle>ການຈອງຊ້ຳກັນ</AlertTitle>
-            <AlertDescription>
-                {conflictError}
-                {alternativeSuggestions.length > 0 && (
-                    <div className="mt-4">
-                        <h4 className="font-semibold mb-2">Here are some alternative slots:</h4>
-                        <div className="flex flex-wrap gap-2">
-                            {alternativeSuggestions.map((s, i) => (
-                                <Button key={i} variant="outline" size="sm" onClick={() => handleSuggestionClick(s)}>
-                                    {format(new Date(s.startTime), "MMM d, p")} ({rooms.find(r => r.id === s.roomId)?.name})
-                                </Button>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </AlertDescription>
-          </Alert>
-        )}
         <FormField
           control={form.control}
           name="title"
@@ -657,3 +627,5 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
+
+    
