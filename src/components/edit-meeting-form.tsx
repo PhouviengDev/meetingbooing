@@ -54,6 +54,7 @@ import { cn } from "@/lib/utils";
 import type { Room, Employee, Meeting, Person } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
 import { differenceInMinutes } from 'date-fns';
+import { ScrollArea } from './ui/scroll-area';
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "A title is required." }),
@@ -436,6 +437,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                 className="h-9"
                             />
                             <CommandList>
+                              <ScrollArea className="h-48">
                                <CommandEmpty>{showCreateAttendeeOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                <CommandGroup>
                                  {filteredEmployees.map((employee) => (
@@ -472,6 +474,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                     </CommandItem>
                                 )}
                                </CommandGroup>
+                              </ScrollArea>
                            </CommandList>
                         </Command>
                     </PopoverContent>
@@ -504,6 +507,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                 className="h-9"
                             />
                             <CommandList>
+                              <ScrollArea className="h-48">
                                 <CommandEmpty>{showCreatePresenterOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                 <CommandGroup>
                                  {filteredPresenters.map((employee) => (
@@ -540,6 +544,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                     </CommandItem>
                                 )}
                                </CommandGroup>
+                              </ScrollArea>
                            </CommandList>
                           </Command>
                         </PopoverContent>
@@ -570,6 +575,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                 className="h-9"
                             />
                              <CommandList>
+                               <ScrollArea className="h-48">
                                 <CommandEmpty>{showCreateCoordinatorOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                 <CommandGroup>
                                  {filteredCoordinators.map((employee) => (
@@ -606,6 +612,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                     </CommandItem>
                                 )}
                                </CommandGroup>
+                               </ScrollArea>
                               </CommandList>
                           </Command>
                         </PopoverContent>

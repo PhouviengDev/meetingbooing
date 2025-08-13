@@ -53,6 +53,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { Room, Employee, Meeting } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
+import { ScrollArea } from './ui/scroll-area';
 
 const createFormSchema = (meetings: Meeting[]) => z.object({
   title: z.string().min(1, { message: "A title is required." }),
@@ -471,6 +472,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                 className="h-9"
                             />
                             <CommandList>
+                              <ScrollArea className="h-48">
                                <CommandEmpty>{showCreateAttendeeOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                <CommandGroup>
                                  {filteredEmployees.map((employee) => (
@@ -507,6 +509,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                     </CommandItem>
                                 )}
                                </CommandGroup>
+                              </ScrollArea>
                            </CommandList>
                         </Command>
                     </PopoverContent>
@@ -539,6 +542,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                 className="h-9"
                             />
                             <CommandList>
+                              <ScrollArea className="h-48">
                                 <CommandEmpty>{showCreatePresenterOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                 <CommandGroup>
                                  {filteredPresenters.map((employee) => (
@@ -575,6 +579,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                     </CommandItem>
                                 )}
                                </CommandGroup>
+                               </ScrollArea>
                            </CommandList>
                           </Command>
                         </PopoverContent>
@@ -605,6 +610,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                 className="h-9"
                             />
                              <CommandList>
+                                <ScrollArea className="h-48">
                                 <CommandEmpty>{showCreateCoordinatorOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                 <CommandGroup>
                                  {filteredCoordinators.map((employee) => (
@@ -641,6 +647,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                     </CommandItem>
                                 )}
                                </CommandGroup>
+                                </ScrollArea>
                               </CommandList>
                           </Command>
                         </PopoverContent>
