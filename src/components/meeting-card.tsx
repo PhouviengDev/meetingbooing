@@ -64,6 +64,19 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
     ? romanceNumerals[meeting.rank]
     : null;
 
+  const getNames = (people: any) => {
+    if (Array.isArray(people)) {
+      return people.map(p => p.name).join(', ');
+    }
+    if (people && typeof people === 'object' && people.name) {
+      return people.name;
+    }
+    return '';
+  };
+
+  const presenterNames = getNames(meeting.presenter);
+  const coordinatorNames = getNames(meeting.coordinator);
+
 
   return (
     <Card className="overflow-hidden shadow-soft">
@@ -111,11 +124,11 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
                 </div>
                 <div className="flex items-center gap-2">
                     <Mic className="h-4 w-4" />
-                    <span>{meeting.presenter.map(p => p.name).join(', ')}</span>
+                    <span>{presenterNames}</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <UserCog className="h-4 w-4" />
-                    <span>{meeting.coordinator.map(c => c.name).join(', ')}</span>
+                    <span>{coordinatorNames}</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <Users className="h-4 w-4" />
