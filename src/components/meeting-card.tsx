@@ -161,7 +161,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
                         </PopoverTrigger>
                         <PopoverContent className="w-auto">
                             <div className="flex flex-col gap-2">
-                                <h4 className="font-medium leading-none">ລາຍຊື່ຜູ້ເຂົ້າຮ່ວມທັງໝົດ</h4>
+                                <h4 className="font-medium leading-none">ລາຍຊື່ຜູ້ເຂົ້າຮ່ວມທັງໝົດ ({meeting.attendees.length})</h4>
                                 <ol className="list-decimal list-inside text-sm text-muted-foreground">
                                     {meeting.attendees.map((attendee, index) => (
                                         <li key={`${attendee.email}-${index}`}>ທ່ານ {attendee.name}</li>
