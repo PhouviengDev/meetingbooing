@@ -34,7 +34,11 @@ import { ScrollArea } from './ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 
-export default function ManageEmployeesTable() {
+interface ManageEmployeesTableProps {
+    searchTerm: string;
+}
+
+export default function ManageEmployeesTable({ searchTerm }: ManageEmployeesTableProps) {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [selectedEmployee, setSelectedEmployee] = React.useState<Employee | null>(null);
@@ -48,6 +52,11 @@ export default function ManageEmployeesTable() {
     });
     return () => unsubscribe();
   }, []);
+
+  const filteredEmployees = employees.filter(employee =>
+    employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    employee.email.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
 
   const handleDelete = async (employeeId: string) => {
@@ -94,7 +103,7 @@ export default function ManageEmployeesTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {employees.map((employee) => (
+              {filteredEmployees.map((employee) => (
                 <TableRow key={employee.id}>
                   <TableCell>
                     <Avatar>

@@ -7,7 +7,7 @@ import ManageRoomsTable from './manage-rooms-table';
 import ManageEmployeesTable from './manage-employees-table';
 import ManageOrganizersTable from './manage-organizers-table';
 import { Button } from './ui/button';
-import { Plus } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -18,11 +18,13 @@ import {
 import AddRoomForm from './add-room-form';
 import AddEmployeeForm from './add-employee-form';
 import AddOrganizerForm from './add-organizer-form';
+import { Input } from './ui/input';
 
 export default function AdminView() {
   const [isAddRoomDialogOpen, setIsAddRoomDialogOpen] = useState(false);
   const [isAddEmployeeDialogOpen, setIsAddEmployeeDialogOpen] = useState(false);
   const [isAddOrganizerDialogOpen, setIsAddOrganizerDialogOpen] = useState(false);
+  const [employeeSearchTerm, setEmployeeSearchTerm] = useState('');
 
   const handleAddRoomSuccess = () => {
     setIsAddRoomDialogOpen(false);
@@ -73,8 +75,17 @@ export default function AdminView() {
               Add Employee
             </Button>
           </CardHeader>
-          <CardContent>
-            <ManageEmployeesTable />
+          <CardContent className="space-y-4">
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input 
+                    placeholder="Filter by name or email..." 
+                    className="pl-10" 
+                    value={employeeSearchTerm}
+                    onChange={(e) => setEmployeeSearchTerm(e.target.value)}
+                />
+            </div>
+            <ManageEmployeesTable searchTerm={employeeSearchTerm} />
           </CardContent>
         </Card>
         
