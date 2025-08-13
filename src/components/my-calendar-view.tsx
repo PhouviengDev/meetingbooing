@@ -14,8 +14,10 @@ import {
   getMinutes,
   differenceInMinutes,
   addMinutes,
+  isBefore,
+  startOfMinute,
 } from 'date-fns';
-import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Ban } from 'lucide-react';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
@@ -25,6 +27,7 @@ import type { Room, Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 import { Badge } from './ui/badge';
+import { useToast } from '@/hooks/use-toast';
 
 
 interface MyCalendarViewProps {
@@ -40,6 +43,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState('All');
   const [unsubscribe, setUnsubscribe] = useState<() => void>(() => () => {});
+  const { toast } = useToast();
   
   const timelineRef = useRef<HTMLDivElement>(null);
 
@@ -159,12 +163,26 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     return Math.max(1, Math.ceil(durationInMinutes / 30));
   }
 
+  const checkAndHandleSlotClick = (newDate: Date, roomId?: string) => {
+     if (isBefore(newDate, startOfMinute(new Date()))) {
+        toast({
+            variant: "destructive",
+            title: "Invalid Time",
+            description: "Cannot book a meeting in the past.",
+        });
+        return;
+    }
+    if (onSlotClick) {
+        onSlotClick(newDate, roomId);
+    }
+  }
+
   const handleTimeSlotClick = (room: Room, time: string) => {
     if (onSlotClick && !getMeetingForSlot(room, time)) {
       const hour = parseInt(time.split(':')[0]);
       const minute = parseInt(time.split(':')[1] || '0');
       const newDate = setMinutes(setHours(selectedDate, hour), minute);
-      onSlotClick(newDate, room.id);
+      checkAndHandleSlotClick(newDate, room.id);
     }
   };
 
@@ -173,7 +191,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
       const hour = parseInt(time.split(':')[0]);
       const minute = parseInt(time.split(':')[1] || '0');
       const newDate = setMinutes(setHours(selectedDate, hour), minute);
-      onSlotClick(newDate); // No specific room ID for 'All'
+      checkAndHandleSlotClick(newDate);
     }
   };
 
@@ -253,13 +271,15 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                 timeSlots.flatMap((time, timeIndex) => 
                   activeFilter !== 'All' ?
                   (filteredRooms.map((room, roomIndex) => {
+                    const slotDateTime = setMinutes(setHours(selectedDate, parseInt(time.split(':')[0])), parseInt(time.split(':')[1]));
+                    const isPast = isBefore(slotDateTime, startOfMinute(new Date()));
                     const { isStart, meeting } = getMeetingDisplayInfo(room, time);
                     const meetingInSlot = getMeetingForSlot(room, time);
 
                     if (meetingInSlot && !isStart) return null;
                     
                     const durationInSlots = isStart && meetingInSlot ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
-                    const isClickable = !meetingInSlot;
+                    const isClickable = !meetingInSlot && !isPast;
 
                     const gridRowStart = timeIndex + 1;
                     const gridColumnStart = roomIndex + 1;
@@ -270,7 +290,8 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                         className={cn(
                           "border-r border-t relative p-1 min-h-[4rem]",
                           isClickable && "cursor-pointer hover:bg-accent group",
-                          !isClickable && "bg-primary/10"
+                          !isClickable && !meetingInSlot && "bg-muted/50 cursor-not-allowed",
+                          !isClickable && meetingInSlot && "bg-primary/10"
                         )}
                         onClick={() => handleTimeSlotClick(room, time)}
                         style={{ 
@@ -289,6 +310,10 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                           <div className="flex items-center text-sm text-muted-foreground h-full justify-center">
                               <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
                           </div>
+                        ) : isPast ? (
+                            <div className="flex items-center text-sm text-muted-foreground/50 h-full justify-center">
+                              <Ban className="w-4 h-4 ml-auto"/>
+                          </div>
                         ) : null}
                       </div>
                     )
@@ -296,6 +321,8 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                   :
                   (
                     (() => {
+                        const slotDateTime = setMinutes(setHours(selectedDate, parseInt(time.split(':')[0])), parseInt(time.split(':')[1]));
+                        const isPast = isBefore(slotDateTime, startOfMinute(new Date()));
                         const availableRooms = rooms.filter(room => !getMeetingForSlot(room, time));
                         const bookedMeetings = meetings.filter(meeting => {
                              const meetingStartTime = new Date(meeting.startTime);
@@ -307,7 +334,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                         });
                         
                         return (
-                          <div key={time} className="border-t cursor-pointer hover:bg-accent group p-2 flex items-center flex-wrap gap-2 min-h-[4rem]" onClick={() => handleAllSlotClick(time)}>
+                          <div key={time} className={cn("border-t group p-2 flex items-center flex-wrap gap-2 min-h-[4rem]", isPast ? 'bg-muted/50 cursor-not-allowed' : 'cursor-pointer hover:bg-accent')} onClick={() => !isPast && handleAllSlotClick(time)}>
                               {availableRooms.map(room => (
                                 <Badge key={room.id} variant="outline" className="bg-green-100 text-green-800 border-green-300">{room.name}</Badge>
                               ))}
@@ -341,5 +368,6 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
+
 
 
