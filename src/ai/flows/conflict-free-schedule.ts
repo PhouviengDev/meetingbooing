@@ -95,5 +95,3 @@ const conflictFreeScheduleFlow = ai.defineFlow(
 export async function conflictFreeSchedule(input: ConflictFreeScheduleInput): Promise<ConflictFreeScheduleOutput> {
   return conflictFreeScheduleFlow(input);
 }
-
-    

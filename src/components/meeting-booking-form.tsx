@@ -16,7 +16,7 @@ import {
   Check,
   ChevronsUpDown,
 } from "lucide-react";
-import { collection, addDoc, onSnapshot, Timestamp, query, getDocs } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, Timestamp, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
@@ -627,5 +627,3 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
-
-    
