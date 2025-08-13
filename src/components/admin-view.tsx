@@ -19,6 +19,7 @@ import AddRoomForm from './add-room-form';
 import AddEmployeeForm from './add-employee-form';
 import AddOrganizerForm from './add-organizer-form';
 import { Input } from './ui/input';
+import ManageAdminsTable from './manage-admins-table';
 
 export default function AdminView() {
   const [isAddRoomDialogOpen, setIsAddRoomDialogOpen] = useState(false);
@@ -105,6 +106,18 @@ export default function AdminView() {
           <CardContent>
             <ManageOrganizersTable />
           </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Manage Admins</CardTitle>
+                <CardDescription>
+                    This table shows all organizers with "active" status, who are considered admins.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ManageAdminsTable />
+            </CardContent>
         </Card>
       </div>
 
