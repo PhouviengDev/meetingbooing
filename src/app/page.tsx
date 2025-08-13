@@ -167,14 +167,14 @@ function AppSidebar({
       <SidebarFooter className="p-4 flex-col gap-4">
         {!isMobile && (
           user ? (
-            <div className="flex items-center gap-2">
+            <div className={cn("flex items-center", state === 'expanded' ? "gap-2" : "justify-center")}>
               <Avatar className="size-8">
                 <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
                 <AvatarFallback className="bg-primary text-primary-foreground">
                   {user.displayName?.charAt(0) || 'U'}
                 </AvatarFallback>
               </Avatar>
-              <div className={cn("flex flex-col text-sm transition-opacity", state === "collapsed" ? "opacity-0" : "opacity-100")}>
+              <div className={cn("flex flex-col text-sm transition-opacity", state === "collapsed" ? "w-0 opacity-0" : "opacity-100")}>
                 <span className="font-semibold">{user.displayName}</span>
                 <span className="text-muted-foreground">{isAdmin ? 'Administrator' : 'Meeting Organizer'}</span>
               </div>
@@ -289,7 +289,7 @@ export default function Home() {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="max-h-[90svh] w-[95vw] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold">Edit Meeting</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">ແກ້ໄຂຂໍ້ມູນກອງປະຊຸມ</DialogTitle>
           </DialogHeader>
           <div className="pt-2 pb-4">
             {selectedMeeting && (
