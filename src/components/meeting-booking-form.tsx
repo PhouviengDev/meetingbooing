@@ -15,6 +15,7 @@ import {
   List,
   Check,
   ChevronsUpDown,
+  PlusCircle,
 } from "lucide-react";
 import { collection, addDoc, onSnapshot, Timestamp, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -202,9 +203,32 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const mapEmailsToPeople = (emails: string[]) => {
       return emails.map(email => {
           const employee = employees.find(e => e.email === email);
-          return { name: employee?.name || email, email: email, avatarUrl: employee?.avatarUrl || '' };
+          return { name: employee?.name || email.split('@')[0], email: email, avatarUrl: employee?.avatarUrl || '' };
       })
   }
+
+  const handleCreateAttendee = async (attendeeName: string, fieldName: "attendees" | "presenters" | "coordinators") => {
+    const newAttendeeEmail = `${attendeeName.toLowerCase().replace(/\s+/g, '.')}@cs-com.la`;
+    const newAttendeeData = { name: attendeeName, email: newAttendeeEmail, avatarUrl: '' };
+    try {
+        await addDoc(collection(db, "employees"), newAttendeeData);
+        const currentValues = form.getValues(fieldName) || [];
+        form.setValue(fieldName, [...currentValues, newAttendeeEmail]);
+        if (fieldName === 'attendees') setAttendeesSearch("");
+        if (fieldName === 'presenters') setPresentersSearch("");
+        if (fieldName === 'coordinators') setCoordinatorsSearch("");
+        toast({
+            title: "Attendee Created",
+            description: `${attendeeName} has been added and selected.`,
+        });
+    } catch (e) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: `Failed to create attendee.`,
+        });
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -269,6 +293,10 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     employee.name.toLowerCase().includes(coordinatorsSearch.toLowerCase()) ||
     employee.email.toLowerCase().includes(coordinatorsSearch.toLowerCase())
   );
+  
+  const showCreateAttendeeOption = attendeesSearch && !employees.some(emp => emp.name.toLowerCase() === attendeesSearch.toLowerCase());
+  const showCreatePresenterOption = presentersSearch && !employees.some(emp => emp.name.toLowerCase() === presentersSearch.toLowerCase());
+  const showCreateCoordinatorOption = coordinatorsSearch && !employees.some(emp => emp.name.toLowerCase() === coordinatorsSearch.toLowerCase());
 
   return (
     <Form {...form}>
@@ -462,7 +490,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                 className="h-9"
                             />
                             <CommandList>
-                               <CommandEmpty>No results found.</CommandEmpty>
+                               <CommandEmpty>{showCreateAttendeeOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                <CommandGroup>
                                  {filteredEmployees.map((employee) => (
                                     <CommandItem
@@ -488,6 +516,15 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                         <span>{employee.name}</span>
                                     </CommandItem>
                                 ))}
+                                {showCreateAttendeeOption && (
+                                    <CommandItem
+                                        onSelect={() => handleCreateAttendee(attendeesSearch, "attendees")}
+                                        className="text-primary"
+                                    >
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Create and select "{attendeesSearch}"
+                                    </CommandItem>
+                                )}
                                </CommandGroup>
                            </CommandList>
                         </Command>
@@ -521,7 +558,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                 className="h-9"
                             />
                             <CommandList>
-                                <CommandEmpty>No results found.</CommandEmpty>
+                                <CommandEmpty>{showCreatePresenterOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                 <CommandGroup>
                                  {filteredPresenters.map((employee) => (
                                     <CommandItem
@@ -547,6 +584,15 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                         <span>{employee.name}</span>
                                     </CommandItem>
                                 ))}
+                                {showCreatePresenterOption && (
+                                    <CommandItem
+                                        onSelect={() => handleCreateAttendee(presentersSearch, "presenters")}
+                                        className="text-primary"
+                                    >
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Create and select "{presentersSearch}"
+                                    </CommandItem>
+                                )}
                                </CommandGroup>
                            </CommandList>
                           </Command>
@@ -578,7 +624,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                 className="h-9"
                             />
                              <CommandList>
-                                <CommandEmpty>No results found.</CommandEmpty>
+                                <CommandEmpty>{showCreateCoordinatorOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                 <CommandGroup>
                                  {filteredCoordinators.map((employee) => (
                                     <CommandItem
@@ -604,6 +650,15 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                         <span>{employee.name}</span>
                                     </CommandItem>
                                 ))}
+                                {showCreateCoordinatorOption && (
+                                    <CommandItem
+                                        onSelect={() => handleCreateAttendee(coordinatorsSearch, "coordinators")}
+                                        className="text-primary"
+                                    >
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Create and select "{coordinatorsSearch}"
+                                    </CommandItem>
+                                )}
                                </CommandGroup>
                               </CommandList>
                           </Command>
@@ -647,3 +702,5 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   );
 }
 
+
+    
