@@ -25,6 +25,7 @@ import { db } from '@/lib/firebase';
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours, subDays } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import type { Meeting } from '@/lib/types';
 
 function StatCard({
   title,
@@ -67,7 +68,11 @@ const timeOfDayOptions = [
     { value: 'evening', label: 'ຕອນບ່າຍ' },
 ]
 
-export default function MeetingDashboard() {
+interface MeetingDashboardProps {
+  onEditMeeting: (meeting: Meeting) => void;
+}
+
+export default function MeetingDashboard({ onEditMeeting }: MeetingDashboardProps) {
   const [todaysMeetingsCount, setTodaysMeetingsCount] = useState(0);
   const [thisWeekMeetingsCount, setThisWeekMeetingsCount] = useState(0);
   const [upcomingMeetingsCount, setUpcomingMeetingsCount] = useState(0);
@@ -210,13 +215,13 @@ export default function MeetingDashboard() {
             </TabsTrigger>
           </TabsList>
            <TabsContent value="yesterday">
-            <MeetingList day="yesterday" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} />
+            <MeetingList day="yesterday" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} />
           </TabsContent>
           <TabsContent value="today">
-            <MeetingList day="today" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} />
+            <MeetingList day="today" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} />
           </TabsContent>
           <TabsContent value="tomorrow">
-            <MeetingList day="tomorrow" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} />
+            <MeetingList day="tomorrow" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} />
           </TabsContent>
         </Tabs>
       </div>

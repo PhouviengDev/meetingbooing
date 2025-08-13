@@ -52,6 +52,8 @@ import MyCalendarView from '@/components/my-calendar-view';
 import { useAuth } from '@/context/auth-context';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import type { Meeting } from '@/lib/types';
+import EditMeetingForm from '@/components/edit-meeting-form';
 
 
 function AppSidebar({
@@ -207,7 +209,9 @@ function AppSidebar({
 
 export default function Home() {
   const [currentView, setCurrentView] = useState('dashboard');
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isBookDialogOpen, setIsBookDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedMeeting, setSelectedMeeting] = useState<Meeting | null>(null);
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const isMobile = useIsMobile();
@@ -215,25 +219,32 @@ export default function Home() {
   const handleBookMeetingClick = () => {
     setSelectedDateTime(new Date()); // Default to now if opened from header
     setSelectedRoomId(null);
-    setIsDialogOpen(true);
+    setIsBookDialogOpen(true);
+  };
+  
+  const handleEditMeetingClick = (meeting: Meeting) => {
+    setSelectedMeeting(meeting);
+    setIsEditDialogOpen(true);
   };
 
   const handleSlotClick = (date: Date, roomId?: string) => {
     setSelectedDateTime(date);
     setSelectedRoomId(roomId || null);
-    setIsDialogOpen(true);
+    setIsBookDialogOpen(true);
   };
 
-  const closeDialog = () => {
-    setIsDialogOpen(false);
-    setSelectedDateTime(null); // Reset after closing
+  const closeDialogs = () => {
+    setIsBookDialogOpen(false);
+    setIsEditDialogOpen(false);
+    setSelectedDateTime(null); 
     setSelectedRoomId(null);
+    setSelectedMeeting(null);
   }
 
   const renderView = () => {
     switch(currentView) {
       case 'dashboard':
-        return <MeetingDashboard />;
+        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} />;
       case 'my-calendar':
         return <MyCalendarView onSlotClick={handleSlotClick} />;
       case 'rooms':
@@ -241,7 +252,7 @@ export default function Home() {
       case 'admin':
         return <AdminView />;
       default:
-        return <MeetingDashboard />;
+        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} />;
     }
   }
 
@@ -262,13 +273,26 @@ export default function Home() {
           <span className="sr-only">Create Meeting</span>
         </Button>
       </SidebarInset>
-       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+       <Dialog open={isBookDialogOpen} onOpenChange={setIsBookDialogOpen}>
         <DialogContent className="max-h-[90svh] w-[95vw] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">ຈອງຫ້ອງປະຊຸມ</DialogTitle>
           </DialogHeader>
           <div className="pt-2 pb-4">
-            <MeetingBookingForm selectedDateTime={selectedDateTime} selectedRoomId={selectedRoomId} onCancel={closeDialog} />
+            <MeetingBookingForm selectedDateTime={selectedDateTime} selectedRoomId={selectedRoomId} onCancel={closeDialogs} />
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="max-h-[90svh] w-[95vw] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold">Edit Meeting</DialogTitle>
+          </DialogHeader>
+          <div className="pt-2 pb-4">
+            {selectedMeeting && (
+              <EditMeetingForm meeting={selectedMeeting} onCancel={closeDialogs} onSuccess={closeDialogs} />
+            )}
           </div>
         </DialogContent>
       </Dialog>

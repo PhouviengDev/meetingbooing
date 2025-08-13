@@ -20,9 +20,10 @@ interface MeetingListProps {
   day: 'yesterday' | 'today' | 'tomorrow';
   meetingTypeFilter: string;
   timeOfDayFilter: string;
+  onEdit: (meeting: Meeting) => void;
 }
 
-export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }: MeetingListProps) {
+export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, onEdit }: MeetingListProps) {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -144,7 +145,7 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter }:
             } else {
               typeCounter++;
             }
-          return <MeetingCard key={meeting.id} meeting={meeting} index={typeCounter} />
+          return <MeetingCard key={meeting.id} meeting={meeting} index={typeCounter} onEdit={onEdit} />
         })
       ) : (
         <p className="text-center text-muted-foreground py-8">

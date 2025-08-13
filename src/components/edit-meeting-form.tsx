@@ -1,0 +1,649 @@
+
+"use client";
+
+import { useState, useEffect } from 'react';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { format, parse, addMinutes as addMinutesDateFns } from "date-fns";
+import {
+  Calendar as CalendarIcon,
+  Users,
+  MapPin,
+  Loader2,
+  List,
+  PlusCircle,
+} from "lucide-react";
+import { collection, doc, updateDoc, onSnapshot, Timestamp, query, addDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Calendar } from "@/components/ui/calendar";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import type { Room, Employee, Meeting, Person } from '@/lib/types';
+import { Checkbox } from './ui/checkbox';
+import { differenceInMinutes } from 'date-fns';
+
+const formSchema = z.object({
+  title: z.string().min(1, { message: "A title is required." }),
+  date: z.date({ required_error: "A date is required." }),
+  startTime: z.string().min(1, "Start time is required."),
+  duration: z.coerce.number().min(1, "Duration is required."),
+  endTime: z.string().min(1, "End time is required."),
+  description: z.string().optional(),
+  room: z.string().min(1, { message: "A room is required." }),
+  presenters: z.array(z.string()).min(1, { message: "At least one presenter is required." }),
+  coordinators: z.array(z.string()).min(1, { message: "At least one coordinator is required." }),
+  attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
+}).refine(data => {
+    const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const endDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    return endDateTime > startDateTime;
+}, {
+    message: "End time must be after start time.",
+    path: ["endTime"],
+});
+
+
+interface EditMeetingFormProps {
+  meeting: Meeting;
+  onCancel: () => void;
+  onSuccess: () => void;
+}
+
+export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMeetingFormProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [attendeesSearch, setAttendeesSearch] = useState('');
+  const [presentersSearch, setPresentersSearch] = useState('');
+  const [coordinatorsSearch, setCoordinatorsSearch] = useState('');
+  const { toast } = useToast();
+  
+  const mapPeopleToEmails = (people: Person[] | Person) => {
+    if (Array.isArray(people)) {
+      return people.map(p => p.email);
+    }
+    if (people && typeof people === 'object') {
+        return [people.email]
+    }
+    return [];
+  }
+
+  const startDate = new Date(meeting.startTime);
+  const endDate = new Date(meeting.endTime);
+  const durationInMinutes = differenceInMinutes(endDate, startDate);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: meeting.title,
+      description: meeting.description,
+      attendees: mapPeopleToEmails(meeting.attendees),
+      date: new Date(meeting.startTime),
+      startTime: format(new Date(meeting.startTime), 'HH:mm'),
+      duration: durationInMinutes,
+      endTime: format(new Date(meeting.endTime), 'HH:mm'),
+      presenters: mapPeopleToEmails(meeting.presenter),
+      coordinators: mapPeopleToEmails(meeting.coordinator),
+      room: meeting.room.id
+    },
+  });
+
+  const startTime = form.watch("startTime");
+  const duration = form.watch("duration");
+  const date = form.watch("date");
+
+  useEffect(() => {
+    if (startTime && duration && date) {
+      try {
+        const startDateTime = parse(`${format(date, 'yyyy-MM-dd')} ${startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+        const endDateTime = addMinutesDateFns(startDateTime, duration);
+        form.setValue('endTime', format(endDateTime, 'HH:mm'));
+      } catch (e) {
+        // handle invalid date format during input
+      }
+    }
+  }, [startTime, duration, date, form]);
+
+  useEffect(() => {
+    const roomsQuery = query(collection(db, 'rooms'));
+    const roomsUnsub = onSnapshot(roomsQuery, (snapshot) => {
+      const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
+      setRooms(roomsData);
+    });
+
+    const employeesQuery = query(collection(db, 'employees'));
+    const employeesUnsub = onSnapshot(employeesQuery, (snapshot) => {
+      const employeesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Employee));
+      setEmployees(employeesData);
+    });
+
+    return () => {
+      roomsUnsub();
+      employeesUnsub();
+    }
+  }, []);
+
+
+  const mapEmailsToPeople = (emails: string[]) => {
+      return emails.map(email => {
+          const employee = employees.find(e => e.email === email);
+          return { name: employee?.name || email.split('@')[0], email: email, avatarUrl: employee?.avatarUrl || '' };
+      })
+  }
+
+  const handleCreateAttendee = async (attendeeName: string, fieldName: "attendees" | "presenters" | "coordinators") => {
+    const newAttendeeEmail = `${attendeeName.toLowerCase().replace(/\s+/g, '.')}@cs-com.la`;
+    const newAttendeeData = { name: attendeeName, email: newAttendeeEmail, avatarUrl: '' };
+    try {
+        await addDoc(collection(db, "employees"), newAttendeeData);
+        const currentValues = form.getValues(fieldName) || [];
+        form.setValue(fieldName, [...currentValues, newAttendeeEmail]);
+        if (fieldName === 'attendees') setAttendeesSearch("");
+        if (fieldName === 'presenters') setPresentersSearch("");
+        if (fieldName === 'coordinators') setCoordinatorsSearch("");
+        toast({
+            title: "Attendee Created",
+            description: `${attendeeName} has been added and selected.`,
+        });
+    } catch (e) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: `Failed to create attendee.`,
+        });
+    }
+  };
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    
+    const roomDetails = rooms.find(r => r.id === values.room);
+    if (!roomDetails) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Selected room not found.' });
+        setIsLoading(false);
+        return;
+    }
+
+    const startDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const endDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
+        
+    try {
+        const meetingRef = doc(db, 'meetings', meeting.id);
+        const meetingData = {
+            title: values.title,
+            description: values.description,
+            startTime: Timestamp.fromDate(startDateTime),
+            endTime: Timestamp.fromDate(endDateTime),
+            room: {
+                id: roomDetails.id,
+                name: roomDetails.name,
+                location: roomDetails.location
+            },
+            attendees: mapEmailsToPeople(values.attendees),
+            presenter: mapEmailsToPeople(values.presenters),
+            coordinator: mapEmailsToPeople(values.coordinators),
+        };
+        
+        await updateDoc(meetingRef, meetingData);
+        
+        toast({
+          title: "Meeting Updated!",
+          description: `The meeting details have been successfully updated.`,
+        });
+
+        onSuccess();
+
+    } catch (error: any) {
+      console.error("Error updating meeting: ", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not update the meeting. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  const filteredEmployees = employees.filter(employee => 
+    employee.name.toLowerCase().includes(attendeesSearch.toLowerCase()) ||
+    employee.email.toLowerCase().includes(attendeesSearch.toLowerCase())
+  );
+  
+  const filteredPresenters = employees.filter(employee => 
+    employee.name.toLowerCase().includes(presentersSearch.toLowerCase()) ||
+    employee.email.toLowerCase().includes(presentersSearch.toLowerCase())
+  );
+  
+  const filteredCoordinators = employees.filter(employee => 
+    employee.name.toLowerCase().includes(coordinatorsSearch.toLowerCase()) ||
+    employee.email.toLowerCase().includes(coordinatorsSearch.toLowerCase())
+  );
+  
+  const showCreateAttendeeOption = attendeesSearch && !employees.some(emp => emp.name.toLowerCase() === attendeesSearch.toLowerCase());
+  const showCreatePresenterOption = presentersSearch && !employees.some(emp => emp.name.toLowerCase() === presentersSearch.toLowerCase());
+  const showCreateCoordinatorOption = coordinatorsSearch && !employees.some(emp => emp.name.toLowerCase() === coordinatorsSearch.toLowerCase());
+
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>ປະເພດກອງປະຊຸມ</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <List className="mr-2 h-4 w-4" />
+                    <SelectValue placeholder="ເລືອກປະເພດກອງປະຊຸມ" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="Chairman Committee">ຄະນະປະທານ</SelectItem>
+                  <SelectItem value="Vice Chairman Committee">ຄະນະຮອງປະທານ</SelectItem>
+                  <SelectItem value="Director Committee">ຄະນະຜູ້ອຳນວຍການ</SelectItem>
+                  <SelectItem value="Department and Section Committee">ຄະນະຝ່າຍ ແລະ ຂະແໜງ</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+            control={form.control}
+            name="date"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>ວັນທີ</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant={"outline"}
+                        className={cn(
+                          "w-full pl-3 text-left font-normal",
+                          !field.value && "text-muted-foreground"
+                        )}
+                      >
+                        {field.value ? (
+                          format(field.value, "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={field.value}
+                      onSelect={field.onChange}
+                      disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <FormField
+            control={form.control}
+            name="startTime"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ເວລາເລີ່ມ</FormLabel>
+                <FormControl>
+                  <Input type="time" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="duration"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ໄລຍະເວລາ</FormLabel>
+                 <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={String(field.value)}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select duration" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="15">15 ນາທີ</SelectItem>
+                    <SelectItem value="30">30 ນາທີ</SelectItem>
+                    <SelectItem value="45">45 ນາທີ</SelectItem>
+                    <SelectItem value="60">1 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="90">1.5 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="120">2 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="150">2.5 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="180">3 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="210">3.5 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="240">4 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="480">8 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="540">9 ຊົ່ວໂມງ</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="endTime"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ເວລາສິ້ນສຸດ</FormLabel>
+                <FormControl>
+                  <Input type="time" {...field} readOnly className="bg-muted" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+         <FormField
+            control={form.control}
+            name="room"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ສະຖານທີ</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <MapPin className="mr-2 h-4 w-4" />
+                      <SelectValue placeholder="ເລືອກຫ້ອງປະຊຸມ" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {rooms.map((room) => (
+                      <SelectItem key={room.id} value={room.id}>
+                        {room.name} ({room.location})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+         <FormField
+          control={form.control}
+          name="attendees"
+          render={({ field }) => (
+            <FormItem>
+               <FormLabel>ຜູ້ເຂົ້າຮ່ວມ</FormLabel>
+                <Popover>
+                    <PopoverTrigger asChild>
+                         <Button variant="outline" className="w-full justify-start text-muted-foreground">
+                            <Users className="mr-2 h-4 w-4" />
+                            {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກຜູ້ເຂົ້າຮ່ວມ'}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[300px] p-0">
+                         <Command>
+                            <CommandInput 
+                                placeholder="Search attendees..." 
+                                value={attendeesSearch}
+                                onValueChange={setAttendeesSearch}
+                                className="h-9"
+                            />
+                            <CommandList>
+                               <CommandEmpty>{showCreateAttendeeOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
+                               <CommandGroup>
+                                 {filteredEmployees.map((employee) => (
+                                    <CommandItem
+                                        key={employee.id}
+                                        value={`${employee.name} ${employee.email}`}
+                                        onSelect={() => {
+                                            const newAttendees = field.value.includes(employee.email)
+                                                ? field.value.filter((email) => email !== employee.email)
+                                                : [...field.value, employee.email];
+                                            field.onChange(newAttendees);
+                                        }}
+                                    >
+                                        <Checkbox
+                                            className="mr-2"
+                                            checked={field.value.includes(employee.email)}
+                                            onCheckedChange={(checked) => {
+                                                const newAttendees = checked
+                                                    ? [...field.value, employee.email]
+                                                    : field.value.filter((email) => email !== employee.email);
+                                                return field.onChange(newAttendees);
+                                            }}
+                                        />
+                                        <span>{employee.name}</span>
+                                    </CommandItem>
+                                ))}
+                                {showCreateAttendeeOption && (
+                                    <CommandItem
+                                        onSelect={() => handleCreateAttendee(attendeesSearch, "attendees")}
+                                        className="text-primary"
+                                    >
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Create and select "{attendeesSearch}"
+                                    </CommandItem>
+                                )}
+                               </CommandGroup>
+                           </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
+                <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <FormField
+                control={form.control}
+                name="presenters"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ຜູ້ນຳສະເໜີ</FormLabel>
+                     <Popover>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline" className="w-full justify-start text-muted-foreground">
+                                <Users className="mr-2 h-4 w-4" />
+                                {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກຜູ້ນຳສະເໜີ'}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                          <Command>
+                            <CommandInput 
+                                placeholder="Search presenters..." 
+                                value={presentersSearch}
+                                onValueChange={setPresentersSearch}
+                                className="h-9"
+                            />
+                            <CommandList>
+                                <CommandEmpty>{showCreatePresenterOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
+                                <CommandGroup>
+                                 {filteredPresenters.map((employee) => (
+                                    <CommandItem
+                                        key={employee.id}
+                                        value={`${employee.name} ${employee.email}`}
+                                        onSelect={() => {
+                                            const newValues = field.value.includes(employee.email)
+                                                ? field.value.filter((email) => email !== employee.email)
+                                                : [...field.value, employee.email];
+                                            field.onChange(newValues);
+                                        }}
+                                    >
+                                        <Checkbox
+                                            className="mr-2"
+                                            checked={field.value.includes(employee.email)}
+                                            onCheckedChange={(checked) => {
+                                                const newValues = checked
+                                                    ? [...field.value, employee.email]
+                                                    : field.value.filter((email) => email !== employee.email);
+                                                return field.onChange(newValues);
+                                            }}
+                                        />
+                                        <span>{employee.name}</span>
+                                    </CommandItem>
+                                ))}
+                                {showCreatePresenterOption && (
+                                    <CommandItem
+                                        onSelect={() => handleCreateAttendee(presentersSearch, "presenters")}
+                                        className="text-primary"
+                                    >
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Create and select "{presentersSearch}"
+                                    </CommandItem>
+                                )}
+                               </CommandGroup>
+                           </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="coordinators"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ຜູ້ປະສານງານ</FormLabel>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline" className="w-full justify-start text-muted-foreground">
+                                <Users className="mr-2 h-4 w-4" />
+                                {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກຜູ້ປະສານງານ'}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                          <Command>
+                            <CommandInput 
+                                placeholder="Search coordinators..." 
+                                value={coordinatorsSearch}
+                                onValueChange={setCoordinatorsSearch}
+                                className="h-9"
+                            />
+                             <CommandList>
+                                <CommandEmpty>{showCreateCoordinatorOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
+                                <CommandGroup>
+                                 {filteredCoordinators.map((employee) => (
+                                    <CommandItem
+                                        key={employee.id}
+                                        value={`${employee.name} ${employee.email}`}
+                                        onSelect={() => {
+                                            const newValues = field.value.includes(employee.email)
+                                                ? field.value.filter((email) => email !== employee.email)
+                                                : [...field.value, employee.email];
+                                            field.onChange(newValues);
+                                        }}
+                                    >
+                                        <Checkbox
+                                            className="mr-2"
+                                            checked={field.value.includes(employee.email)}
+                                            onCheckedChange={(checked) => {
+                                                const newValues = checked
+                                                    ? [...field.value, employee.email]
+                                                    : field.value.filter((email) => email !== employee.email);
+                                                return field.onChange(newValues);
+                                            }}
+                                        />
+                                        <span>{employee.name}</span>
+                                    </CommandItem>
+                                ))}
+                                {showCreateCoordinatorOption && (
+                                    <CommandItem
+                                        onSelect={() => handleCreateAttendee(coordinatorsSearch, "coordinators")}
+                                        className="text-primary"
+                                    >
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Create and select "{coordinatorsSearch}"
+                                    </CommandItem>
+                                )}
+                               </CommandGroup>
+                              </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+        </div>
+
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>ລາຍລະອຽດ</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="ອະທິບາຍເນື້ອໃນຂອງກອງປະຊຸມ"
+                  className="resize-none"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="flex justify-end gap-2 pt-4">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            ຍົກເລີກ
+          </Button>
+          <Button type="submit" disabled={isLoading}>
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Save Changes
+          </Button>
+        </div>
+      </form>
+    </Form>
+  );
+}
