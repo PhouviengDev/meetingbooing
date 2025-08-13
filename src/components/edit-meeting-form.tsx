@@ -425,7 +425,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                     <PopoverTrigger asChild>
                          <Button variant="outline" className="w-full justify-start text-muted-foreground">
                             <Users className="mr-2 h-4 w-4" />
-                            {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກຜູ້ເຂົ້າຮ່ວມ'}
+                            {field.value?.length > 0 ? `${field.value.length} ຄົນ` : 'ເລືອກຜູ້ເຂົ້າຮ່ວມ'}
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[300px] p-0">
@@ -495,7 +495,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                         <PopoverTrigger asChild>
                             <Button variant="outline" className="w-full justify-start text-muted-foreground">
                                 <Users className="mr-2 h-4 w-4" />
-                                {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກຜູ້ນຳສະເໜີ'}
+                                {field.value?.length > 0 ? `${field.value.length} ຄົນ` : 'ເລືອກຜູ້ນຳສະເໜີ'}
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
@@ -563,7 +563,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                         <PopoverTrigger asChild>
                             <Button variant="outline" className="w-full justify-start text-muted-foreground">
                                 <Users className="mr-2 h-4 w-4" />
-                                {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກຜູ້ປະສານງານ'}
+                                {field.value?.length > 0 ? `${field.value.length} ຄົນ` : 'ເລືອກຜູ້ປະສານງານ'}
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
@@ -575,7 +575,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                 className="h-9"
                             />
                              <CommandList>
-                               <ScrollArea className="h-48">
+                                <ScrollArea className="h-48">
                                 <CommandEmpty>{showCreateCoordinatorOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                 <CommandGroup>
                                  {filteredCoordinators.map((employee) => (
