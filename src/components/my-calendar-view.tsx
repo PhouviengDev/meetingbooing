@@ -167,8 +167,8 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
      if (isBefore(newDate, startOfMinute(new Date()))) {
         toast({
             variant: "destructive",
-            title: "Invalid Time",
-            description: "Cannot book a meeting in the past.",
+            title: "ເວລາບໍ່ຖືກຕ້ອງ",
+            description: "ບໍ່ສາມາດຈອງຫ້ອງປະຊຸມໃນເວລາທີ່ຜ່ານໄປແລ້ວ.",
         });
         return;
     }
