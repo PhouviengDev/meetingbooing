@@ -32,6 +32,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -97,6 +98,7 @@ function AppSidebar({
       collapsible="icon"
       className="border-r"
     >
+      <SidebarRail />
       <SidebarHeader className="p-4 flex items-center justify-between">
         <Link href="/" className={cn("flex items-center gap-4", state === "collapsed" && "gap-0")}>
             <Avatar className={cn("transition-all duration-300", state === "collapsed" ? "h-8 w-8" : "h-12 w-12")}>
@@ -108,14 +110,6 @@ function AppSidebar({
           </Avatar>
           <h1 className={cn("text-xl font-bold text-foreground transition-opacity duration-200", state === "collapsed" ? "w-0 opacity-0" : "opacity-100")}>CSE Meeting</h1>
         </Link>
-         <Button
-            variant="ghost"
-            size="icon"
-            className={cn("transition-transform", state === "collapsed" ? "w-8 h-8" : "w-auto")}
-            onClick={toggleSidebar}
-          >
-            <PanelLeft className={cn("transition-transform", state === "collapsed" && "rotate-180")} />
-          </Button>
       </SidebarHeader>
 
       <SidebarContent className="p-2">
