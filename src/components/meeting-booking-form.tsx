@@ -382,7 +382,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             render={({ field }) => (
               <FormItem>
                 <FormLabel>ໄລຍະເວລາ</FormLabel>
-                 <Select onValueChange={field.onChange} defaultValue={String(field.value)}>
+                 <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={String(field.value)}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select duration" />
@@ -396,6 +396,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                     <SelectItem value="90">1.5 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="120">2 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="240">4 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="480">8 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="540">9 ຊົ່ວໂມງ</SelectItem>
                   </SelectContent>
                 </Select>
@@ -678,3 +679,5 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
+
+    
