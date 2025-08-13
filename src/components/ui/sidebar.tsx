@@ -4,7 +4,7 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { VariantProps, cva } from "class-variance-authority"
-import { PanelLeft, PanelRight, PanelLeftOpen, PanelRightOpen } from "lucide-react"
+import { PanelLeft } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
@@ -306,7 +306,7 @@ const SidebarRail = React.forwardRef<
           onClick={toggleSidebar}
           title="Toggle Sidebar"
           className={cn(
-            "absolute z-20 hidden -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[1px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
+            "absolute z-20 hidden items-center justify-center -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[1px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
             "size-7 top-14 rounded-full border bg-background shadow-sm hover:bg-accent",
             "group-data-[side=left]:left-full",
             "group-data-[side=right]:right-full",
@@ -317,20 +317,12 @@ const SidebarRail = React.forwardRef<
           {children ? (
             children
           ) : (
-            <>
-              <PanelLeftOpen
-                className={cn(
-                  "size-4 shrink-0 transition-transform ease-in-out",
-                  state === "collapsed" && "rotate-180"
-                )}
-              />
-              <PanelRightOpen
-                className={cn(
-                  "size-4 shrink-0 absolute transition-transform ease-in-out",
-                  state !== "collapsed" && "rotate-180"
-                )}
-              />
-            </>
+            <PanelLeft
+              className={cn(
+                "size-4 shrink-0 transition-transform ease-in-out",
+                state === "collapsed" && "rotate-180"
+              )}
+            />
           )}
         </button>
       </TooltipTrigger>
