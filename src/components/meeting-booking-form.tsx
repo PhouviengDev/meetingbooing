@@ -59,6 +59,7 @@ import { conflictFreeSchedule } from "@/ai/flows/conflict-free-schedule";
 import { TimePicker } from './time-picker';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { suggestAlternativeTimes } from '@/ai/flows/alternative-suggestions';
+import { Checkbox } from './ui/checkbox';
 
 const formSchema = z.object({
   title: z.string().min(1, { message: "A title is required." }),
@@ -181,11 +182,14 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
         setIsLoading(false);
         return;
     }
+    
+    const presenterEmployee = employees.find(e => e.email === values.presenter);
+    const coordinatorEmployee = employees.find(e => e.email === values.coordinator);
 
-    // Add presenter and coordinator to attendees list if not already present
     const allAttendeeEmails = new Set(values.attendees);
-    if (values.presenter) allAttendeeEmails.add(values.presenter);
-    if (values.coordinator) allAttendeeEmails.add(values.coordinator);
+    if (presenterEmployee) allAttendeeEmails.add(presenterEmployee.email);
+    if (coordinatorEmployee) allAttendeeEmails.add(coordinatorEmployee.email);
+
 
     try {
       const result = await conflictFreeSchedule({
@@ -198,7 +202,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
         roomId: values.room,
       });
 
-      const isRoomConflict = result.conflictDetails?.toLowerCase().includes('room is already booked');
+      const isRoomConflict = result.conflictDetails?.toLowerCase().includes('ຫ້ອງປະຊຸມຖືກຈອງແລ້ວ');
 
       if (isRoomConflict) {
         setConflictError(result.conflictDetails);
@@ -226,12 +230,12 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                 name: roomDetails.name,
                 location: roomDetails.location
             },
-            attendees: Array.from(allAttendeeEmails).map(email => {
+            attendees: values.attendees.map(email => {
                 const employee = employees.find(e => e.email === email);
                 return { name: employee?.name || email, email: email, avatarUrl: employee?.avatarUrl || '' };
             }),
-            presenter: { name: employees.find(e => e.email === values.presenter)?.name || values.presenter, email: values.presenter },
-            coordinator: { name: employees.find(e => e.email === values.coordinator)?.name || values.coordinator, email: values.coordinator },
+            presenter: { name: presenterEmployee?.name || values.presenter, email: values.presenter },
+            coordinator: { name: coordinatorEmployee?.name || values.coordinator, email: values.coordinator },
             createdAt: Timestamp.now()
         };
         
@@ -268,7 +272,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         {conflictError && (
           <Alert variant="destructive">
-            <AlertTitle>Booking Conflict</AlertTitle>
+            <AlertTitle>ການຈອງຊ້ຳກັນ</AlertTitle>
             <AlertDescription>
                 {conflictError}
                 {alternativeSuggestions.length > 0 && (
@@ -488,11 +492,16 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                             field.onChange(newAttendees);
                                         }}
                                     >
-                                        <div className={cn("mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
-                                            field.value.includes(employee.email) ? "bg-primary text-primary-foreground" : "opacity-50 [&_svg]:invisible"
-                                        )}>
-                                            <Check className={cn("h-4 w-4")} />
-                                        </div>
+                                        <Checkbox
+                                            className="mr-2"
+                                            checked={field.value.includes(employee.email)}
+                                            onCheckedChange={(checked) => {
+                                                const newAttendees = checked
+                                                    ? [...field.value, employee.email]
+                                                    : field.value.filter((email) => email !== employee.email);
+                                                return field.onChange(newAttendees);
+                                            }}
+                                        />
                                         <span>{employee.name}</span>
                                     </CommandItem>
                                 ))}
@@ -648,5 +657,3 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
-
-    

@@ -73,7 +73,7 @@ const checkRoomAvailability = ai.defineTool(
              const conflictingTime = `${formatter.format(existingMeeting.startTime.toDate())} - ${formatter.format(existingMeeting.endTime.toDate())}`;
             return {
               isAvailable: false,
-              conflictDetails: `Room is already booked from ${conflictingTime}.`,
+              conflictDetails: `ຫ້ອງປະຊຸມຖືກຈອງແລ້ວໃນເວລານີ້ ${conflictingTime}.`,
             };
         }
     }
