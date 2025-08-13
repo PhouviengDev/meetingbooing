@@ -140,7 +140,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
                                     {displayedAttendees.map((attendee, index) => (
                                     <Tooltip key={index}>
                                         <TooltipTrigger asChild>
-                                            <Avatar className="h-6 w-6 border-2 border-card">
+                                            <Avatar className="h-9 w-9 border-2 border-card">
                                             <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
                                             <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
                                             </Avatar>
@@ -152,7 +152,7 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
                                     ))}
                                 </TooltipProvider>
                                 {remainingAttendees > 0 && (
-                                    <Avatar className="h-6 w-6 border-2 border-card">
+                                    <Avatar className="h-9 w-9 border-2 border-card">
                                     <AvatarFallback>+{remainingAttendees}</AvatarFallback>
                                     </Avatar>
                                 )}
