@@ -62,35 +62,28 @@ import { cn } from '@/lib/utils';
 function AppSidebar({
   currentView,
   setCurrentView,
+  userRole,
 }: {
   currentView: string;
   setCurrentView: (view: string) => void;
+  userRole: string;
 }) {
   const { setOpenMobile, state, toggleSidebar } = useSidebar();
   const { user, signInWithGoogle, signOut } = useAuth();
   const isMobile = useIsMobile();
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    if (user?.email) {
-      const q = query(
-        collection(db, 'organizers'),
-        where('email', '==', user.email),
-        where('status', '==', 'active')
-      );
-      const unsubscribe = onSnapshot(q, (snapshot) => {
-        setIsAdmin(!snapshot.empty);
-      });
-      return () => unsubscribe();
-    } else {
-      setIsAdmin(false);
-    }
-  }, [user]);
-
+  
   const handleMenuClick = (view: string) => {
     setCurrentView(view);
     setOpenMobile(false);
   };
+  
+  const roleName = {
+      admin: 'Administrator',
+      organizer: 'Meeting Organizer',
+      reporter: 'Reporter',
+      user: 'User',
+  }[userRole] || 'User';
+
 
   return (
     <Sidebar
@@ -126,6 +119,7 @@ function AppSidebar({
               Dashboard
             </SidebarMenuButton>
           </SidebarMenuItem>
+          {(userRole === 'organizer' || userRole === 'reporter' || userRole === 'admin') && (
            <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="My Calendar"
@@ -137,6 +131,8 @@ function AppSidebar({
               My Calendar
             </SidebarMenuButton>
           </SidebarMenuItem>
+          )}
+          {(userRole === 'reporter' || userRole === 'admin') && (
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Meeting Room"
@@ -148,7 +144,8 @@ function AppSidebar({
               Meeting Room
             </SidebarMenuButton>
           </SidebarMenuItem>
-          {isAdmin && (
+          )}
+          {userRole === 'admin' && (
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip="Admin"
@@ -176,7 +173,7 @@ function AppSidebar({
               </Avatar>
               <div className={cn("flex flex-col text-sm transition-opacity", state === "collapsed" ? "w-0 opacity-0" : "opacity-100")}>
                 <span className="font-semibold">{user.displayName}</span>
-                <span className="text-muted-foreground">{isAdmin ? 'Administrator' : 'Meeting Organizer'}</span>
+                <span className="text-muted-foreground">{roleName}</span>
               </div>
               <Button variant="ghost" size="icon" className="ml-auto" onClick={signOut}>
                 <LogOut />
@@ -200,7 +197,7 @@ function AppSidebar({
               </Avatar>
               <div className="flex flex-col text-sm">
                 <span className="font-semibold">{user.displayName}</span>
-                <span className="text-muted-foreground">{isAdmin ? 'Administrator' : 'Meeting Organizer'}</span>
+                <span className="text-muted-foreground">{roleName}</span>
               </div>
             </div>
         )}
@@ -210,13 +207,47 @@ function AppSidebar({
 }
 
 export default function Home() {
+  const { user } = useAuth();
   const [currentView, setCurrentView] = useState('dashboard');
   const [isBookDialogOpen, setIsBookDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<Meeting | null>(null);
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState('user');
   const isMobile = useIsMobile();
+
+  useEffect(() => {
+    if (!user?.email) {
+      setUserRole('user');
+      return;
+    }
+
+    const collections = ['admins', 'reporters', 'organizers'];
+    const roles = ['admin', 'reporter', 'organizer'];
+    let roleFound = false;
+
+    const unsubscribes = collections.map((col, index) => {
+      const q = query(
+        collection(db, col),
+        where('email', '==', user.email),
+        where('status', '==', 'active')
+      );
+
+      return onSnapshot(q, (snapshot) => {
+        if (!snapshot.empty && !roleFound) {
+          setUserRole(roles[index]);
+          roleFound = true;
+        } else if (snapshot.empty && !roleFound && index === collections.length - 1) {
+            setUserRole('user');
+        }
+      });
+    });
+
+    return () => {
+      unsubscribes.forEach(unsub => unsub());
+    };
+  }, [user]);
 
   const handleBookMeetingClick = () => {
     setSelectedDateTime(new Date()); // Default to now if opened from header
@@ -260,12 +291,13 @@ export default function Home() {
 
   return (
     <SidebarProvider>
-      <AppSidebar currentView={currentView} setCurrentView={setCurrentView} />
+      <AppSidebar currentView={currentView} setCurrentView={setCurrentView} userRole={userRole} />
       <SidebarInset className="flex flex-col">
          <Header isMobile={isMobile} />
         <main className="flex-1 overflow-auto p-4 lg:p-6">
           {renderView()}
         </main>
+        {(userRole === 'organizer' || userRole === 'reporter' || userRole === 'admin') && (
          <Button
           onClick={handleBookMeetingClick}
           className="fixed bottom-8 right-8 h-12 w-12 rounded-full shadow-lg"
@@ -274,6 +306,7 @@ export default function Home() {
           <Plus className="h-6 w-6" />
           <span className="sr-only">Create Meeting</span>
         </Button>
+        )}
       </SidebarInset>
        <Dialog open={isBookDialogOpen} onOpenChange={setIsBookDialogOpen}>
         <DialogContent className="max-h-[90svh] w-[95vw] max-w-2xl overflow-y-auto">
@@ -301,3 +334,5 @@ export default function Home() {
     </SidebarProvider>
   );
 }
+
+    
