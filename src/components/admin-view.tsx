@@ -21,12 +21,15 @@ import AddOrganizerForm from './add-organizer-form';
 import { Input } from './ui/input';
 import ManageAdminsTable from './manage-admins-table';
 import AddAdminForm from './add-admin-form';
+import ManageReportersTable from './manage-reporters-table';
+import AddReporterForm from './add-reporter-form';
 
 export default function AdminView() {
   const [isAddRoomDialogOpen, setIsAddRoomDialogOpen] = useState(false);
   const [isAddEmployeeDialogOpen, setIsAddEmployeeDialogOpen] = useState(false);
   const [isAddOrganizerDialogOpen, setIsAddOrganizerDialogOpen] = useState(false);
   const [isAddAdminDialogOpen, setIsAddAdminDialogOpen] = useState(false);
+  const [isAddReporterDialogOpen, setIsAddReporterDialogOpen] = useState(false);
   const [employeeSearchTerm, setEmployeeSearchTerm] = useState('');
 
   const handleAddRoomSuccess = () => {
@@ -43,6 +46,10 @@ export default function AdminView() {
 
   const handleAddAdminSuccess = () => {
     setIsAddAdminDialogOpen(false);
+  };
+
+  const handleAddReporterSuccess = () => {
+    setIsAddReporterDialogOpen(false);
   };
 
 
@@ -132,6 +139,24 @@ export default function AdminView() {
                 <ManageAdminsTable />
             </CardContent>
         </Card>
+
+        <Card>
+            <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <CardTitle>Manage Reports</CardTitle>
+                    <CardDescription>
+                        Here you can view, add, edit, or delete reporters.
+                    </CardDescription>
+                </div>
+                 <Button onClick={() => setIsAddReporterDialogOpen(true)} size="sm" className="w-full md:w-auto">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Reporter
+                </Button>
+            </CardHeader>
+            <CardContent>
+                <ManageReportersTable />
+            </CardContent>
+        </Card>
       </div>
 
       <Dialog open={isAddRoomDialogOpen} onOpenChange={setIsAddRoomDialogOpen}>
@@ -194,6 +219,22 @@ export default function AdminView() {
             <AddAdminForm
               onSuccess={handleAddAdminSuccess}
               onCancel={() => setIsAddAdminDialogOpen(false)}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isAddReporterDialogOpen} onOpenChange={setIsAddReporterDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add a New Reporter</DialogTitle>
+            <DialogDescription>
+              Fill out the details below to add a new reporter.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <AddReporterForm
+              onSuccess={handleAddReporterSuccess}
+              onCancel={() => setIsAddReporterDialogOpen(false)}
             />
           </div>
         </DialogContent>

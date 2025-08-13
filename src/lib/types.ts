@@ -62,3 +62,11 @@ export interface Organizer {
   email: string;
   status: 'active' | 'inactive';
 }
+
+export interface Reporter {
+  id: string;
+  name: string;
+  mobilePhone: string;
+  email: string;
+  status: 'active' | 'inactive';
+}
