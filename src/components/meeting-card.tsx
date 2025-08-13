@@ -13,11 +13,11 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import { Button } from './ui/button';
-import { Badge } from './ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import Countdown from './countdown';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
 
 interface MeetingCardProps {
@@ -131,29 +131,45 @@ export default function MeetingCard({ meeting, index }: MeetingCardProps) {
                     <span>{coordinatorNames}</span>
                 </div>
                  <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4" />
-                    <div className="flex -space-x-2">
-                       <TooltipProvider>
-                        {displayedAttendees.map((attendee, index) => (
-                           <Tooltip key={index}>
-                              <TooltipTrigger asChild>
-                                <Avatar className="h-6 w-6 border-2 border-card transition-transform duration-200 hover:scale-[2] hover:z-10">
-                                  <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
-                                  <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p>{attendee.name}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                        ))}
-                      </TooltipProvider>
-                      {remainingAttendees > 0 && (
-                        <Avatar className="h-6 w-6 border-2 border-card">
-                          <AvatarFallback>+{remainingAttendees}</AvatarFallback>
-                        </Avatar>
-                      )}
-                    </div>
+                     <Popover>
+                        <PopoverTrigger asChild>
+                            <div className="flex items-center gap-2 cursor-pointer">
+                                <Users className="h-4 w-4" />
+                                <div className="flex -space-x-2">
+                                <TooltipProvider>
+                                    {displayedAttendees.map((attendee, index) => (
+                                    <Tooltip key={index}>
+                                        <TooltipTrigger asChild>
+                                            <Avatar className="h-6 w-6 border-2 border-card">
+                                            <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                            <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{attendee.name}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                    ))}
+                                </TooltipProvider>
+                                {remainingAttendees > 0 && (
+                                    <Avatar className="h-6 w-6 border-2 border-card">
+                                    <AvatarFallback>+{remainingAttendees}</AvatarFallback>
+                                    </Avatar>
+                                )}
+                                </div>
+                            </div>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto">
+                            <div className="flex flex-col gap-2">
+                                <h4 className="font-medium leading-none">ລາຍຊື່ຜູ້ເຂົ້າຮ່ວມທັງໝົດ</h4>
+                                <ol className="list-decimal list-inside text-sm text-muted-foreground">
+                                    {meeting.attendees.map((attendee) => (
+                                        <li key={attendee.email}>ທ່ານ {attendee.name}</li>
+                                    ))}
+                                </ol>
+                            </div>
+                        </PopoverContent>
+                    </Popover>
                 </div>
               </div>
             </div>
