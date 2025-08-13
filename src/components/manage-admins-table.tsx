@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { collection, onSnapshot, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import {
   Table,
@@ -20,7 +20,7 @@ export default function ManageAdminsTable() {
   const [admins, setAdmins] = useState<Organizer[]>([]);
 
   useEffect(() => {
-    const q = query(collection(db, 'organizers'), where('status', '==', 'active'));
+    const q = query(collection(db, 'admins'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const adminsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Organizer));
       setAdmins(adminsData);

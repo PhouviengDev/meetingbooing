@@ -20,11 +20,13 @@ import AddEmployeeForm from './add-employee-form';
 import AddOrganizerForm from './add-organizer-form';
 import { Input } from './ui/input';
 import ManageAdminsTable from './manage-admins-table';
+import AddAdminForm from './add-admin-form';
 
 export default function AdminView() {
   const [isAddRoomDialogOpen, setIsAddRoomDialogOpen] = useState(false);
   const [isAddEmployeeDialogOpen, setIsAddEmployeeDialogOpen] = useState(false);
   const [isAddOrganizerDialogOpen, setIsAddOrganizerDialogOpen] = useState(false);
+  const [isAddAdminDialogOpen, setIsAddAdminDialogOpen] = useState(false);
   const [employeeSearchTerm, setEmployeeSearchTerm] = useState('');
 
   const handleAddRoomSuccess = () => {
@@ -38,6 +40,11 @@ export default function AdminView() {
   const handleAddOrganizerSuccess = () => {
     setIsAddOrganizerDialogOpen(false);
   };
+
+  const handleAddAdminSuccess = () => {
+    setIsAddAdminDialogOpen(false);
+  };
+
 
   return (
     <>
@@ -109,11 +116,17 @@ export default function AdminView() {
         </Card>
 
         <Card>
-            <CardHeader>
-                <CardTitle>Manage Admins</CardTitle>
-                <CardDescription>
-                    This table shows all organizers with "active" status, who are considered admins.
-                </CardDescription>
+            <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <CardTitle>Manage Admins</CardTitle>
+                    <CardDescription>
+                        Here you can view, add, edit, or delete administrators.
+                    </CardDescription>
+                </div>
+                 <Button onClick={() => setIsAddAdminDialogOpen(true)} size="sm" className="w-full md:w-auto">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Admin
+                </Button>
             </CardHeader>
             <CardContent>
                 <ManageAdminsTable />
@@ -165,6 +178,22 @@ export default function AdminView() {
             <AddOrganizerForm
               onSuccess={handleAddOrganizerSuccess}
               onCancel={() => setIsAddOrganizerDialogOpen(false)}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+       <Dialog open={isAddAdminDialogOpen} onOpenChange={setIsAddAdminDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add a New Admin</DialogTitle>
+            <DialogDescription>
+              Fill out the details below to add a new admin.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <AddAdminForm
+              onSuccess={handleAddAdminSuccess}
+              onCancel={() => setIsAddAdminDialogOpen(false)}
             />
           </div>
         </DialogContent>
