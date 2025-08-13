@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, isBefore, startOfMinute, parse } from "date-fns";
+import { format, isBefore, startOfMinute, parse, addMinutes as addMinutesDateFns } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Users,
@@ -58,6 +58,7 @@ const createFormSchema = (meetings: Meeting[]) => z.object({
   title: z.string().min(1, { message: "A title is required." }),
   date: z.date({ required_error: "A date is required." }),
   startTime: z.string().min(1, "Start time is required."),
+  duration: z.coerce.number().min(1, "Duration is required."),
   endTime: z.string().min(1, "End time is required."),
   description: z.string().optional(),
   room: z.string().min(1, { message: "A room is required." }),
@@ -121,12 +122,29 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       attendees: [],
       date: selectedDateTime || new Date(),
       startTime: selectedDateTime ? format(selectedDateTime, 'HH:mm') : '',
+      duration: 30,
       endTime: '',
       presenters: [],
       coordinators: [],
       room: selectedRoomId || ""
     },
   });
+
+  const startTime = form.watch("startTime");
+  const duration = form.watch("duration");
+  const date = form.watch("date");
+
+  useEffect(() => {
+    if (startTime && duration && date) {
+      try {
+        const startDateTime = parse(`${format(date, 'yyyy-MM-dd')} ${startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+        const endDateTime = addMinutesDateFns(startDateTime, duration);
+        form.setValue('endTime', format(endDateTime, 'HH:mm'));
+      } catch (e) {
+        // handle invalid date format during input
+      }
+    }
+  }, [startTime, duration, date, form]);
 
   useEffect(() => {
     const roomsQuery = query(collection(db, 'rooms'));
@@ -343,7 +361,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             )}
           />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <FormField
             control={form.control}
             name="startTime"
@@ -360,12 +378,38 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
 
           <FormField
             control={form.control}
+            name="duration"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ໄລຍະເວລາ</FormLabel>
+                 <Select onValueChange={field.onChange} defaultValue={String(field.value)}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select duration" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="15">15 ນາທີ</SelectItem>
+                    <SelectItem value="30">30 ນາທີ</SelectItem>
+                    <SelectItem value="45">45 ນາທີ</SelectItem>
+                    <SelectItem value="60">1 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="90">1.5 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="120">2 ຊົ່ວໂມງ</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
             name="endTime"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>ເວລາສິ້ນສຸດ</FormLabel>
                 <FormControl>
-                  <Input type="time" {...field} />
+                  <Input type="time" {...field} readOnly className="bg-muted" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -632,3 +676,4 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
+
