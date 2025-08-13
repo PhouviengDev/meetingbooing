@@ -47,35 +47,35 @@ const checkRoomAvailability = ai.defineTool(
     const newMeetingEnd = new Date(endTime);
     
     const meetingsRef = collection(db, 'meetings');
+    
+    // The correct query to find overlapping meetings:
+    // A meeting overlaps if its start time is before the new meeting's end time,
+    // AND its end time is after the new meeting's start time.
+    // (StartA < EndB) AND (EndA > StartB)
     const q = query(
       meetingsRef,
       where('room.id', '==', roomId),
-      // Query for any meeting that starts before the new one ends...
-      where('startTime', '<', Timestamp.fromDate(newMeetingEnd))
+      where('startTime', '<', Timestamp.fromDate(newMeetingEnd)),
+      where('endTime', '>', Timestamp.fromDate(newMeetingStart))
     );
 
     const querySnapshot = await getDocs(q);
 
-    for (const doc of querySnapshot.docs) {
-        const existingMeeting = doc.data();
-        
-        // ...and check if that meeting ends after the new one starts.
-        // This is the classic overlap check: (StartA < EndB) and (EndA > StartB)
-        if (existingMeeting.endTime.toDate() > newMeetingStart) {
-            const timeZone = 'Asia/Vientiane';
-            const formatter = new Intl.DateTimeFormat('en-US', {
-              hour: 'numeric',
-              minute: 'numeric',
-              second: 'numeric',
-              hour12: true,
-              timeZone: timeZone,
-            });
-             const conflictingTime = `${formatter.format(existingMeeting.startTime.toDate())} - ${formatter.format(existingMeeting.endTime.toDate())}`;
-            return {
-              isAvailable: false,
-              conflictDetails: `ຫ້ອງປະຊຸມຖືກຈອງແລ້ວໃນເວລານີ້ ${conflictingTime}.`,
-            };
-        }
+    if (!querySnapshot.empty) {
+        const conflictingMeeting = querySnapshot.docs[0].data();
+        const timeZone = 'Asia/Vientiane';
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric',
+            hour12: true,
+            timeZone: timeZone,
+        });
+        const conflictingTime = `${formatter.format(conflictingMeeting.startTime.toDate())} - ${formatter.format(conflictingMeeting.endTime.toDate())}`;
+        return {
+            isAvailable: false,
+            conflictDetails: `ຫ້ອງປະຊຸມຖືກຈອງແລ້ວໃນເວລານີ້ ${conflictingTime}.`,
+        };
     }
 
     return { isAvailable: true };
