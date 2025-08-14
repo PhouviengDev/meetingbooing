@@ -180,7 +180,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                                 <h4 className="font-semibold">Attendees ({uniqueAttendees.length})</h4>
                                 <ul className="space-y-1 text-sm list-decimal list-inside">
                                     {uniqueAttendees.map((attendee, index) => (
-                                        <li key={attendee.email}>{attendee.name}</li>
+                                        <li key={attendee.email}>{index + 1}. {attendee.name}</li>
                                     ))}
                                 </ul>
                             </div>
