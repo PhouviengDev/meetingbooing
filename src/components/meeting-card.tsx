@@ -149,29 +149,43 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                 </div>
                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                      <Users className="h-4 w-4 flex-shrink-0" />
-                     <ScrollArea className="w-full whitespace-nowrap">
-                        <div className="flex -space-x-2 pb-2">
-                            <TooltipProvider>
-                                {uniqueAttendees.map((attendee, index) => {
-                                   const isCurrentUser = user && attendee.email === user.email;
-                                   return (
-                                    <Tooltip key={index}>
-                                        <TooltipTrigger asChild>
-                                            <Avatar className={cn("h-9 w-9 border-2 border-card transition-transform duration-200 ease-in-out hover:scale-125", isCurrentUser && "animate-blink")}>
-                                            <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
-                                            <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
-                                            </Avatar>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>{attendee.name}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                   )
-                                })}
-                            </TooltipProvider>
-                        </div>
-                        <ScrollBar orientation="horizontal" />
-                     </ScrollArea>
+                     <Popover>
+                        <PopoverTrigger asChild>
+                             <ScrollArea className="w-full whitespace-nowrap cursor-pointer">
+                                <div className="flex -space-x-2 pb-2">
+                                    <TooltipProvider>
+                                        {uniqueAttendees.map((attendee, index) => {
+                                           const isCurrentUser = user && attendee.email === user.email;
+                                           return (
+                                            <Tooltip key={index}>
+                                                <TooltipTrigger asChild>
+                                                    <Avatar className={cn("h-9 w-9 border-2 border-card transition-transform duration-200 ease-in-out hover:scale-125", isCurrentUser && "animate-blink")}>
+                                                    <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                                    <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                                                    </Avatar>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <p>{attendee.name}</p>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                           )
+                                        })}
+                                    </TooltipProvider>
+                                </div>
+                                <ScrollBar orientation="horizontal" />
+                             </ScrollArea>
+                        </PopoverTrigger>
+                        <PopoverContent>
+                            <div className="space-y-2">
+                                <h4 className="font-semibold">Attendees ({uniqueAttendees.length})</h4>
+                                <ul className="space-y-1 text-sm">
+                                    {uniqueAttendees.map(attendee => (
+                                        <li key={attendee.email}>{attendee.name}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </PopoverContent>
+                     </Popover>
                 </div>
             </div>
         </CardContent>
