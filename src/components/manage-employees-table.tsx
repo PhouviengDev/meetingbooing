@@ -107,7 +107,7 @@ export default function ManageEmployeesTable({ searchTerm }: ManageEmployeesTabl
                 <TableRow key={employee.id}>
                   <TableCell>
                     <Avatar>
-                      <AvatarImage src={employee.avatarUrl} alt={employee.name} />
+                      <AvatarImage src={employee.avatarUrl || undefined} alt={employee.name} />
                       <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                   </TableCell>
