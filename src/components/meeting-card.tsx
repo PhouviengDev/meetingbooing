@@ -1,7 +1,7 @@
 
 "use client";
 
-import type { Meeting } from '@/lib/types';
+import type { Meeting, Person } from '@/lib/types';
 import { format, isBefore, differenceInMinutes, isWithinInterval } from 'date-fns';
 import {
   Clock,
@@ -57,17 +57,26 @@ export default function MeetingCard({ meeting, index, onEdit }: MeetingCardProps
     }
   }, [meeting.startTime, meeting.endTime]);
   
-  const displayedAttendees = meeting.attendees.slice(0, 3);
-  const remainingAttendees = meeting.attendees.length > 3 ? meeting.attendees.length - 3 : 0;
+  const uniqueAttendees = meeting.attendees.filter((attendee, index, self) =>
+    index === self.findIndex((a) => (
+      a.email === attendee.email
+    ))
+  );
+
+  const displayedAttendees = uniqueAttendees.slice(0, 3);
+  const remainingAttendees = uniqueAttendees.length > 3 ? uniqueAttendees.length - 3 : 0;
   
   const translatedTitle = meetingTypeTranslations[meeting.title] || meeting.title;
   const romanceTitle = meeting.rank !== undefined && meeting.rank >= 0 && meeting.rank < romanceNumerals.length
     ? romanceNumerals[meeting.rank]
     : null;
 
-  const getNames = (people: any) => {
+  const getNames = (people: Person[] | Person) => {
     if (Array.isArray(people)) {
-      return people.map(p => p.name).join(', ');
+      const uniquePeople = people.filter((person, index, self) =>
+        index === self.findIndex((p) => p.email === person.email)
+      );
+      return uniquePeople.map(p => p.name).join(', ');
     }
     if (people && typeof people === 'object' && people.name) {
       return people.name;
@@ -162,9 +171,9 @@ export default function MeetingCard({ meeting, index, onEdit }: MeetingCardProps
                         </PopoverTrigger>
                         <PopoverContent className="w-auto">
                             <div className="flex flex-col gap-2">
-                                <h4 className="font-medium leading-none">ລາຍຊື່ຜູ້ເຂົ້າຮ່ວມທັງໝົດ ({meeting.attendees.length})</h4>
+                                <h4 className="font-medium leading-none">ລາຍຊື່ຜູ້ເຂົ້າຮ່ວມທັງໝົດ ({uniqueAttendees.length})</h4>
                                 <ol className="list-decimal list-inside text-sm text-muted-foreground">
-                                    {meeting.attendees.map((attendee, index) => (
+                                    {uniqueAttendees.map((attendee, index) => (
                                         <li key={`${attendee.email}-${index}`}>ທ່ານ {attendee.name}</li>
                                     ))}
                                 </ol>
