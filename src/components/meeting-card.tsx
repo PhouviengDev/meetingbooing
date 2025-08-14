@@ -21,7 +21,6 @@ import Countdown from './countdown';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
 import type { User as FirebaseUser } from 'firebase/auth';
-import { ScrollArea, ScrollBar } from './ui/scroll-area';
 
 
 interface MeetingCardProps {
@@ -148,38 +147,35 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                     </div>
                   </div>
                 </div>
-                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                     <Users className="h-4 w-4 flex-shrink-0" />
+                 <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                     <Users className="h-4 w-4 flex-shrink-0 mt-1" />
                      <Popover>
                         <PopoverTrigger asChild>
-                             <ScrollArea className="w-full whitespace-nowrap cursor-pointer">
-                                <div className="flex -space-x-2 pb-2">
-                                    <TooltipProvider>
-                                        {uniqueAttendees.map((attendee, index) => {
-                                           const isCurrentUser = user && attendee.email === user.email;
-                                           return (
-                                            <Tooltip key={index}>
-                                                <TooltipTrigger asChild>
-                                                    <div className="relative">
-                                                        <Avatar className="h-9 w-9 border-2 border-card transition-transform duration-200 ease-in-out hover:scale-125">
-                                                            <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
-                                                            <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
-                                                        </Avatar>
-                                                        {isCurrentUser && (
-                                                            <CheckCircle className="absolute -bottom-1 -right-1 h-5 w-5 text-green-500 bg-white rounded-full" />
-                                                        )}
-                                                    </div>
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <p>{attendee.name}</p>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                           )
-                                        })}
-                                    </TooltipProvider>
-                                </div>
-                                <ScrollBar orientation="horizontal" />
-                             </ScrollArea>
+                             <div className="flex flex-wrap -space-x-2 cursor-pointer">
+                                <TooltipProvider>
+                                    {uniqueAttendees.map((attendee, index) => {
+                                       const isCurrentUser = user && attendee.email === user.email;
+                                       return (
+                                        <Tooltip key={index}>
+                                            <TooltipTrigger asChild>
+                                                <div className="relative">
+                                                    <Avatar className="h-9 w-9 border-2 border-card transition-transform duration-200 ease-in-out hover:scale-125">
+                                                        <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                                        <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                                                    </Avatar>
+                                                    {isCurrentUser && (
+                                                        <CheckCircle className="absolute -bottom-1 -right-1 h-5 w-5 text-green-500 bg-white rounded-full" />
+                                                    )}
+                                                </div>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p>{attendee.name}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                       )
+                                    })}
+                                </TooltipProvider>
+                            </div>
                         </PopoverTrigger>
                         <PopoverContent>
                             <div className="space-y-2">
