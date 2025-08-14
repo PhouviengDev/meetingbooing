@@ -10,6 +10,7 @@ import {
   Users,
   Mic,
   UserCog,
+  CheckCircle,
 } from 'lucide-react';
 import React from 'react';
 import { Button } from './ui/button';
@@ -159,10 +160,15 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                                            return (
                                             <Tooltip key={index}>
                                                 <TooltipTrigger asChild>
-                                                    <Avatar className={cn("h-9 w-9 border-2 border-card transition-transform duration-200 ease-in-out hover:scale-125", isCurrentUser && "animate-blink")}>
-                                                    <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
-                                                    <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
-                                                    </Avatar>
+                                                    <div className="relative">
+                                                        <Avatar className="h-9 w-9 border-2 border-card transition-transform duration-200 ease-in-out hover:scale-125">
+                                                            <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                                            <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                                                        </Avatar>
+                                                        {isCurrentUser && (
+                                                            <CheckCircle className="absolute -bottom-1 -right-1 h-5 w-5 text-green-500 bg-white rounded-full" />
+                                                        )}
+                                                    </div>
                                                 </TooltipTrigger>
                                                 <TooltipContent>
                                                     <p>{attendee.name}</p>
