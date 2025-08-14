@@ -26,6 +26,7 @@ import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format,
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import type { Meeting } from '@/lib/types';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 function StatCard({
   title,
@@ -71,9 +72,10 @@ const timeOfDayOptions = [
 interface MeetingDashboardProps {
   onEditMeeting: (meeting: Meeting) => void;
   userRole: string;
+  user: FirebaseUser | null;
 }
 
-export default function MeetingDashboard({ onEditMeeting, userRole }: MeetingDashboardProps) {
+export default function MeetingDashboard({ onEditMeeting, userRole, user }: MeetingDashboardProps) {
   const [todaysMeetingsCount, setTodaysMeetingsCount] = useState(0);
   const [thisWeekMeetingsCount, setThisWeekMeetingsCount] = useState(0);
   const [upcomingMeetingsCount, setUpcomingMeetingsCount] = useState(0);
@@ -216,13 +218,13 @@ export default function MeetingDashboard({ onEditMeeting, userRole }: MeetingDas
             </TabsTrigger>
           </TabsList>
            <TabsContent value="yesterday">
-            <MeetingList day="yesterday" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} userRole={userRole} />
+            <MeetingList day="yesterday" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} userRole={userRole} user={user} />
           </TabsContent>
           <TabsContent value="today">
-            <MeetingList day="today" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} userRole={userRole} />
+            <MeetingList day="today" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} userRole={userRole} user={user} />
           </TabsContent>
           <TabsContent value="tomorrow">
-            <MeetingList day="tomorrow" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} userRole={userRole} />
+            <MeetingList day="tomorrow" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} userRole={userRole} user={user} />
           </TabsContent>
         </Tabs>
       </div>

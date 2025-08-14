@@ -18,6 +18,8 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import Countdown from './countdown';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { cn } from '@/lib/utils';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 
 interface MeetingCardProps {
@@ -25,6 +27,7 @@ interface MeetingCardProps {
   index: number;
   onEdit: (meeting: Meeting) => void;
   userRole: string;
+  user: FirebaseUser | null;
 }
 
 const meetingTypeTranslations: { [key: string]: string } = {
@@ -36,7 +39,7 @@ const meetingTypeTranslations: { [key: string]: string } = {
 
 const romanceNumerals = ["I", "II", "III", "IV"];
 
-export default function MeetingCard({ meeting, index, onEdit, userRole }: MeetingCardProps) {
+export default function MeetingCard({ meeting, index, onEdit, userRole, user }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
   const [showCountdown, setShowCountdown] = React.useState(false);
   
@@ -150,19 +153,22 @@ export default function MeetingCard({ meeting, index, onEdit, userRole }: Meetin
                                 <Users className="h-4 w-4" />
                                 <div className="flex -space-x-2">
                                 <TooltipProvider>
-                                    {displayedAttendees.map((attendee, index) => (
-                                    <Tooltip key={index}>
-                                        <TooltipTrigger asChild>
-                                            <Avatar className="h-9 w-9 border-2 border-card">
-                                            <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
-                                            <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
-                                            </Avatar>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>{attendee.name}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                    ))}
+                                    {displayedAttendees.map((attendee, index) => {
+                                       const isCurrentUser = user && attendee.email === user.email;
+                                       return (
+                                        <Tooltip key={index}>
+                                            <TooltipTrigger asChild>
+                                                <Avatar className={cn("h-9 w-9 border-2 border-card", isCurrentUser && "animate-blink")}>
+                                                <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                                <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p>{attendee.name}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                       )
+                                    })}
                                 </TooltipProvider>
                                 {remainingAttendees > 0 && (
                                     <Avatar className="h-9 w-9 border-2 border-card">

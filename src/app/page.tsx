@@ -277,7 +277,7 @@ export default function Home() {
   const renderView = () => {
     switch(currentView) {
       case 'dashboard':
-        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} userRole={userRole} />;
+        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} userRole={userRole} user={user} />;
       case 'my-calendar':
         return <MyCalendarView onSlotClick={handleSlotClick} />;
       case 'rooms':
@@ -285,7 +285,7 @@ export default function Home() {
       case 'admin':
         return <AdminView />;
       default:
-        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} userRole={userRole} />;
+        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} userRole={userRole} user={user} />;
     }
   }
 

@@ -8,6 +8,7 @@ import MeetingCard from './meeting-card';
 import type { Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
 import { startOfDay, endOfDay, addDays, getHours, subDays } from 'date-fns';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 const committeeOrder = [
   "Chairman Committee",
@@ -22,9 +23,10 @@ interface MeetingListProps {
   timeOfDayFilter: string;
   onEdit: (meeting: Meeting) => void;
   userRole: string;
+  user: FirebaseUser | null;
 }
 
-export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, onEdit, userRole }: MeetingListProps) {
+export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, onEdit, userRole, user }: MeetingListProps) {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -146,7 +148,7 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
             } else {
               typeCounter++;
             }
-          return <MeetingCard key={meeting.id} meeting={meeting} index={typeCounter} onEdit={onEdit} userRole={userRole} />
+          return <MeetingCard key={meeting.id} meeting={meeting} index={typeCounter} onEdit={onEdit} userRole={userRole} user={user} />
         })
       ) : (
         <p className="text-center text-muted-foreground py-8">
