@@ -70,9 +70,10 @@ const timeOfDayOptions = [
 
 interface MeetingDashboardProps {
   onEditMeeting: (meeting: Meeting) => void;
+  userRole: string;
 }
 
-export default function MeetingDashboard({ onEditMeeting }: MeetingDashboardProps) {
+export default function MeetingDashboard({ onEditMeeting, userRole }: MeetingDashboardProps) {
   const [todaysMeetingsCount, setTodaysMeetingsCount] = useState(0);
   const [thisWeekMeetingsCount, setThisWeekMeetingsCount] = useState(0);
   const [upcomingMeetingsCount, setUpcomingMeetingsCount] = useState(0);
@@ -215,13 +216,13 @@ export default function MeetingDashboard({ onEditMeeting }: MeetingDashboardProp
             </TabsTrigger>
           </TabsList>
            <TabsContent value="yesterday">
-            <MeetingList day="yesterday" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} />
+            <MeetingList day="yesterday" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} userRole={userRole} />
           </TabsContent>
           <TabsContent value="today">
-            <MeetingList day="today" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} />
+            <MeetingList day="today" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} userRole={userRole} />
           </TabsContent>
           <TabsContent value="tomorrow">
-            <MeetingList day="tomorrow" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} />
+            <MeetingList day="tomorrow" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} onEdit={onEditMeeting} userRole={userRole} />
           </TabsContent>
         </Tabs>
       </div>

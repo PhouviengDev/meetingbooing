@@ -277,7 +277,7 @@ export default function Home() {
   const renderView = () => {
     switch(currentView) {
       case 'dashboard':
-        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} />;
+        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} userRole={userRole} />;
       case 'my-calendar':
         return <MyCalendarView onSlotClick={handleSlotClick} />;
       case 'rooms':
@@ -285,7 +285,7 @@ export default function Home() {
       case 'admin':
         return <AdminView />;
       default:
-        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} />;
+        return <MeetingDashboard onEditMeeting={handleEditMeetingClick} userRole={userRole} />;
     }
   }
 
@@ -334,5 +334,3 @@ export default function Home() {
     </SidebarProvider>
   );
 }
-
-    

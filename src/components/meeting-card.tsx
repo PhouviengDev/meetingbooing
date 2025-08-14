@@ -24,6 +24,7 @@ interface MeetingCardProps {
   meeting: Meeting;
   index: number;
   onEdit: (meeting: Meeting) => void;
+  userRole: string;
 }
 
 const meetingTypeTranslations: { [key: string]: string } = {
@@ -35,7 +36,7 @@ const meetingTypeTranslations: { [key: string]: string } = {
 
 const romanceNumerals = ["I", "II", "III", "IV"];
 
-export default function MeetingCard({ meeting, index, onEdit }: MeetingCardProps) {
+export default function MeetingCard({ meeting, index, onEdit, userRole }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
   const [showCountdown, setShowCountdown] = React.useState(false);
   
@@ -103,9 +104,11 @@ export default function MeetingCard({ meeting, index, onEdit }: MeetingCardProps
           {showCountdown && <Countdown startTime={new Date(meeting.startTime)} endTime={new Date(meeting.endTime)} />}
         </CardTitle>
         <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6" onClick={() => onEdit(meeting)}>
-                <Edit className="w-4 h-4"/>
-            </Button>
+           {userRole !== 'user' && (
+              <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6" onClick={() => onEdit(meeting)}>
+                  <Edit className="w-4 h-4"/>
+              </Button>
+            )}
             <div className="flex items-center justify-center h-6 w-6 rounded-full bg-gradient-to-br from-purple-400 to-blue-400 text-white text-xs font-bold">
                 {index}
             </div>

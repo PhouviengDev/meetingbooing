@@ -21,9 +21,10 @@ interface MeetingListProps {
   meetingTypeFilter: string;
   timeOfDayFilter: string;
   onEdit: (meeting: Meeting) => void;
+  userRole: string;
 }
 
-export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, onEdit }: MeetingListProps) {
+export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, onEdit, userRole }: MeetingListProps) {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -145,7 +146,7 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
             } else {
               typeCounter++;
             }
-          return <MeetingCard key={meeting.id} meeting={meeting} index={typeCounter} onEdit={onEdit} />
+          return <MeetingCard key={meeting.id} meeting={meeting} index={typeCounter} onEdit={onEdit} userRole={userRole} />
         })
       ) : (
         <p className="text-center text-muted-foreground py-8">
