@@ -13,6 +13,7 @@ import {
   Loader2,
   List,
   PlusCircle,
+  XCircle,
 } from "lucide-react";
 import { collection, addDoc, onSnapshot, Timestamp, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -47,6 +48,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandSeparator,
 } from "@/components/ui/command";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
@@ -473,6 +475,18 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                             />
                             <CommandList>
                               <ScrollArea className="h-48">
+                                <CommandGroup>
+                                  {field.value.length > 0 && (
+                                    <CommandItem
+                                      onSelect={() => field.onChange([])}
+                                      className="text-muted-foreground text-xs"
+                                    >
+                                      <XCircle className="mr-2 h-3.5 w-3.5" />
+                                      Unselect All ({field.value.length})
+                                    </CommandItem>
+                                  )}
+                                </CommandGroup>
+                                <CommandSeparator />
                                <CommandEmpty>{showCreateAttendeeOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                <CommandGroup>
                                  {filteredEmployees.map((employee) => (
@@ -543,6 +557,18 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                             />
                             <CommandList>
                               <ScrollArea className="h-48">
+                                <CommandGroup>
+                                  {field.value.length > 0 && (
+                                    <CommandItem
+                                      onSelect={() => field.onChange([])}
+                                      className="text-muted-foreground text-xs"
+                                    >
+                                      <XCircle className="mr-2 h-3.5 w-3.5" />
+                                      Unselect All ({field.value.length})
+                                    </CommandItem>
+                                  )}
+                                </CommandGroup>
+                                <CommandSeparator />
                                 <CommandEmpty>{showCreatePresenterOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                 <CommandGroup>
                                  {filteredPresenters.map((employee) => (
@@ -611,6 +637,18 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                             />
                              <CommandList>
                                 <ScrollArea className="h-48">
+                                  <CommandGroup>
+                                  {field.value.length > 0 && (
+                                    <CommandItem
+                                      onSelect={() => field.onChange([])}
+                                      className="text-muted-foreground text-xs"
+                                    >
+                                      <XCircle className="mr-2 h-3.5 w-3.5" />
+                                      Unselect All ({field.value.length})
+                                    </CommandItem>
+                                  )}
+                                </CommandGroup>
+                                <CommandSeparator />
                                 <CommandEmpty>{showCreateCoordinatorOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
                                 <CommandGroup>
                                  {filteredCoordinators.map((employee) => (
@@ -647,7 +685,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                     </CommandItem>
                                 )}
                                </CommandGroup>
-                                </ScrollArea>
+                               </ScrollArea>
                               </CommandList>
                           </Command>
                         </PopoverContent>
@@ -689,3 +727,5 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
+
+    
