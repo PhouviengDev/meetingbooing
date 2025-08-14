@@ -20,6 +20,7 @@ import Countdown from './countdown';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
 import type { User as FirebaseUser } from 'firebase/auth';
+import { ScrollArea, ScrollBar } from './ui/scroll-area';
 
 
 interface MeetingCardProps {
@@ -66,9 +67,6 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
       a.email === attendee.email
     ))
   );
-
-  const displayedAttendees = uniqueAttendees.slice(0, 3);
-  const remainingAttendees = uniqueAttendees.length > 3 ? uniqueAttendees.length - 3 : 0;
   
   const translatedTitle = meetingTypeTranslations[meeting.title] || meeting.title;
   const romanceTitle = meeting.rank !== undefined && meeting.rank >= 0 && meeting.rank < romanceNumerals.length
@@ -128,69 +126,53 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                 })}
             </div>
 
-            <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
-              <div className="flex items-center gap-4 flex-wrap">
-                <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4" />
-                    <span>{meetingTime}</span>
+            <div className="space-y-4">
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
+                  <div className="flex items-center gap-4 flex-wrap">
+                    <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4" />
+                        <span>{meetingTime}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        <span>{meeting.room.name} ({meeting.room.location})</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Mic className="h-4 w-4" />
+                        <span>{presenterNames}</span>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <UserCog className="h-4 w-4" />
+                        <span>{coordinatorNames}</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4" />
-                    <span>{meeting.room.name} ({meeting.room.location})</span>
+                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                     <Users className="h-4 w-4 flex-shrink-0" />
+                     <ScrollArea className="w-full whitespace-nowrap">
+                        <div className="flex -space-x-2 pb-2">
+                            <TooltipProvider>
+                                {uniqueAttendees.map((attendee, index) => {
+                                   const isCurrentUser = user && attendee.email === user.email;
+                                   return (
+                                    <Tooltip key={index}>
+                                        <TooltipTrigger asChild>
+                                            <Avatar className={cn("h-9 w-9 border-2 border-card", isCurrentUser && "animate-blink")}>
+                                            <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                            <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{attendee.name}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                   )
+                                })}
+                            </TooltipProvider>
+                        </div>
+                        <ScrollBar orientation="horizontal" />
+                     </ScrollArea>
                 </div>
-                <div className="flex items-center gap-2">
-                    <Mic className="h-4 w-4" />
-                    <span>{presenterNames}</span>
-                </div>
-                 <div className="flex items-center gap-2">
-                    <UserCog className="h-4 w-4" />
-                    <span>{coordinatorNames}</span>
-                </div>
-                 <div className="flex items-center gap-2">
-                     <Popover>
-                        <PopoverTrigger asChild>
-                            <div className="flex items-center gap-2 cursor-pointer">
-                                <Users className="h-4 w-4" />
-                                <div className="flex -space-x-2">
-                                <TooltipProvider>
-                                    {displayedAttendees.map((attendee, index) => {
-                                       const isCurrentUser = user && attendee.email === user.email;
-                                       return (
-                                        <Tooltip key={index}>
-                                            <TooltipTrigger asChild>
-                                                <Avatar className={cn("h-9 w-9 border-2 border-card", isCurrentUser && "animate-blink")}>
-                                                <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
-                                                <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
-                                                </Avatar>
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                                <p>{attendee.name}</p>
-                                            </TooltipContent>
-                                        </Tooltip>
-                                       )
-                                    })}
-                                </TooltipProvider>
-                                {remainingAttendees > 0 && (
-                                    <Avatar className="h-9 w-9 border-2 border-card">
-                                    <AvatarFallback>+{remainingAttendees}</AvatarFallback>
-                                    </Avatar>
-                                )}
-                                </div>
-                            </div>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto">
-                            <div className="flex flex-col gap-2">
-                                <h4 className="font-medium leading-none">ລາຍຊື່ຜູ້ເຂົ້າຮ່ວມທັງໝົດ ({uniqueAttendees.length})</h4>
-                                <ol className="list-decimal list-inside text-sm text-muted-foreground">
-                                    {uniqueAttendees.map((attendee, index) => (
-                                        <li key={`${attendee.email}-${index}`}>{attendee.name}</li>
-                                    ))}
-                                </ol>
-                            </div>
-                        </PopoverContent>
-                    </Popover>
-                </div>
-              </div>
             </div>
         </CardContent>
     </Card>
