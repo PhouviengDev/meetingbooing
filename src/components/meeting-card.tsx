@@ -22,6 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { ScrollArea, ScrollBar } from './ui/scroll-area';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 
 interface MeetingCardProps {
@@ -44,6 +45,7 @@ const romanceNumerals = ["I", "II", "III", "IV"];
 export default function MeetingCard({ meeting, index, onEdit, userRole, user }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
   const [showCountdown, setShowCountdown] = React.useState(false);
+  const isMobile = useIsMobile();
   
   React.useEffect(() => {
     if (meeting.startTime && meeting.endTime) {
@@ -68,6 +70,9 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
       a.email === attendee.email
     ))
   );
+
+  const displayedAttendees = isMobile ? uniqueAttendees.slice(0, 5) : uniqueAttendees;
+  const remainingAttendeesCount = isMobile ? uniqueAttendees.length - displayedAttendees.length : 0;
   
   const translatedTitle = meetingTypeTranslations[meeting.title] || meeting.title;
   const romanceTitle = meeting.rank !== undefined && meeting.rank >= 0 && meeting.rank < romanceNumerals.length
@@ -155,7 +160,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                              <ScrollArea className="w-full whitespace-nowrap cursor-pointer">
                                 <div className="flex -space-x-2 pb-2">
                                     <TooltipProvider>
-                                        {uniqueAttendees.map((attendee, index) => {
+                                        {displayedAttendees.map((attendee, index) => {
                                            const isCurrentUser = user && attendee.email === user.email;
                                            return (
                                             <Tooltip key={index}>
@@ -176,6 +181,11 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                                             </Tooltip>
                                            )
                                         })}
+                                        {remainingAttendeesCount > 0 && (
+                                             <Avatar className="h-9 w-9 border-2 border-card">
+                                                <AvatarFallback>+{remainingAttendeesCount}</AvatarFallback>
+                                            </Avatar>
+                                        )}
                                     </TooltipProvider>
                                 </div>
                                 <ScrollBar orientation="horizontal" />
@@ -199,3 +209,4 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
 
   );
 }
+
