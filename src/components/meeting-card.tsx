@@ -174,7 +174,7 @@ export default function MeetingCard({ meeting, index, onEdit }: MeetingCardProps
                                 <h4 className="font-medium leading-none">ລາຍຊື່ຜູ້ເຂົ້າຮ່ວມທັງໝົດ ({uniqueAttendees.length})</h4>
                                 <ol className="list-decimal list-inside text-sm text-muted-foreground">
                                     {uniqueAttendees.map((attendee, index) => (
-                                        <li key={`${attendee.email}-${index}`}>ທ່ານ {attendee.name}</li>
+                                        <li key={`${attendee.email}-${index}`}>{attendee.name}</li>
                                     ))}
                                 </ol>
                             </div>
