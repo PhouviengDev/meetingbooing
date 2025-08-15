@@ -14,6 +14,7 @@ import {
   List,
   PlusCircle,
   XCircle,
+  ConciergeBell,
 } from "lucide-react";
 import { collection, doc, updateDoc, onSnapshot, Timestamp, query, addDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -58,6 +59,12 @@ import { Checkbox } from './ui/checkbox';
 import { differenceInMinutes } from 'date-fns';
 import { ScrollArea } from './ui/scroll-area';
 
+const facilitiesOptions = [
+    { id: 'it_support', label: 'IT Support' },
+    { id: 'coffee_break', label: 'Coffee Break' },
+    { id: 'other', label: 'Other' },
+];
+
 const formSchema = z.object({
   title: z.string().min(1, { message: "A title is required." }),
   date: z.date({ required_error: "A date is required." }),
@@ -69,6 +76,7 @@ const formSchema = z.object({
   presenters: z.array(z.string()).min(1, { message: "At least one presenter is required." }),
   coordinators: z.array(z.string()).min(1, { message: "At least one coordinator is required." }),
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
+  facilities: z.array(z.string()).optional(),
 }).refine(data => {
     const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const endDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
@@ -120,7 +128,8 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
       endTime: format(new Date(meeting.endTime), 'HH:mm'),
       presenters: mapPeopleToEmails(meeting.presenter),
       coordinators: mapPeopleToEmails(meeting.coordinator),
-      room: meeting.room.id
+      room: meeting.room.id,
+      facilities: meeting.facilities || [],
     },
   });
 
@@ -218,6 +227,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             attendees: mapEmailsToPeople(values.attendees),
             presenter: mapEmailsToPeople(values.presenters),
             coordinator: mapEmailsToPeople(values.coordinators),
+            facilities: values.facilities,
         };
         
         await updateDoc(meetingRef, meetingData);
@@ -660,6 +670,51 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                 )}
               />
         </div>
+        
+        <FormField
+          control={form.control}
+          name="facilities"
+          render={({ field }) => (
+            <FormItem>
+               <FormLabel>ສິ່ງອຳນວຍຄວາມສະດວກ</FormLabel>
+                <Popover>
+                    <PopoverTrigger asChild>
+                         <Button variant="outline" className="w-full justify-start text-muted-foreground">
+                            <ConciergeBell className="mr-2 h-4 w-4" />
+                            {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກສິ່ງອຳນວຍຄວາມສະດວກ'}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[300px] p-0">
+                        <Command>
+                            <CommandList>
+                                <CommandGroup>
+                                    {facilitiesOptions.map((option) => (
+                                        <CommandItem
+                                            key={option.id}
+                                            value={option.label}
+                                            onSelect={() => {
+                                                const newValues = field.value?.includes(option.id)
+                                                    ? field.value.filter((id) => id !== option.id)
+                                                    : [...(field.value || []), option.id];
+                                                field.onChange(newValues);
+                                            }}
+                                        >
+                                            <Checkbox
+                                                className="mr-2"
+                                                checked={field.value?.includes(option.id)}
+                                            />
+                                            <span>{option.label}</span>
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
+                <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <FormField
           control={form.control}
@@ -692,5 +747,3 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     </Form>
   );
 }
-
-    

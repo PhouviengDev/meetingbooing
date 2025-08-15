@@ -14,6 +14,7 @@ import {
   List,
   PlusCircle,
   XCircle,
+  ConciergeBell,
 } from "lucide-react";
 import { collection, addDoc, onSnapshot, Timestamp, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -57,6 +58,12 @@ import type { Room, Employee, Meeting } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
 
+const facilitiesOptions = [
+    { id: 'it_support', label: 'IT Support' },
+    { id: 'coffee_break', label: 'Coffee Break' },
+    { id: 'other', label: 'Other' },
+];
+
 const createFormSchema = (meetings: Meeting[]) => z.object({
   title: z.string().min(1, { message: "A title is required." }),
   date: z.date({ required_error: "A date is required." }),
@@ -68,6 +75,7 @@ const createFormSchema = (meetings: Meeting[]) => z.object({
   presenters: z.array(z.string()).min(1, { message: "At least one presenter is required." }),
   coordinators: z.array(z.string()).min(1, { message: "At least one coordinator is required." }),
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
+  facilities: z.array(z.string()).optional(),
 }).refine(data => {
     const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const endDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
@@ -129,7 +137,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       endTime: '',
       presenters: [],
       coordinators: [],
-      room: selectedRoomId || ""
+      room: selectedRoomId || "",
+      facilities: [],
     },
   });
 
@@ -252,6 +261,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             attendees: mapEmailsToPeople(values.attendees),
             presenter: mapEmailsToPeople(values.presenters),
             coordinator: mapEmailsToPeople(values.coordinators),
+            facilities: values.facilities,
             createdAt: Timestamp.now()
         };
         
@@ -637,7 +647,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                             />
                              <CommandList>
                                 <ScrollArea className="h-48">
-                                  <CommandGroup>
+                                 <CommandGroup>
                                   {field.value.length > 0 && (
                                     <CommandItem
                                       onSelect={() => field.onChange([])}
@@ -695,6 +705,51 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                 )}
               />
         </div>
+        
+         <FormField
+          control={form.control}
+          name="facilities"
+          render={({ field }) => (
+            <FormItem>
+               <FormLabel>ສິ່ງອຳນວຍຄວາມສະດວກ</FormLabel>
+                <Popover>
+                    <PopoverTrigger asChild>
+                         <Button variant="outline" className="w-full justify-start text-muted-foreground">
+                            <ConciergeBell className="mr-2 h-4 w-4" />
+                            {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກສິ່ງອຳນວຍຄວາມສະດວກ'}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[300px] p-0">
+                        <Command>
+                            <CommandList>
+                                <CommandGroup>
+                                    {facilitiesOptions.map((option) => (
+                                        <CommandItem
+                                            key={option.id}
+                                            value={option.label}
+                                            onSelect={() => {
+                                                const newValues = field.value?.includes(option.id)
+                                                    ? field.value.filter((id) => id !== option.id)
+                                                    : [...(field.value || []), option.id];
+                                                field.onChange(newValues);
+                                            }}
+                                        >
+                                            <Checkbox
+                                                className="mr-2"
+                                                checked={field.value?.includes(option.id)}
+                                            />
+                                            <span>{option.label}</span>
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
+                <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <FormField
           control={form.control}
@@ -727,5 +782,3 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
-
-    

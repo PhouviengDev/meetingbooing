@@ -46,6 +46,7 @@ export interface Meeting {
   isOnlineMeeting: boolean;
   joinUrl?: string;
   rank?: number;
+  facilities?: string[];
 }
 
 export interface Employee {
@@ -64,7 +65,7 @@ export interface Organizer {
 }
 
 export interface Reporter {
-  id: string;
+  id:string;
   name: string;
   mobilePhone: string;
   email: string;

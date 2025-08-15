@@ -11,6 +11,9 @@ import {
   Mic,
   UserCog,
   CheckCircle,
+  Coffee,
+  Laptop,
+  HelpCircle,
 } from 'lucide-react';
 import React from 'react';
 import { Button } from './ui/button';
@@ -39,6 +42,12 @@ const meetingTypeTranslations: { [key: string]: string } = {
 };
 
 const romanceNumerals = ["I", "II", "III", "IV"];
+
+const facilityIcons: { [key: string]: React.ElementType } = {
+    it_support: Laptop,
+    coffee_break: Coffee,
+    other: HelpCircle,
+};
 
 export default function MeetingCard({ meeting, index, onEdit, userRole, user }: MeetingCardProps) {
   const [meetingTime, setMeetingTime] = React.useState('');
@@ -145,13 +154,21 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                         <UserCog className="h-4 w-4" />
                         <span>{coordinatorNames}</span>
                     </div>
+                     {meeting.facilities && meeting.facilities.length > 0 && (
+                        <div className="flex items-center gap-2">
+                            {meeting.facilities.map(facility => {
+                                const Icon = facilityIcons[facility];
+                                return Icon ? <Icon key={facility} className="h-4 w-4" /> : null;
+                            })}
+                        </div>
+                    )}
                   </div>
                 </div>
                  <div className="flex items-start gap-2 text-sm text-muted-foreground">
                      <Users className="h-4 w-4 flex-shrink-0 mt-1" />
                      <Popover>
                         <PopoverTrigger asChild>
-                             <div className="flex flex-wrap -space-x-2 cursor-pointer">
+                             <div className="flex flex-wrap gap-1">
                                 <TooltipProvider>
                                     {uniqueAttendees.map((attendee, index) => {
                                        const isCurrentUser = user && attendee.email === user.email;
