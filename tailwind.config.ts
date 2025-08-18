@@ -98,10 +98,16 @@ export default {
             height: '0',
           },
         },
+        blink: {
+          '0%, 100%': { opacity: '1' },
+          '95%': { opacity: '1' },
+          '98%': { opacity: '0.2' },
+        },
       },
       animation: {
-        'accordion-down': 'accordion-down 3s ease-out',
-        'accordion-up': 'accordion-up 3s ease-out',
+        'accordion-down': 'accordion-down 0.2s ease-out',
+        'accordion-up': 'accordion-up 0.2s ease-out',
+        blink: 'blink 4s infinite',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
