@@ -35,6 +35,19 @@ interface MyCalendarViewProps {
   onSlotClick?: (date: Date, roomId?: string) => void;
 }
 
+const meetingTypeTranslations: { [key: string]: string } = {
+    "Chairman Committee": "ຄະນະປະທານ",
+    "Vice Chairman Committee": "ຄະນະຮອງປະທານ",
+    "Director Committee": "ຄະນະຜູ້ອຳນວຍການ",
+    "Department and Section Committee": "ຄະນະຝ່າຍ ແລະ ຂະແໜງ",
+};
+
+const meetingStatusTranslations: { [key: string]: string } = {
+    scheduled: "ຈອງແລ້ວ",
+    cancelled: "ຍົກເລີກ",
+    completed: "ສຳເລັດ",
+};
+
 export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -367,9 +380,9 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                                                 </Badge>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p className="font-semibold">{meeting.title}</p>
+                                                <p className="font-semibold">{meetingTypeTranslations[meeting.title] || meeting.title}</p>
                                                 <p className="text-sm text-muted-foreground">
-                                                  Status: <span className="capitalize">{meeting.status || 'Scheduled'}</span>
+                                                  ສະຖານະ: <span className="capitalize">{meetingStatusTranslations[meeting.status || 'scheduled'] || meeting.status}</span>
                                                 </p>
                                             </TooltipContent>
                                         </Tooltip>
@@ -404,3 +417,5 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </TooltipProvider>
   );
 }
+
+    
