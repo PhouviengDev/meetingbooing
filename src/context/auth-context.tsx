@@ -20,6 +20,7 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   clearError: () => void;
+  isFirebaseAvailable: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -29,10 +30,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  const isFirebaseAvailable = !!auth;
 
   const clearError = () => setError(null);
 
   useEffect(() => {
+    if (!auth) {
+      setLoading(false);
+      setError("Firebase is not configured. Please check your environment variables.");
+      return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
@@ -42,6 +50,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const signInWithGoogle = async () => {
+    if (!auth) {
+      toast({
+        variant: "destructive",
+        title: "Configuration Error",
+        description: "Firebase is not configured. Please check your environment variables.",
+      });
+      return;
+    }
+
     setLoading(true);
     clearError();
     const provider = new GoogleAuthProvider();
@@ -79,6 +96,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
+    if (!auth) {
+      toast({
+        variant: "destructive",
+        title: "Configuration Error",
+        description: "Firebase is not configured. Please check your environment variables.",
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       await firebaseSignOut(auth);
@@ -108,6 +134,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         signInWithGoogle,
         signOut,
         clearError,
+        isFirebaseAvailable,
       }}
     >
       {!loading && children}
