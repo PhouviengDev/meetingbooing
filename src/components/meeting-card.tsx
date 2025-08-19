@@ -148,7 +148,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
         </CardTitle>
         <div className="flex items-center gap-1">
            {meeting.isOnlineMeeting && meeting.joinUrl && (
-              <div className="rounded-md bg-gradient-to-r from-yellow-400 to-pink-500 p-px">
+              <div className="rounded-md bg-gradient-to-r from-blue-400 to-green-400 p-px">
                 <Button asChild variant="outline" size="sm" className="h-7 border-none bg-background hover:bg-background/80">
                     <a href={meeting.joinUrl} target="_blank" rel="noopener noreferrer">
                     <Video className="mr-2 h-4 w-4" />
