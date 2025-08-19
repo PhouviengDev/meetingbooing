@@ -59,6 +59,7 @@ import type { Room, Employee, Meeting, Person } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
 import { differenceInMinutes } from 'date-fns';
 import { ScrollArea } from './ui/scroll-area';
+import { useAuth } from '@/context/auth-context';
 
 const facilitiesOptions = [
     { id: 'it_support', label: 'IT Support' },
@@ -96,6 +97,7 @@ interface EditMeetingFormProps {
 }
 
 export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMeetingFormProps) {
+  const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -212,6 +214,10 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to edit a meeting.' });
+        return;
+    }
     setIsLoading(true);
     
     const roomDetails = rooms.find(r => r.id === values.room);
@@ -226,22 +232,26 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
         
     try {
         const meetingRef = doc(db, 'meetings', meeting.id);
-        const meetingData = {
+        const meetingData: Partial<Meeting> = {
             title: values.title,
             description: values.description,
-            startTime: Timestamp.fromDate(startDateTime),
-            endTime: Timestamp.fromDate(endDateTime),
+            startTime: Timestamp.fromDate(startDateTime).toDate().toISOString(),
+            endTime: Timestamp.fromDate(endDateTime).toDate().toISOString(),
             room: {
                 id: roomDetails.id,
                 name: roomDetails.name,
                 location: roomDetails.location
             },
             attendees: mapEmailsToPeople(values.attendees),
-            presenter: mapEmailsToPeople(values.presenters),
-            coordinator: mapEmailsToPeople(values.coordinators),
+            presenter: mapEmailsToPeople(values.presenters)[0],
+            coordinator: mapEmailsToPeople(values.coordinators)[0],
             facilities: values.facilities,
             isOnlineMeeting: roomDetails.name === 'Microsoft Teams Meeting',
             joinUrl: values.joinUrl || '',
+            createdBy: {
+                name: user.displayName || 'Unknown',
+                email: user.email || 'Unknown',
+            },
         };
         
         await updateDoc(meetingRef, meetingData);

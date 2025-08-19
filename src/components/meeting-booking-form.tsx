@@ -58,6 +58,7 @@ import { cn } from "@/lib/utils";
 import type { Room, Employee, Meeting } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
+import { useAuth } from '@/context/auth-context';
 
 const facilitiesOptions = [
     { id: 'it_support', label: 'IT Support' },
@@ -118,6 +119,7 @@ interface MeetingBookingFormProps {
 }
 
 export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, onCancel }: MeetingBookingFormProps) {
+  const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -247,6 +249,10 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to book a meeting.' });
+        return;
+    }
     setIsLoading(true);
     
     const roomDetails = rooms.find(r => r.id === values.room);
@@ -276,7 +282,12 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             facilities: values.facilities,
             isOnlineMeeting: roomDetails.name === 'Microsoft Teams Meeting',
             joinUrl: values.joinUrl || '',
-            createdAt: Timestamp.now()
+            createdAt: Timestamp.now(),
+            createdBy: {
+                name: user.displayName || 'Unknown',
+                email: user.email || 'Unknown',
+            },
+            status: 'scheduled',
         };
         
         await addDoc(collection(db, "meetings"), meetingData);

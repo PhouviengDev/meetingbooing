@@ -37,7 +37,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { deleteDoc, doc } from 'firebase/firestore';
+import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 
@@ -117,7 +117,8 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
 
   const handleCancelMeeting = async () => {
     try {
-        await deleteDoc(doc(db, 'meetings', meeting.id));
+        const meetingRef = doc(db, 'meetings', meeting.id);
+        await updateDoc(meetingRef, { status: 'cancelled' });
         toast({
             title: 'Meeting Cancelled',
             description: `The meeting "${translatedTitle}" has been cancelled.`,
@@ -130,6 +131,17 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
         });
     }
   };
+
+  const canManageMeeting = () => {
+    if (!user) return false;
+    if (userRole === 'admin') return true;
+    if (userRole === 'organizer' && meeting.createdBy?.email === user.email) {
+      return isBefore(new Date(), new Date(meeting.endTime));
+    }
+    return false;
+  }
+  
+  const showManageButtons = canManageMeeting();
 
 
   return (
@@ -157,7 +169,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                 </Button>
               </div>
            )}
-           {(userRole === 'organizer' || userRole === 'admin') && (
+           {showManageButtons && (
             <>
               <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6" onClick={() => onEdit(meeting)}>
                   <Edit className="w-4 h-4"/>

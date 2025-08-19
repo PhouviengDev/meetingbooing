@@ -56,13 +56,15 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
       let meetingsData: Meeting[] = [];
       querySnapshot.forEach((doc) => {
         const data = doc.data();
-        meetingsData.push({
-          id: doc.id,
-          ...data,
-          // Firestore timestamps need to be converted to strings for the component
-          startTime: data.startTime?.toDate?.().toISOString() || new Date().toISOString(),
-          endTime: data.endTime?.toDate?.().toISOString() || new Date().toISOString(),
-        } as Meeting);
+        if (data.status !== 'cancelled') {
+            meetingsData.push({
+            id: doc.id,
+            ...data,
+            // Firestore timestamps need to be converted to strings for the component
+            startTime: data.startTime?.toDate?.().toISOString() || new Date().toISOString(),
+            endTime: data.endTime?.toDate?.().toISOString() || new Date().toISOString(),
+            } as Meeting);
+        }
       });
 
       // Apply filters before sorting and ranking

@@ -46,6 +46,8 @@ export interface Meeting {
   joinUrl?: string;
   rank?: number;
   facilities?: string[];
+  createdBy: Person;
+  status?: 'scheduled' | 'cancelled' | 'completed';
 }
 
 export interface Employee {
