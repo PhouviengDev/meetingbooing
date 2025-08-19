@@ -16,6 +16,7 @@ import {
   HelpCircle,
   Video,
   Trash2,
+  FileText,
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { Button } from './ui/button';
@@ -134,9 +135,11 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
 
   const canManageMeeting = () => {
     if (!user) return false;
-    if (userRole === 'admin') return true;
-    if (userRole === 'organizer' && meeting.createdBy?.email === user.email) {
-      return isBefore(new Date(), new Date(meeting.endTime));
+    const isCreator = meeting.createdBy?.email === user.email;
+    const isBeforeEndTime = isBefore(new Date(), new Date(meeting.endTime));
+    if (userRole === 'admin') return isBeforeEndTime;
+    if (userRole === 'organizer' && isCreator) {
+      return isBeforeEndTime;
     }
     return false;
   }
@@ -203,15 +206,16 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
         </div>
       </CardHeader>
         <CardContent className="p-6 pt-0">
-            <div className="space-y-1 mb-4 text-sm text-muted-foreground break-words text-justify">
-                {meeting.description && meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => {
-                    return (
-                        <div key={i} className="flex items-start">
-                            <span>{line}</span>
-                        </div>
-                    );
-                })}
-            </div>
+            {meeting.description && (
+                <div className="flex items-start gap-2 mb-4 text-sm text-muted-foreground break-words text-justify">
+                    <FileText className="h-4 w-4 flex-shrink-0 mt-1" />
+                    <div>
+                        {meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => (
+                            <p key={i}>{line}</p>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             <div className="space-y-4">
                 <div className="flex items-center justify-between text-sm text-muted-foreground">
