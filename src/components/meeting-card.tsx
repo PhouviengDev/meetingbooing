@@ -168,16 +168,15 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                    <AlertDialogTitle>Are you sure you want to cancel?</AlertDialogTitle>
+                    <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການຍົກເລີກ?</AlertDialogTitle>
                     <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete the meeting
-                        and remove its data from our servers.
+                        ການກະທຳນີ້ບໍ່ສາມາດຍົກເລີກໄດ້. ນີ້ຈະລຶບການປະຊຸມຢ່າງຖາວອນ ແລະລຶບຂໍ້ມູນຂອງມັນອອກຈາກເຊີບເວີຂອງພວກເຮົາ.
                     </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                    <AlertDialogCancel>Close</AlertDialogCancel>
+                    <AlertDialogCancel>ປິດ</AlertDialogCancel>
                     <AlertDialogAction onClick={handleCancelMeeting} className="bg-destructive hover:bg-destructive/90">
-                        Yes, cancel meeting
+                        ແມ່ນ, ຍົກເລີກການປະຊຸມ
                     </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -277,3 +276,5 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
 
   );
 }
+
+    
