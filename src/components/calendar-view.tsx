@@ -12,7 +12,6 @@ import { collection, onSnapshot, query, where, orderBy } from 'firebase/firestor
 import { db } from '@/lib/firebase';
 import { Skeleton } from './ui/skeleton';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { Calendar } from './ui/calendar';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -112,6 +111,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
 
     return meetings.find(meeting => {
       if (meeting.room.id !== room.id) return false;
+      if (meeting.status === 'cancelled') return false;
 
       const meetingStartTime = new Date(meeting.startTime);
       const meetingEndTime = new Date(meeting.endTime);
@@ -324,6 +324,4 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </TooltipProvider>
   );
 }
-    
-
     

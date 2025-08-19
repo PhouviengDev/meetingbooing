@@ -179,7 +179,8 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   }
 
   const handleTimeSlotClick = (room: Room, time: string) => {
-    if (onSlotClick && !getMeetingForSlot(room, time)) {
+    const existingMeeting = getMeetingForSlot(room, time);
+    if (onSlotClick && (!existingMeeting || existingMeeting.status === 'cancelled')) {
       const hour = parseInt(time.split(':')[0]);
       const minute = parseInt(time.split(':')[1] || '0');
       const newDate = setMinutes(setHours(selectedDate, hour), minute);
@@ -278,10 +279,10 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                         const { isStart, meeting } = getMeetingDisplayInfo(room, time);
                         const meetingInSlot = getMeetingForSlot(room, time);
 
-                        if (meetingInSlot && !isStart) return null;
+                        if (meetingInSlot && !isStart && meetingInSlot.status !== 'cancelled') return null;
                         
-                        const durationInSlots = isStart && meetingInSlot ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
-                        const isClickable = !meetingInSlot && !isPast;
+                        const durationInSlots = isStart && meetingInSlot && meetingInSlot.status !== 'cancelled' ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
+                        const isClickable = !meetingInSlot || meetingInSlot.status === 'cancelled';
 
                         const gridRowStart = timeIndex + 1;
                         const gridColumnStart = roomIndex + 1;
@@ -291,9 +292,9 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                             key={`${room.id}-${time}`} 
                             className={cn(
                             "border-r border-t relative p-1 min-h-[4rem]",
-                            isClickable && "cursor-pointer hover:bg-accent group",
-                            !isClickable && !meetingInSlot && "bg-muted/50 cursor-not-allowed",
-                            !isClickable && meetingInSlot && "bg-primary/10"
+                             (isClickable && !isPast) && "cursor-pointer hover:bg-accent group",
+                             (!isClickable || isPast) && "bg-muted/50 cursor-not-allowed",
+                             (meetingInSlot && meetingInSlot.status !== 'cancelled') && "bg-primary/10"
                             )}
                             onClick={() => handleTimeSlotClick(room, time)}
                             style={{ 
@@ -301,14 +302,14 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                                 gridColumn: `${gridColumnStart} / span 1`,
                             }}
                         >
-                            {isStart && meetingInSlot ? (
+                            {isStart && meetingInSlot && meetingInSlot.status !== 'cancelled' ? (
                             <div className="bg-primary/20 border-l-4 border-primary rounded-md p-2 text-xs h-full flex flex-col justify-center">
                                 <Badge className="mb-1 text-[10px] px-1 py-0 w-fit">{meetingInSlot.title}</Badge>
                                 <p className="text-muted-foreground text-xs truncate">
                                     {format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}
                                 </p>
                             </div>
-                            ) : isClickable ? (
+                            ) : (isClickable && !isPast) ? (
                             <div className="flex items-center text-sm text-muted-foreground h-full justify-center">
                                 <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
                             </div>
@@ -325,7 +326,10 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                         (() => {
                             const slotDateTime = setMinutes(setHours(selectedDate, parseInt(time.split(':')[0])), parseInt(time.split(':')[1]));
                             const isPast = isBefore(slotDateTime, new Date());
-                            const availableRooms = rooms.filter(room => !getMeetingForSlot(room, time));
+                            const availableRooms = rooms.filter(room => {
+                                const meeting = getMeetingForSlot(room, time);
+                                return !meeting || meeting.status === 'cancelled';
+                            });
                             const isAllBooked = availableRooms.length === 0;
 
                             const bookedMeetings = meetings.filter(meeting => {
@@ -335,7 +339,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                                 const meetingStartHour = getHours(meetingStartTime);
                                 const meetingStartMinutes = getMinutes(meetingStartTime);
                                 const isStart = meetingStartHour === slotHour && Math.floor(meetingStartMinutes / 30) === Math.floor(slotMinutes / 30);
-                                return isStart;
+                                return isStart && meeting.status !== 'cancelled';
                             });
                             
                             return (
@@ -363,7 +367,10 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                                                 </Badge>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>{meeting.title}</p>
+                                                <p className="font-semibold">{meeting.title}</p>
+                                                <p className="text-sm text-muted-foreground">
+                                                  Status: <span className="capitalize">{meeting.status || 'Scheduled'}</span>
+                                                </p>
                                             </TooltipContent>
                                         </Tooltip>
                                     ))}
