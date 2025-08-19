@@ -15,8 +15,9 @@ import {
   Laptop,
   HelpCircle,
   Video,
+  Trash2,
 } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -25,6 +26,20 @@ import Countdown from './countdown';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
 import type { User as FirebaseUser } from 'firebase/auth';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { deleteDoc, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 
 interface MeetingCardProps {
@@ -51,8 +66,9 @@ const facilityIcons: { [key: string]: React.ElementType } = {
 };
 
 export default function MeetingCard({ meeting, index, onEdit, userRole, user }: MeetingCardProps) {
-  const [meetingTime, setMeetingTime] = React.useState('');
-  const [showCountdown, setShowCountdown] = React.useState(false);
+  const [meetingTime, setMeetingTime] = useState('');
+  const [showCountdown, setShowCountdown] = useState(false);
+  const { toast } = useToast();
   
   React.useEffect(() => {
     if (meeting.startTime && meeting.endTime) {
@@ -99,6 +115,22 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
   const presenterNames = getNames(meeting.presenter);
   const coordinatorNames = getNames(meeting.coordinator);
 
+  const handleCancelMeeting = async () => {
+    try {
+        await deleteDoc(doc(db, 'meetings', meeting.id));
+        toast({
+            title: 'Meeting Cancelled',
+            description: `The meeting "${translatedTitle}" has been cancelled.`,
+        });
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Could not cancel the meeting. Please try again.',
+        });
+    }
+  };
+
 
   return (
     <Card className="overflow-hidden shadow-soft">
@@ -114,7 +146,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
           </div>
           {showCountdown && <Countdown startTime={new Date(meeting.startTime)} endTime={new Date(meeting.endTime)} />}
         </CardTitle>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
            {meeting.isOnlineMeeting && meeting.joinUrl && (
               <Button asChild variant="outline" size="sm" className="h-7">
                 <a href={meeting.joinUrl} target="_blank" rel="noopener noreferrer">
@@ -123,10 +155,34 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                 </a>
               </Button>
            )}
-           {userRole !== 'user' && (
+           {(userRole === 'organizer' || userRole === 'admin') && (
+            <>
               <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6" onClick={() => onEdit(meeting)}>
                   <Edit className="w-4 h-4"/>
               </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon" className="text-destructive h-6 w-6">
+                        <Trash2 className="w-4 h-4"/>
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure you want to cancel?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the meeting
+                        and remove its data from our servers.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Close</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleCancelMeeting} className="bg-destructive hover:bg-destructive/90">
+                        Yes, cancel meeting
+                    </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </>
             )}
             <div className="flex items-center justify-center h-6 w-6 rounded-full bg-gradient-to-br from-purple-400 to-blue-400 text-white text-xs font-bold">
                 {index}
@@ -190,7 +246,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                                                         <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
                                                     </Avatar>
                                                     {isCurrentUser && (
-                                                        <CheckCircle className="absolute -bottom-1 -right-1 h-5 w-5 text-green-500 bg-white rounded-full" />
+                                                        <CheckCircle className="absolute -bottom-1 -right-1 h-5 w-5 text-green-500 bg-card rounded-full" />
                                                     )}
                                                 </div>
                                             </TooltipTrigger>
