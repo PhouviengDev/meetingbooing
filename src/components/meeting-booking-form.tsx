@@ -15,6 +15,7 @@ import {
   PlusCircle,
   XCircle,
   ConciergeBell,
+  Link,
 } from "lucide-react";
 import { collection, addDoc, onSnapshot, Timestamp, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -64,7 +65,7 @@ const facilitiesOptions = [
     { id: 'other', label: 'Other' },
 ];
 
-const createFormSchema = (meetings: Meeting[]) => z.object({
+const createFormSchema = (meetings: Meeting[], isOnlineMeeting: boolean) => z.object({
   title: z.string().min(1, { message: "A title is required." }),
   date: z.date({ required_error: "A date is required." }),
   startTime: z.string().min(1, "Start time is required."),
@@ -72,6 +73,7 @@ const createFormSchema = (meetings: Meeting[]) => z.object({
   endTime: z.string().min(1, "End time is required."),
   description: z.string().optional(),
   room: z.string().min(1, { message: "A room is required." }),
+  joinUrl: isOnlineMeeting ? z.string().url("Please enter a valid meeting link.") : z.string().optional(),
   presenters: z.array(z.string()).min(1, { message: "At least one presenter is required." }),
   coordinators: z.array(z.string()).min(1, { message: "At least one coordinator is required." }),
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
@@ -84,6 +86,8 @@ const createFormSchema = (meetings: Meeting[]) => z.object({
     message: "End time must be after start time.",
     path: ["endTime"],
 }).superRefine((data, ctx) => {
+    if (isOnlineMeeting) return;
+
     const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
 
@@ -121,9 +125,10 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const [attendeesSearch, setAttendeesSearch] = useState('');
   const [presentersSearch, setPresentersSearch] = useState('');
   const [coordinatorsSearch, setCoordinatorsSearch] = useState('');
+  const [isOnlineMeeting, setIsOnlineMeeting] = useState(false);
   const { toast } = useToast();
 
-  const formSchema = createFormSchema(meetings);
+  const formSchema = createFormSchema(meetings, isOnlineMeeting);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -139,12 +144,19 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       coordinators: [],
       room: selectedRoomId || "",
       facilities: [],
+      joinUrl: "",
     },
   });
 
   const startTime = form.watch("startTime");
   const duration = form.watch("duration");
   const date = form.watch("date");
+  const roomId = form.watch("room");
+
+  useEffect(() => {
+    const selectedRoom = rooms.find(r => r.id === roomId);
+    setIsOnlineMeeting(selectedRoom?.location === 'Online Location');
+  }, [roomId, rooms]);
 
   useEffect(() => {
     if (startTime && duration && date) {
@@ -262,6 +274,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             presenter: mapEmailsToPeople(values.presenters),
             coordinator: mapEmailsToPeople(values.coordinators),
             facilities: values.facilities,
+            isOnlineMeeting: roomDetails.location === 'Online Location',
+            joinUrl: values.joinUrl || '',
             createdAt: Timestamp.now()
         };
         
@@ -461,6 +475,25 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
               </FormItem>
             )}
           />
+
+        {isOnlineMeeting && (
+            <FormField
+              control={form.control}
+              name="joinUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Meeting Link</FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Link className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input placeholder="https://teams.microsoft.com/..." {...field} className="pl-10" />
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        )}
 
          <FormField
           control={form.control}

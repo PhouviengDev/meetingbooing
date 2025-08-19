@@ -14,6 +14,7 @@ import {
   Coffee,
   Laptop,
   HelpCircle,
+  Video,
 } from 'lucide-react';
 import React from 'react';
 import { Button } from './ui/button';
@@ -114,6 +115,14 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
           {showCountdown && <Countdown startTime={new Date(meeting.startTime)} endTime={new Date(meeting.endTime)} />}
         </CardTitle>
         <div className="flex items-center gap-2">
+           {meeting.isOnlineMeeting && meeting.joinUrl && (
+              <Button asChild variant="outline" size="sm" className="h-7">
+                <a href={meeting.joinUrl} target="_blank" rel="noopener noreferrer">
+                  <Video className="mr-2 h-4 w-4" />
+                  Join
+                </a>
+              </Button>
+           )}
            {userRole !== 'user' && (
               <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6" onClick={() => onEdit(meeting)}>
                   <Edit className="w-4 h-4"/>
@@ -168,7 +177,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                      <Users className="h-4 w-4 flex-shrink-0 mt-1" />
                      <Popover>
                         <PopoverTrigger asChild>
-                             <div className="flex flex-wrap gap-1">
+                             <div className="flex flex-wrap gap-1 cursor-pointer">
                                 <TooltipProvider>
                                     {uniqueAttendees.map((attendee, index) => {
                                        const isCurrentUser = user && attendee.email === user.email;
