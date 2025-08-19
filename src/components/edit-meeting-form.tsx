@@ -16,6 +16,7 @@ import {
   XCircle,
   ConciergeBell,
   Link,
+  FileText,
 } from "lucide-react";
 import { collection, doc, updateDoc, onSnapshot, Timestamp, query, addDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -235,8 +236,8 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
         const meetingData: Partial<Meeting> = {
             title: values.title,
             description: values.description,
-            startTime: Timestamp.fromDate(startDateTime).toDate().toISOString(),
-            endTime: Timestamp.fromDate(endDateTime).toDate().toISOString(),
+            startTime: Timestamp.fromDate(startDateTime),
+            endTime: Timestamp.fromDate(endDateTime),
             room: {
                 id: roomDetails.id,
                 name: roomDetails.name,
@@ -254,7 +255,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             },
         };
         
-        await updateDoc(meetingRef, meetingData);
+        await updateDoc(meetingRef, meetingData as any);
         
         toast({
           title: "Meeting Updated!",
@@ -322,6 +323,27 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             </FormItem>
           )}
         />
+        
+        <div className="flex items-start gap-2 text-sm text-muted-foreground break-words text-justify">
+            <FileText className="h-4 w-4 flex-shrink-0 mt-1" />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>ລາຍລະອຽດ</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="ອະທິບາຍເນື້ອໃນຂອງກອງປະຊຸມ"
+                      className="resize-none"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
 
         <FormField
             control={form.control}
@@ -759,24 +781,6 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="description"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>ລາຍລະອຽດ</FormLabel>
-              <FormControl>
-                <Textarea
-                  placeholder="ອະທິບາຍເນື້ອໃນຂອງກອງປະຊຸມ"
-                  className="resize-none"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
         <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={onCancel}>
             ຍົກເລີກ
@@ -790,3 +794,5 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     </Form>
   );
 }
+
+    

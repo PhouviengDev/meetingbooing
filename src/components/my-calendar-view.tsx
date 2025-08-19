@@ -80,8 +80,8 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
         return {
           id: doc.id,
           ...data,
-          startTime: data.startTime?.toDate?.().toISOString() || new Date().toISOString(),
-          endTime: data.endTime?.toDate?.().toISOString() || new Date().toISOString(),
+          startTime: data.startTime?.toDate ? data.startTime.toDate().toISOString() : new Date(data.startTime).toISOString(),
+          endTime: data.endTime?.toDate ? data.endTime.toDate().toISOString() : new Date(data.endTime).toISOString(),
         } as Meeting;
       });
       setMeetings(meetingsData);
@@ -385,3 +385,5 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
     </div>
   );
 }
+
+    

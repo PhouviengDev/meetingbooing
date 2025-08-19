@@ -61,8 +61,8 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
             id: doc.id,
             ...data,
             // Firestore timestamps need to be converted to strings for the component
-            startTime: data.startTime?.toDate?.().toISOString() || new Date().toISOString(),
-            endTime: data.endTime?.toDate?.().toISOString() || new Date().toISOString(),
+            startTime: data.startTime?.toDate ? data.startTime.toDate().toISOString() : new Date(data.startTime).toISOString(),
+            endTime: data.endTime?.toDate ? data.endTime.toDate().toISOString() : new Date(data.endTime).toISOString(),
             } as Meeting);
         }
       });
@@ -160,3 +160,5 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
     </div>
   );
 }
+
+    
