@@ -148,7 +148,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
         </CardTitle>
         <div className="flex items-center gap-1">
            {meeting.isOnlineMeeting && meeting.joinUrl && (
-              <Button asChild variant="outline" size="sm" className="h-7">
+              <Button asChild variant="outline" size="sm" className="h-7 border-yellow-500/70">
                 <a href={meeting.joinUrl} target="_blank" rel="noopener noreferrer">
                   <Video className="mr-2 h-4 w-4" />
                   Join
@@ -276,5 +276,3 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
 
   );
 }
-
-    
