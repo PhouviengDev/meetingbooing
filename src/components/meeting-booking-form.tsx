@@ -95,6 +95,7 @@ const createFormSchema = (meetings: Meeting[], isOnlineMeeting: boolean) => z.ob
 
     for (const existingBooking of meetings) {
         if (existingBooking.room.id !== data.room) continue;
+        if (existingBooking.status === 'cancelled') continue; // Allow booking if the existing meeting is cancelled
 
         const existingStart = new Date(existingBooking.startTime);
         const existingEnd = new Date(existingBooking.endTime);
@@ -831,5 +832,3 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
-
-    
