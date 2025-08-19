@@ -146,7 +146,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
 
   useEffect(() => {
     const selectedRoom = rooms.find(r => r.id === roomId);
-    setIsOnlineMeeting(selectedRoom?.location === 'Online Location');
+    setIsOnlineMeeting(selectedRoom?.name === 'Microsoft Teams Meeting');
   }, [roomId, rooms]);
 
   useEffect(() => {
@@ -240,7 +240,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             presenter: mapEmailsToPeople(values.presenters),
             coordinator: mapEmailsToPeople(values.coordinators),
             facilities: values.facilities,
-            isOnlineMeeting: roomDetails.location === 'Online Location',
+            isOnlineMeeting: roomDetails.name === 'Microsoft Teams Meeting',
             joinUrl: values.joinUrl || '',
         };
         

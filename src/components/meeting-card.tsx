@@ -177,7 +177,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                      <Users className="h-4 w-4 flex-shrink-0 mt-1" />
                      <Popover>
                         <PopoverTrigger asChild>
-                             <div className="flex flex-wrap gap-1 cursor-pointer">
+                            <div className="flex flex-wrap gap-1 cursor-pointer">
                                 <TooltipProvider>
                                     {uniqueAttendees.map((attendee, index) => {
                                        const isCurrentUser = user && attendee.email === user.email;

@@ -155,7 +155,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
 
   useEffect(() => {
     const selectedRoom = rooms.find(r => r.id === roomId);
-    setIsOnlineMeeting(selectedRoom?.location === 'Online Location');
+    setIsOnlineMeeting(selectedRoom?.name === 'Microsoft Teams Meeting');
   }, [roomId, rooms]);
 
   useEffect(() => {
@@ -274,7 +274,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             presenter: mapEmailsToPeople(values.presenters),
             coordinator: mapEmailsToPeople(values.coordinators),
             facilities: values.facilities,
-            isOnlineMeeting: roomDetails.location === 'Online Location',
+            isOnlineMeeting: roomDetails.name === 'Microsoft Teams Meeting',
             joinUrl: values.joinUrl || '',
             createdAt: Timestamp.now()
         };

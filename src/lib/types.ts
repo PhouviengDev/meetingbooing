@@ -1,5 +1,4 @@
 
-
 export interface Attendee {
   name: string;
   avatarUrl: string;
