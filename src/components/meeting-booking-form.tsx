@@ -389,7 +389,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>ວັນທີ</FormLabel>
-                <Popover>
+                <Popover modal={false}>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button

@@ -351,7 +351,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>ວັນທີ</FormLabel>
-                <Popover>
+                <Popover modal={false}>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
@@ -794,5 +794,3 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     </Form>
   );
 }
-
-    
