@@ -55,7 +55,7 @@ import {
 } from "@/components/ui/command";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
+import { cn, isIOS } from "@/lib/utils";
 import type { Room, Employee, Meeting, Person } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
 import { differenceInMinutes } from 'date-fns';
@@ -295,6 +295,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   const showCreatePresenterOption = presentersSearch && !employees.some(emp => emp.name.toLowerCase() === presentersSearch.toLowerCase());
   const showCreateCoordinatorOption = coordinatorsSearch && !employees.some(emp => emp.name.toLowerCase() === coordinatorsSearch.toLowerCase());
 
+  const useNativeDatePicker = isIOS();
 
   return (
     <Form {...form}>
@@ -351,35 +352,51 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>ວັນທີ</FormLabel>
-                <Popover modal={false}>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-full pl-3 text-left font-normal",
-                          !field.value && "text-muted-foreground"
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "PPP")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
+                {useNativeDatePicker ? (
+                  <FormControl>
+                    <Input
+                      type="date"
+                      className="w-full"
+                      value={field.value ? format(field.value, 'yyyy-MM-dd') : ''}
+                      onChange={(e) => {
+                          const dateValue = e.target.value;
+                          // Timezone is handled by parseISO which interprets the date string as local time
+                          field.onChange(parse(dateValue, 'yyyy-MM-dd', new Date()));
+                      }}
                       disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
-                      initialFocus
                     />
-                  </PopoverContent>
-                </Popover>
+                  </FormControl>
+                ) : (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "PPP")
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                )}
                 <FormMessage />
               </FormItem>
             )}

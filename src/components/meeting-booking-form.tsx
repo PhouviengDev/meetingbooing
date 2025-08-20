@@ -55,7 +55,7 @@ import {
 } from "@/components/ui/command";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
+import { cn, isIOS } from "@/lib/utils";
 import type { Room, Employee, Meeting } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
@@ -333,6 +333,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const showCreatePresenterOption = presentersSearch && !employees.some(emp => emp.name.toLowerCase() === presentersSearch.toLowerCase());
   const showCreateCoordinatorOption = coordinatorsSearch && !employees.some(emp => emp.name.toLowerCase() === coordinatorsSearch.toLowerCase());
 
+  const useNativeDatePicker = isIOS();
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -389,7 +391,22 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>ວັນທີ</FormLabel>
-                <Popover modal={false}>
+                 {useNativeDatePicker ? (
+                  <FormControl>
+                    <Input
+                      type="date"
+                      className="w-full"
+                      value={field.value ? format(field.value, 'yyyy-MM-dd') : ''}
+                      onChange={(e) => {
+                          const dateValue = e.target.value;
+                          // Timezone is handled by parseISO which interprets the date string as local time
+                          field.onChange(parse(dateValue, 'yyyy-MM-dd', new Date()));
+                      }}
+                       disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+                    />
+                  </FormControl>
+                ) : (
+                <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
@@ -418,6 +435,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                     />
                   </PopoverContent>
                 </Popover>
+                )}
                 <FormMessage />
               </FormItem>
             )}
