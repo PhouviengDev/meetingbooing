@@ -85,7 +85,7 @@ export default function ManageAdminsTable() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead className="hidden md:table-cell">Email</TableHead>
+                <TableHead className="hidden lg:table-cell">Email</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -94,7 +94,7 @@ export default function ManageAdminsTable() {
               {admins.map((admin) => (
                 <TableRow key={admin.id}>
                   <TableCell className="font-medium">{admin.name}</TableCell>
-                  <TableCell className="hidden md:table-cell">{admin.email}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{admin.email}</TableCell>
                   <TableCell>
                     <Badge variant={admin.status === 'active' ? 'default' : 'destructive'} className={admin.status === 'active' ? 'bg-green-500 text-white' : ''}>
                       {admin.status}

@@ -88,8 +88,8 @@ export default function ManageOrganizersTable() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead className="hidden md:table-cell">Mobile Phone</TableHead>
-                <TableHead className="hidden md:table-cell">Email</TableHead>
+                <TableHead className="hidden lg:table-cell">Mobile Phone</TableHead>
+                <TableHead className="hidden lg:table-cell">Email</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -98,8 +98,8 @@ export default function ManageOrganizersTable() {
               {organizers.map((organizer) => (
                 <TableRow key={organizer.id}>
                   <TableCell className="font-medium">{organizer.name}</TableCell>
-                  <TableCell className="hidden md:table-cell">{organizer.mobilePhone}</TableCell>
-                  <TableCell className="hidden md:table-cell">{organizer.email}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{organizer.mobilePhone}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{organizer.email}</TableCell>
                    <TableCell>
                     <Badge variant={organizer.status === 'inactive' ? 'destructive' : 'default'} className={organizer.status === 'active' ? 'bg-green-500 text-white' : ''}>
                       {organizer.status === 'active' ? 'Active' : 'Inactive'}

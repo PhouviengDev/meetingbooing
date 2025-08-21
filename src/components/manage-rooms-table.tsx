@@ -87,8 +87,8 @@ export default function ManageRoomsTable() {
               <TableRow>
                 <TableHead className="hidden md:table-cell">Image</TableHead>
                 <TableHead>Room Name</TableHead>
-                <TableHead className="hidden md:table-cell">Capacity</TableHead>
-                <TableHead className="hidden md:table-cell">Location</TableHead>
+                <TableHead className="hidden lg:table-cell">Capacity</TableHead>
+                <TableHead className="hidden lg:table-cell">Location</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -112,8 +112,8 @@ export default function ManageRoomsTable() {
                     )}
                   </TableCell>
                   <TableCell className="font-medium">{room.name}</TableCell>
-                  <TableCell className="hidden md:table-cell">{room.capacity}</TableCell>
-                  <TableCell className="hidden md:table-cell">{room.location}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{room.capacity}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{room.location}</TableCell>
                   <TableCell>
                     <Badge variant={room.status === 'occupied' ? 'destructive' : 'default'} className={room.status === 'available' ? 'bg-green-500 text-white' : ''}>
                       {room.status === 'occupied' ? 'Booked' : 'Available'}

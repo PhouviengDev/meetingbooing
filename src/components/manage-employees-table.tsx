@@ -98,7 +98,7 @@ export default function ManageEmployeesTable({ searchTerm }: ManageEmployeesTabl
               <TableRow>
                 <TableHead className="hidden md:table-cell">Image</TableHead>
                 <TableHead>Name</TableHead>
-                <TableHead className="hidden md:table-cell">Email</TableHead>
+                <TableHead className="hidden lg:table-cell">Email</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -112,7 +112,7 @@ export default function ManageEmployeesTable({ searchTerm }: ManageEmployeesTabl
                     </Avatar>
                   </TableCell>
                   <TableCell className="font-medium">{employee.name}</TableCell>
-                  <TableCell className="hidden md:table-cell">{employee.email}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{employee.email}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
