@@ -85,10 +85,10 @@ export default function ManageRoomsTable() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Image</TableHead>
+                <TableHead className="hidden md:table-cell">Image</TableHead>
                 <TableHead>Room Name</TableHead>
-                <TableHead>Capacity</TableHead>
-                <TableHead>Location</TableHead>
+                <TableHead className="hidden md:table-cell">Capacity</TableHead>
+                <TableHead className="hidden md:table-cell">Location</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -96,7 +96,7 @@ export default function ManageRoomsTable() {
             <TableBody>
               {rooms.map((room) => (
                 <TableRow key={room.id}>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     {room.imageUrl ? (
                       <Image
                         src={room.imageUrl}
@@ -112,8 +112,8 @@ export default function ManageRoomsTable() {
                     )}
                   </TableCell>
                   <TableCell className="font-medium">{room.name}</TableCell>
-                  <TableCell>{room.capacity}</TableCell>
-                  <TableCell>{room.location}</TableCell>
+                  <TableCell className="hidden md:table-cell">{room.capacity}</TableCell>
+                  <TableCell className="hidden md:table-cell">{room.location}</TableCell>
                   <TableCell>
                     <Badge variant={room.status === 'occupied' ? 'destructive' : 'default'} className={room.status === 'available' ? 'bg-green-500 text-white' : ''}>
                       {room.status === 'occupied' ? 'Booked' : 'Available'}

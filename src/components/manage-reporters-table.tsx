@@ -85,7 +85,7 @@ export default function ManageReportersTable() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
+                <TableHead className="hidden md:table-cell">Email</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -94,7 +94,7 @@ export default function ManageReportersTable() {
               {reporters.map((reporter) => (
                 <TableRow key={reporter.id}>
                   <TableCell className="font-medium">{reporter.name}</TableCell>
-                  <TableCell>{reporter.email}</TableCell>
+                  <TableCell className="hidden md:table-cell">{reporter.email}</TableCell>
                   <TableCell>
                     <Badge variant={reporter.status === 'active' ? 'default' : 'destructive'} className={reporter.status === 'active' ? 'bg-green-500 text-white' : ''}>
                       {reporter.status}
