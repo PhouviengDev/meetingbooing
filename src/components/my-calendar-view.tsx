@@ -395,7 +395,7 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                         <Tooltip key={meeting.id}>
                                             <TooltipTrigger>
                                                 <Badge variant="destructive" className="bg-red-200 text-red-800 border-red-300">
-                                                    {rooms.find(r => r.id === meeting.room.id)?.name || 'Booked'}
+                                                    {`${meeting.room.name} (${meeting.room.location})` || 'Booked'}
                                                 </Badge>
                                             </TooltipTrigger>
                                             <TooltipContent className="max-w-xs break-words">
