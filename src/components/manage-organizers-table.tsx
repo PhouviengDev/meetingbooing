@@ -90,6 +90,7 @@ export default function ManageOrganizersTable() {
                 <TableHead>Name</TableHead>
                 <TableHead className="hidden lg:table-cell">Mobile Phone</TableHead>
                 <TableHead className="hidden lg:table-cell">Email</TableHead>
+                <TableHead className="hidden lg:table-cell">Office</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -100,6 +101,7 @@ export default function ManageOrganizersTable() {
                   <TableCell className="font-medium">{organizer.name}</TableCell>
                   <TableCell className="hidden lg:table-cell">{organizer.mobilePhone}</TableCell>
                   <TableCell className="hidden lg:table-cell">{organizer.email}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{organizer.office}</TableCell>
                    <TableCell>
                     <Badge variant={organizer.status === 'inactive' ? 'destructive' : 'default'} className={organizer.status === 'active' ? 'bg-green-500 text-white' : ''}>
                       {organizer.status === 'active' ? 'Active' : 'Inactive'}

@@ -28,6 +28,7 @@ const formSchema = z.object({
   email: z.string().email({
     message: "Please enter a valid email address.",
   }),
+  office: z.string().optional(),
   status: z.enum(['active', 'inactive']),
 });
 
@@ -47,6 +48,7 @@ export default function AddOrganizerForm({ onSuccess, onCancel }: AddOrganizerFo
       name: "",
       mobilePhone: "",
       email: "",
+      office: "",
       status: "active",
     },
   });
@@ -107,6 +109,19 @@ export default function AddOrganizerForm({ onSuccess, onCancel }: AddOrganizerFo
               <FormLabel>Email</FormLabel>
               <FormControl>
                 <Input type="email" placeholder="e.g., john.doe@example.com" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="office"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Office</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Vientiane" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

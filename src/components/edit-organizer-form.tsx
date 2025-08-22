@@ -29,6 +29,7 @@ const formSchema = z.object({
   email: z.string().email({
     message: "Please enter a valid email address.",
   }),
+  office: z.string().optional(),
   status: z.enum(['active', 'inactive']),
 });
 
@@ -49,6 +50,7 @@ export default function EditOrganizerForm({ organizer, onSuccess, onCancel }: Ed
       name: organizer.name,
       mobilePhone: organizer.mobilePhone,
       email: organizer.email,
+      office: organizer.office || '',
       status: organizer.status,
     },
   });
@@ -110,6 +112,19 @@ export default function EditOrganizerForm({ organizer, onSuccess, onCancel }: Ed
               <FormLabel>Email</FormLabel>
               <FormControl>
                 <Input type="email" placeholder="e.g., john.doe@example.com" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="office"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Office</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Vientiane" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
