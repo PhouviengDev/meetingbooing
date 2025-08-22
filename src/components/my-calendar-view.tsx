@@ -333,7 +333,11 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                              isDisabled && "bg-muted/50 cursor-not-allowed",
                              (meetingInSlot && meetingInSlot.status !== 'cancelled') && "bg-primary/10"
                             )}
-                            onClick={() => isDisabled ? undefined : handleTimeSlotClick(room, time)}
+                            onClick={() => {
+                                if (!isDisabled) {
+                                    handleTimeSlotClick(room, time)
+                                }
+                            }}
                             style={{ 
                                 gridRow: `${gridRowStart} / span ${durationInSlots}`,
                                 gridColumn: `${gridColumnStart} / span 1`,
