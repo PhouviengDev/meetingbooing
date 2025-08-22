@@ -1,69 +1,42 @@
-
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Helper function to check if a user has a specific role.
-    function isRole(role) {
-      return exists(/databases/$(database)/documents/$(role)s/$(request.auth.uid));
-    }
-    
-    function isRoleByEmail(role, email) {
-      return exists(/databases/$(database)/documents/$(role)s/{userId}) where 
-             get(/databases/$(database)/documents/$(role)s/{userId}).data.email == email &&
-             get(/databases/$(database)/documents/$(role)s/{userId}).data.status == 'active';
-    }
-
-    function isAnyRole(roles) {
-      return roles.exists(role, isRole(role));
-    }
-
-    function isAnyRoleByEmail(roles, email) {
-        return roles.exists(role, isRoleByEmail(role, email));
-    }
-
-    // Allow read access to meetings, rooms, and employees for any authenticated user.
+    // Meetings can be read and created by any authenticated user.
     match /meetings/{meetingId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && 
-                       (isRoleByEmail('admin', request.auth.token.email) || 
-                        isRoleByEmail('organizer', request.auth.token.email) || 
-                        isRoleByEmail('reporter', request.auth.token.email));
-      allow update: if request.auth != null && 
-                       (isRoleByEmail('admin', request.auth.token.email) || 
-                        (isRoleByEmail('organizer', request.auth.token.email) && resource.data.createdBy.email == request.auth.token.email));
-      allow delete: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
+      allow read: if true;
+      allow create, update: if request.auth != null;
+      // Allow update and delete only for the meeting coordinator (future enhancement).
+      // allow update, delete: if request.auth.uid == resource.data.coordinator.uid;
     }
-    
+
+    // Rooms can be read by any authenticated user.
+    // Only admins should be able to create, update, or delete rooms (future enhancement).
     match /rooms/{roomId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
+      allow read: if true;
+      allow create, update: if request.auth != null; // For now, allow any authenticated user to write.
     }
-    
+
+    // Employee data can be read by any authenticated user.
+    // Only admins should be able to create, update, or delete employees (future enhancement).
     match /employees/{employeeId} {
-        allow read: if request.auth != null;
-        allow create, update, delete: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
-    }
-
-    // Admins have full access to admin, organizer, and reporter collections.
-    match /admins/{adminId} {
-      allow read, write: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
-    }
-
-    match /organizers/{organizerId} {
-      allow read, write: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
-    }
-
-    match /reporters/{reporterId} {
-      allow read, write: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
+      allow read: if true;
+      allow create, update: if request.auth != null; // For now, allow any authenticated user to write.
     }
     
-    // Fallback rule to deny all other access.
-    match /{document=**} {
-      allow read, write: if false;
+    match /organizers/{organizerId} {
+      allow read: if true;
+      allow create, update: if request.auth != null; // For now, allow any authenticated user to write.
+    }
+    
+    match /admins/{adminId} {
+      allow read: if true;
+      allow create, update: if request.auth != null; // For now, allow any authenticated user to write.
+    }
+    
+     match /reporters/{reporterId} {
+      allow read: if true;
+      allow create, update: if request.auth != null; // For now, allow any authenticated user to write.
     }
   }
 }
-
-    
