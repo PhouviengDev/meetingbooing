@@ -33,21 +33,27 @@ import EditRoomForm from './edit-room-form';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from './ui/badge';
 import { ScrollArea } from './ui/scroll-area';
+import type { User as FirebaseUser } from 'firebase/auth';
 
-export default function ManageRoomsTable() {
+interface ManageRoomsTableProps {
+  user: FirebaseUser | null;
+}
+
+export default function ManageRoomsTable({ user }: ManageRoomsTableProps) {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    if (!user) return;
     const q = query(collection(db, 'rooms'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
       setRooms(roomsData);
     });
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
   const handleDelete = async (roomId: string) => {
     if (window.confirm('Are you sure you want to delete this room?')) {

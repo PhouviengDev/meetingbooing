@@ -32,21 +32,27 @@ import {
 } from '@/components/ui/dialog';
 import EditReporterForm from './edit-reporter-form';
 import { useToast } from '@/hooks/use-toast';
+import type { User as FirebaseUser } from 'firebase/auth';
 
-export default function ManageReportersTable() {
+interface ManageReportersTableProps {
+  user: FirebaseUser | null;
+}
+
+export default function ManageReportersTable({ user }: ManageReportersTableProps) {
   const [reporters, setReporters] = useState<Reporter[]>([]);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedReporter, setSelectedReporter] = useState<Reporter | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    if (!user) return;
     const q = query(collection(db, 'reporters'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const reportersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Reporter));
       setReporters(reportersData);
     });
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
   const handleDelete = async (reporterId: string) => {
     if (window.confirm('Are you sure you want to delete this reporter?')) {

@@ -32,26 +32,28 @@ import EditEmployeeForm from './edit-employee-form';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from './ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-
+import type { User as FirebaseUser } from 'firebase/auth';
 
 interface ManageEmployeesTableProps {
     searchTerm: string;
+    user: FirebaseUser | null;
 }
 
-export default function ManageEmployeesTable({ searchTerm }: ManageEmployeesTableProps) {
+export default function ManageEmployeesTable({ searchTerm, user }: ManageEmployeesTableProps) {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [selectedEmployee, setSelectedEmployee] = React.useState<Employee | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    if (!user) return;
     const q = query(collection(db, 'employees'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const employeesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Employee));
       setEmployees(employeesData);
     });
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
   const filteredEmployees = employees.filter(employee =>
     employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

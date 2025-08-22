@@ -32,22 +32,27 @@ import EditOrganizerForm from './edit-organizer-form';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
+import type { User as FirebaseUser } from 'firebase/auth';
 
+interface ManageOrganizersTableProps {
+  user: FirebaseUser | null;
+}
 
-export default function ManageOrganizersTable() {
+export default function ManageOrganizersTable({ user }: ManageOrganizersTableProps) {
   const [organizers, setOrganizers] = useState<Organizer[]>([]);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [selectedOrganizer, setSelectedOrganizer] = React.useState<Organizer | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    if (!user) return;
     const q = query(collection(db, 'organizers'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const organizersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Organizer));
       setOrganizers(organizersData);
     });
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
 
   const handleDelete = async (organizerId: string) => {

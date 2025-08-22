@@ -100,7 +100,7 @@ export default function AdminView({ user }: AdminViewProps) {
                 </Button>
               </CardHeader>
               <CardContent>
-                <ManageRoomsTable />
+                <ManageRoomsTable user={user} />
               </CardContent>
             </Card>
 
@@ -127,7 +127,7 @@ export default function AdminView({ user }: AdminViewProps) {
                         onChange={(e) => setEmployeeSearchTerm(e.target.value)}
                     />
                 </div>
-                <ManageEmployeesTable searchTerm={employeeSearchTerm} />
+                <ManageEmployeesTable searchTerm={employeeSearchTerm} user={user} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -146,7 +146,7 @@ export default function AdminView({ user }: AdminViewProps) {
                 </Button>
               </CardHeader>
               <CardContent>
-                <ManageOrganizersTable />
+                <ManageOrganizersTable user={user} />
               </CardContent>
             </Card>
 
@@ -164,7 +164,7 @@ export default function AdminView({ user }: AdminViewProps) {
                     </Button>
                 </CardHeader>
                 <CardContent>
-                    <ManageAdminsTable />
+                    <ManageAdminsTable user={user} />
                 </CardContent>
             </Card>
 
@@ -182,7 +182,7 @@ export default function AdminView({ user }: AdminViewProps) {
                     </Button>
                 </CardHeader>
                 <CardContent>
-                    <ManageReportersTable />
+                    <ManageReportersTable user={user} />
                 </CardContent>
             </Card>
           </TabsContent>
@@ -272,5 +272,3 @@ export default function AdminView({ user }: AdminViewProps) {
     </>
   );
 }
-
-    

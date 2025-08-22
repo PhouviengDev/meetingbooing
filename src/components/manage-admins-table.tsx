@@ -32,21 +32,27 @@ import {
 } from '@/components/ui/dialog';
 import EditAdminForm from './edit-admin-form';
 import { useToast } from '@/hooks/use-toast';
+import type { User as FirebaseUser } from 'firebase/auth';
 
-export default function ManageAdminsTable() {
+interface ManageAdminsTableProps {
+  user: FirebaseUser | null;
+}
+
+export default function ManageAdminsTable({ user }: ManageAdminsTableProps) {
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedAdmin, setSelectedAdmin] = useState<Admin | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    if (!user) return;
     const q = query(collection(db, 'admins'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const adminsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Admin));
       setAdmins(adminsData);
     });
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
   const handleDelete = async (adminId: string) => {
     if (window.confirm('Are you sure you want to delete this admin?')) {
