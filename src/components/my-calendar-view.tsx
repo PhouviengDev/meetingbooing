@@ -379,11 +379,14 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
                                                     {rooms.find(r => r.id === meeting.room.id)?.name || 'Booked'}
                                                 </Badge>
                                             </TooltipTrigger>
-                                            <TooltipContent>
-                                                <p className="font-semibold">{meetingTypeTranslations[meeting.title] || meeting.title}</p>
-                                                <p className="text-sm text-muted-foreground">
-                                                  ສະຖານະ: <span className="capitalize">{meetingStatusTranslations[meeting.status || 'scheduled'] || meeting.status}</span>
-                                                </p>
+                                            <TooltipContent className="max-w-xs break-words">
+                                                <div className="space-y-1">
+                                                    <p className="font-semibold">{meetingTypeTranslations[meeting.title] || meeting.title}</p>
+                                                    {meeting.description && <p className="text-sm text-muted-foreground">ລາຍລະອຽດ: {meeting.description}</p>}
+                                                    <p className="text-sm text-muted-foreground">
+                                                    ສະຖານະ: <span className="capitalize">{meetingStatusTranslations[meeting.status || 'scheduled'] || meeting.status}</span>
+                                                    </p>
+                                                </div>
                                             </TooltipContent>
                                         </Tooltip>
                                     ))}
