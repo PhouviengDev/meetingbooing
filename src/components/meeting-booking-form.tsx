@@ -175,6 +175,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   }, [startTime, duration, date, form]);
 
   useEffect(() => {
+    if (!user) return;
     const roomsQuery = query(collection(db, 'rooms'));
     const roomsUnsub = onSnapshot(roomsQuery, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
@@ -206,7 +207,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       employeesUnsub();
       meetingsUnsub();
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
      if (selectedDateTime) {
@@ -279,8 +280,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                 location: roomDetails.location
             },
             attendees: mapEmailsToPeople(values.attendees),
-            presenter: mapEmailsToPeople(values.presenters),
-            coordinator: mapEmailsToPeople(values.coordinators),
+            presenter: mapEmailsToPeople(values.presenters)[0],
+            coordinator: mapEmailsToPeople(values.coordinators)[0],
             facilities: values.facilities,
             isOnlineMeeting: roomDetails.name === 'Microsoft Teams Meeting',
             joinUrl: values.joinUrl || '',

@@ -165,6 +165,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   }, [startTime, duration, date, form]);
 
   useEffect(() => {
+    if (!user) return;
     const roomsQuery = query(collection(db, 'rooms'));
     const roomsUnsub = onSnapshot(roomsQuery, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Room));
@@ -181,7 +182,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
       roomsUnsub();
       employeesUnsub();
     }
-  }, []);
+  }, [user]);
 
 
   const mapEmailsToPeople = (emails: string[]) => {
@@ -253,6 +254,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                 name: user.displayName || 'Unknown',
                 email: user.email || 'Unknown',
             },
+            status: meeting.status || 'scheduled',
         };
         
         await updateDoc(meetingRef, meetingData as any);

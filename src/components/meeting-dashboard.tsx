@@ -124,7 +124,6 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                 ...data,
                 startTime: data.startTime.toDate(),
                 endTime: data.endTime.toDate(),
-                room: data.room,
             };
         });
 
@@ -233,5 +232,3 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     </div>
   );
 }
-
-    

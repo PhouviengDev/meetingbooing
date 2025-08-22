@@ -5,7 +5,9 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   GoogleAuthProvider,
+  getRedirectResult,
   signOut as firebaseSignOut,
   type User,
   type AuthError,
@@ -20,95 +22,155 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   clearError: () => void;
-  isFirebaseAvailable: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const REDIRECT_KEY = "fb_auth_redirect_in_progress";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
-  const isFirebaseAvailable = !!auth;
+
+  const googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: "select_account" });
 
   const clearError = () => setError(null);
 
-  useEffect(() => {
-    if (!auth) {
-      setLoading(false);
-      setError("Firebase is not configured. Please check your environment variables.");
+  const isMobile = () => {
+    if (typeof window === 'undefined') return false;
+    const toMatch = [
+      /Android/i,
+      /webOS/i,
+      /iPhone/i,
+      /iPad/i,
+      /iPod/i,
+      /BlackBerry/i,
+      /Windows Phone/i
+    ];
+    return toMatch.some((toMatchItem) => navigator.userAgent.match(toMatchItem));
+  };
+
+  const handleAuthError = (err: AuthError) => {
+    console.error("[Auth] error:", err);
+    const code = err?.code;
+
+    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
+    let message = "Could not authenticate. Please try again.";
 
-    return () => unsubscribe();
+    switch (code) {
+      case "auth/account-exists-with-different-credential":
+        message = "An account already exists with this email.";
+        break;
+      case "auth/popup-blocked":
+        message = "Popup was blocked. Please allow popups for this site.";
+        break;
+      case "auth/network-request-failed":
+        message = "Network error. Please check your connection.";
+        break;
+      case "auth/unauthorized-domain":
+        message = "This domain is not authorized. Please add it to the authorized domains list in your Firebase Authentication settings.";
+        break;
+    }
+
+    setError(message);
+    toast({
+      variant: "destructive",
+      title: "Authentication Error",
+      description: message,
+    });
+  };
+
+  useEffect(() => {
+    let unsub: (() => void) | null = null;
+    let mounted = true;
+
+    const initializeAuth = async () => {
+      try {
+        if (localStorage.getItem(REDIRECT_KEY)) {
+            const result = await getRedirectResult(auth);
+            localStorage.removeItem(REDIRECT_KEY);
+            if (result?.user && mounted) {
+              setUser(result.user);
+              toast({
+                title: "Signed In",
+                description: "You have successfully signed in.",
+              });
+            }
+        }
+      } catch (err) {
+        localStorage.removeItem(REDIRECT_KEY);
+        if (mounted) {
+          handleAuthError(err as AuthError);
+        }
+      } finally {
+         if (mounted) {
+            unsub = onAuthStateChanged(auth, (currentUser) => {
+                if (mounted) {
+                    setUser(currentUser);
+                    setLoading(false); 
+                }
+            });
+         }
+      }
+    };
+
+    initializeAuth();
+
+    return () => {
+      mounted = false;
+      if (unsub) unsub();
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const signInWithGoogle = async () => {
-    if (!auth) {
-      toast({
-        variant: "destructive",
-        title: "Configuration Error",
-        description: "Firebase is not configured. Please check your environment variables.",
-      });
-      return;
-    }
-
-    setLoading(true);
     clearError();
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    try {
-      await signInWithPopup(auth, provider);
-      toast({
-        title: "Signed In",
-        description: "You have successfully signed in.",
-      });
-    } catch (err) {
-      const authError = err as AuthError;
-      console.error("[Auth] error:", authError);
+    setLoading(true);
 
-      if (authError.code === "auth/popup-closed-by-user" || authError.code === "auth/cancelled-popup-request") {
-        // User cancelled the sign-in, so we don't show an error.
-      } else if (authError.code === 'auth/unauthorized-domain') {
-        toast({
-          variant: "destructive",
-          title: "Authentication Error",
-          description: `This domain is not authorized for sign-in. Please add it to the Firebase console's list of authorized domains.`,
-        });
+    try {
+      if (isMobile()) {
+        localStorage.setItem(REDIRECT_KEY, "1");
+        await signInWithRedirect(auth, googleProvider);
+        return;
       }
-      
-      else {
+
+      try {
+        await signInWithPopup(auth, googleProvider);
         toast({
-          variant: "destructive",
-          title: "Authentication Error",
-          description: "Could not sign in with Google. Please try again.",
+          title: "Signed In",
+          description: "You have successfully signed in.",
         });
+      } catch (popupErr: any) {
+        if (popupErr?.code === "auth/popup-blocked" || 
+            popupErr?.code === "auth/cancelled-popup-request" || 
+            popupErr?.code === "auth/popup-closed-by-user" ||
+            popupErr?.code === "auth/unauthorized-domain" // Also redirect if domain is not authorized
+        ) {
+          localStorage.setItem(REDIRECT_KEY, "1");
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        throw popupErr;
       }
+    } catch (err) {
+      handleAuthError(err as AuthError);
     } finally {
+      if (localStorage.getItem(REDIRECT_KEY) !== "1") {
         setLoading(false);
+      }
     }
   };
 
   const signOut = async () => {
-    if (!auth) {
-      toast({
-        variant: "destructive",
-        title: "Configuration Error",
-        description: "Firebase is not configured. Please check your environment variables.",
-      });
-      return;
-    }
-
-    setLoading(true);
     try {
+      setLoading(true);
       await firebaseSignOut(auth);
-      setUser(null);
       toast({
         title: "Signed Out",
         description: "You have successfully signed out.",
@@ -134,7 +196,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         signInWithGoogle,
         signOut,
         clearError,
-        isFirebaseAvailable,
       }}
     >
       {!loading && children}

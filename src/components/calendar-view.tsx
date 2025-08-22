@@ -15,12 +15,14 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { useAuth } from '@/context/auth-context';
 
 interface CalendarViewProps {
   onSlotClick?: (date: Date, roomId?: string) => void;
 }
 
 export default function CalendarView({ onSlotClick }: CalendarViewProps) {
+  const { user } = useAuth();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [rooms, setRooms] = useState<Room[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -32,6 +34,11 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
 
 
   useEffect(() => {
+    if (!user) {
+        setIsRoomsLoading(false);
+        setIsMeetingsLoading(false);
+        return;
+    }
     
     if (unsubscribeRooms) {
       unsubscribeRooms();
@@ -94,7 +101,7 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
       if (newUnsubscribeRooms) newUnsubscribeRooms();
       if (newUnsubscribeMeetings) newUnsubscribeMeetings();
     }
-  }, [currentDate]);
+  }, [currentDate, user]);
 
   const timeSlots = Array.from({ length: (19 - 8) * 2 + 1 }, (_, i) => {
     const hour = 8 + Math.floor(i / 2);
@@ -324,4 +331,3 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </TooltipProvider>
   );
 }
-    
