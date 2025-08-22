@@ -27,6 +27,7 @@ const formSchema = z.object({
   email: z.string().email({
     message: "Please enter a valid email address.",
   }),
+  office: z.string().optional(),
   avatarUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
 });
 
@@ -46,6 +47,7 @@ export default function EditEmployeeForm({ employee, onSuccess, onCancel }: Edit
     defaultValues: {
       name: employee.name,
       email: employee.email,
+      office: employee.office || '',
       avatarUrl: employee.avatarUrl || '',
     },
   });
@@ -94,6 +96,19 @@ export default function EditEmployeeForm({ employee, onSuccess, onCancel }: Edit
               <FormLabel>Email</FormLabel>
               <FormControl>
                 <Input type="email" placeholder="e.g., jane.doe@example.com" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="office"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Office</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Vientiane" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -55,6 +55,7 @@ export interface Employee {
   name: string;
   email: string;
   avatarUrl?: string;
+  office?: string;
 }
 
 export interface Organizer {
