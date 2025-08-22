@@ -84,67 +84,70 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const [timeOfDayFilter, setTimeOfDayFilter] = useState('all');
 
   useEffect(() => {
-    if (!user) return; // Do not fetch data if user is not logged in
+    if (!user) return;
 
+    // Listener for meetings from the beginning of this week onwards
     const today = new Date();
     const startOfThisWeek = startOfWeek(today, { weekStartsOn: 1 });
-    const endOfThisWeek = endOfWeek(today, { weekStartsOn: 1 });
-    const startOfToday = startOfDay(today);
-    const endOfToday = endOfDay(today);
 
-    // Fetch this week's meetings once
-    const fetchWeeklyMeetings = async () => {
-        const weeklyQuery = query(
-            collection(db, "meetings"),
-            where("startTime", ">=", Timestamp.fromDate(startOfThisWeek)),
-            where("startTime", "<=", Timestamp.fromDate(endOfThisWeek))
-        );
-        const querySnapshot = await getDocs(weeklyQuery);
-        setThisWeekMeetingsCount(querySnapshot.size);
-    };
-
-    fetchWeeklyMeetings();
-
-    // Real-time listener for today's meetings for the other stats
-    const todaysQuery = query(
-        collection(db, "meetings"),
-        where("startTime", ">=", startOfToday),
-        where("startTime", "<=", endOfToday)
+    const meetingsQuery = query(
+      collection(db, "meetings"),
+      where("startTime", ">=", Timestamp.fromDate(startOfThisWeek))
     );
 
-    const unsubscribe = onSnapshot(todaysQuery, (querySnapshot) => {
-        const now = new Date();
-        const oneHourFromNow = addHours(now, 1);
-        let inProgressCount = 0;
-        let upcomingCount = 0;
+    const unsubscribe = onSnapshot(meetingsQuery, (querySnapshot) => {
+      const now = new Date();
+      const startOfToday = startOfDay(now);
+      const endOfToday = endOfDay(now);
+      const endOfThisWeek = endOfWeek(now, { weekStartsOn: 1 });
+      const oneHourFromNow = addHours(now, 1);
 
-        const todaysMeetings = querySnapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                ...data,
-                startTime: data.startTime.toDate(),
-                endTime: data.endTime.toDate(),
-            };
-        });
+      let weeklyCount = 0;
+      let dailyCount = 0;
+      let inProgressCount = 0;
+      let upcomingCount = 0;
 
-        todaysMeetings.forEach(meeting => {
-            if (isWithinInterval(now, { start: meeting.startTime, end: meeting.endTime })) {
-                inProgressCount++;
-            }
-            if (isWithinInterval(meeting.startTime, { start: now, end: oneHourFromNow })) {
-                upcomingCount++;
-            }
-        });
+      const allMeetings = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          ...data,
+          startTime: data.startTime.toDate(),
+          endTime: data.endTime.toDate(),
+          status: data.status || 'scheduled',
+        };
+      }).filter(meeting => meeting.status !== 'cancelled');
 
-        setTodaysMeetingsCount(todaysMeetings.length);
-        setInProgressMeetingsCount(inProgressCount);
-        setUpcomingMeetingsCount(upcomingCount);
+      allMeetings.forEach(meeting => {
+        // This week's meetings
+        if (isWithinInterval(meeting.startTime, { start: startOfThisWeek, end: endOfThisWeek })) {
+          weeklyCount++;
+        }
+        
+        // Today's meetings
+        if (isWithinInterval(meeting.startTime, { start: startOfToday, end: endOfToday })) {
+          dailyCount++;
+        }
+
+        // In progress meetings
+        if (isWithinInterval(now, { start: meeting.startTime, end: meeting.endTime })) {
+          inProgressCount++;
+        }
+        
+        // Upcoming meetings (within the next hour)
+        if (isWithinInterval(meeting.startTime, { start: now, end: oneHourFromNow })) {
+          upcomingCount++;
+        }
+      });
+
+      setThisWeekMeetingsCount(weeklyCount);
+      setTodaysMeetingsCount(dailyCount);
+      setInProgressMeetingsCount(inProgressCount);
+      setUpcomingMeetingsCount(upcomingCount);
     });
 
-    return () => {
-        unsubscribe();
-    }
+    return () => unsubscribe();
   }, [user]);
+
 
   return (
     <div className="grid grid-cols-1 gap-1 lg:grid-cols-3">
