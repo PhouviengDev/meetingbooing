@@ -3,21 +3,20 @@ import { initializeApp, getApp, getApps } from 'firebase/app';
 import { getFirestore, collection } from 'firebase/firestore';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged } from 'firebase/auth';
 
-// For development, you can use these placeholder values
-// In production, make sure to set proper environment variables
+// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyBUfUFkUI8JuEzKhEL2F-b9Uf271HSAT3I",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "meetingbooking-suzh3.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "meetingbooking-suzh3",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "meetingbooking-suzh3.appspot.com",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "58505511899",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:58505511899:web:a95997862cdfeeaf035dfe",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
 };
 
 // Only initialize Firebase if we have a valid API key
 let app, db, auth, googleProvider;
 
-if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "placeholder-api-key") {
+if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "your_actual_api_key_here") {
   try {
     // Initialize Firebase
     app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
@@ -33,7 +32,7 @@ if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "placeholder-api-key") {
     googleProvider = null;
   }
 } else {
-  console.warn('Firebase not initialized: Missing or invalid API key. Please check your environment variables.');
+  console.warn('Firebase not initialized: Missing or invalid environment variables. Please check your .env file.');
   // Create mock objects for development
   app = null;
   db = null;
