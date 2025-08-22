@@ -217,7 +217,14 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
         return !meeting || meeting.status === 'cancelled';
     });
     
-    if (availableRooms.length === 0) return;
+    if (availableRooms.length === 0) {
+       toast({
+        variant: "destructive",
+        title: "No Rooms Available",
+        description: "All rooms are booked at this time.",
+      });
+      return;
+    }
 
     if (onSlotClick) {
       const hour = parseInt(time.split(':')[0]);
@@ -312,7 +319,6 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                         if (meetingInSlot && !isStart && meetingInSlot.status !== 'cancelled') return null;
                         
                         const durationInSlots = isStart && meetingInSlot && meetingInSlot.status !== 'cancelled' ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
-                        const isClickable = !meetingInSlot || meetingInSlot.status === 'cancelled';
                         const isDisabled = isPast || (meetingInSlot && meetingInSlot.status !== 'cancelled');
 
                         const gridRowStart = timeIndex + 1;
@@ -327,7 +333,7 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                              isDisabled && "bg-muted/50 cursor-not-allowed",
                              (meetingInSlot && meetingInSlot.status !== 'cancelled') && "bg-primary/10"
                             )}
-                            onClick={() => !isDisabled && handleTimeSlotClick(room, time)}
+                            onClick={() => isDisabled ? undefined : handleTimeSlotClick(room, time)}
                             style={{ 
                                 gridRow: `${gridRowStart} / span ${durationInSlots}`,
                                 gridColumn: `${gridColumnStart} / span 1`,
@@ -383,7 +389,7 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                     ? 'bg-muted/50 cursor-not-allowed'
                                     : 'bg-green-50 cursor-pointer hover:bg-green-100'
                                 )}
-                                onClick={() => handleAllSlotClick(time)}>
+                                onClick={() => isDisabled ? undefined : handleAllSlotClick(time)}>
                                 {isAllBooked ? (
                                     <div className="text-red-600 text-sm font-medium">All rooms booked</div>
                                 ) : (
@@ -395,14 +401,14 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                         <Tooltip key={meeting.id}>
                                             <TooltipTrigger>
                                                 <Badge variant="destructive" className="bg-red-200 text-red-800 border-red-300">
-                                                    {`${meeting.room.name} (${meeting.room.location})` || 'Booked'}
+                                                    {`${meeting.room.name} (${meeting.room.location})`}
                                                 </Badge>
                                             </TooltipTrigger>
                                             <TooltipContent className="max-w-xs break-words">
                                                 <div className="space-y-1 p-1">
                                                     <p className="font-semibold">{meetingTypeTranslations[meeting.title] || meeting.title}</p>
                                                     {meeting.description && <p className="text-sm text-muted-foreground">ລາຍລະອຽດ: {meeting.description}</p>}
-                                                     <p className="text-sm text-muted-foreground">
+                                                    <p className="text-sm text-muted-foreground">
                                                         ເວລາເລີ່ມ: {format(new Date(meeting.startTime), 'HH:mm')}
                                                     </p>
                                                     <p className="text-sm text-muted-foreground">
@@ -446,3 +452,4 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
   );
 }
 
+    
