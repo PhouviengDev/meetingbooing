@@ -4,61 +4,66 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Helper functions to check user roles
-    function isAuth() {
-      return request.auth != null;
+    // Helper function to check if a user has a specific role.
+    function isRole(role) {
+      return exists(/databases/$(database)/documents/$(role)s/$(request.auth.uid));
     }
     
-    function isAdmin() {
-      return isAuth() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    function isRoleByEmail(role, email) {
+      return exists(/databases/$(database)/documents/$(role)s/{userId}) where 
+             get(/databases/$(database)/documents/$(role)s/{userId}).data.email == email &&
+             get(/databases/$(database)/documents/$(role)s/{userId}).data.status == 'active';
     }
 
-    function isOrganizer() {
-      return isAuth() && exists(/databases/$(database)/documents/organizers/$(request.auth.uid));
+    function isAnyRole(roles) {
+      return roles.exists(role, isRole(role));
     }
 
-    function isReporter() {
-        return isAuth() && exists(/databases/$(database)/documents/reporters/$(request.auth.uid));
+    function isAnyRoleByEmail(roles, email) {
+        return roles.exists(role, isRoleByEmail(role, email));
     }
 
-    // Meetings can be read by any authenticated user, but only created/updated/deleted by organizers, reporters, or admins.
+    // Allow read access to meetings, rooms, and employees for any authenticated user.
     match /meetings/{meetingId} {
-      allow read: if isAuth();
-      allow write: if isOrganizer() || isReporter() || isAdmin();
-    }
-
-    // Rooms can be read by any authenticated user, but only managed by admins.
-    match /rooms/{roomId} {
-      allow read: if isAuth();
-      allow write: if isAdmin();
-    }
-
-    // Employees can be read by any authenticated user, but only managed by admins.
-    match /employees/{employeeId} {
-      allow read: if isAuth();
-      allow write: if isAdmin();
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && 
+                       (isRoleByEmail('admin', request.auth.token.email) || 
+                        isRoleByEmail('organizer', request.auth.token.email) || 
+                        isRoleByEmail('reporter', request.auth.token.email));
+      allow update: if request.auth != null && 
+                       (isRoleByEmail('admin', request.auth.token.email) || 
+                        (isRoleByEmail('organizer', request.auth.token.email) && resource.data.createdBy.email == request.auth.token.email));
+      allow delete: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
     }
     
-    // Organizers can be read by any authenticated user, but only managed by admins.
-    match /organizers/{organizerId} {
-      allow read: if isAuth();
-      allow write: if isAdmin();
+    match /rooms/{roomId} {
+      allow read: if request.auth != null;
+      allow create, update, delete: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
+    }
+    
+    match /employees/{employeeId} {
+        allow read: if request.auth != null;
+        allow create, update, delete: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
     }
 
-    // Reporters can be read by any authenticated user, but only managed by admins.
-    match /reporters/{reporterId} {
-      allow read: if isAuth();
-      allow write: if isAdmin();
-    }
-
-    // Admins can only be managed by other admins.
+    // Admins have full access to admin, organizer, and reporter collections.
     match /admins/{adminId} {
-      allow read, write: if isAdmin();
+      allow read, write: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
     }
 
-    // Fallback rule to deny all other access
+    match /organizers/{organizerId} {
+      allow read, write: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
+    }
+
+    match /reporters/{reporterId} {
+      allow read, write: if request.auth != null && isRoleByEmail('admin', request.auth.token.email);
+    }
+    
+    // Fallback rule to deny all other access.
     match /{document=**} {
       allow read, write: if false;
     }
   }
 }
+
+    

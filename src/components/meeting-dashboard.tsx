@@ -84,6 +84,8 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const [timeOfDayFilter, setTimeOfDayFilter] = useState('all');
 
   useEffect(() => {
+    if (!user) return; // Do not fetch data if user is not logged in
+
     const today = new Date();
     const startOfThisWeek = startOfWeek(today, { weekStartsOn: 1 });
     const endOfThisWeek = endOfWeek(today, { weekStartsOn: 1 });
@@ -143,7 +145,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     return () => {
         unsubscribe();
     }
-  }, []);
+  }, [user]);
 
   return (
     <div className="grid grid-cols-1 gap-1 lg:grid-cols-3">
@@ -231,3 +233,5 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     </div>
   );
 }
+
+    
