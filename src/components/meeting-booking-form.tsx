@@ -94,6 +94,7 @@ const createFormSchema = (meetings: Meeting[], isOnlineMeeting: boolean) => z.ob
     const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
 
     for (const existingBooking of meetings) {
+        if (!existingBooking.room || !existingBooking.room.id) continue;
         if (existingBooking.room.id !== data.room) continue;
         if (existingBooking.status === 'cancelled') continue; // Allow booking if the existing meeting is cancelled
 
