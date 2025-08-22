@@ -7,7 +7,7 @@ import ManageRoomsTable from './manage-rooms-table';
 import ManageEmployeesTable from './manage-employees-table';
 import ManageOrganizersTable from './manage-organizers-table';
 import { Button } from './ui/button';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, User, Shield } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -62,9 +62,15 @@ export default function AdminView() {
         </header>
 
         <Tabs defaultValue="organizer">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="organizer">Organizer</TabsTrigger>
-            <TabsTrigger value="administrator">Administrator</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-transparent p-0">
+            <TabsTrigger value="organizer" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
+                <User className="mr-2 h-4 w-4" />
+                Organizer
+            </TabsTrigger>
+            <TabsTrigger value="administrator" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
+                <Shield className="mr-2 h-4 w-4" />
+                Administrator
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="organizer" className="mt-6 space-y-6">
             <Card>
