@@ -16,13 +16,14 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useAuth } from '@/context/auth-context';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 interface CalendarViewProps {
   onSlotClick?: (date: Date, roomId?: string) => void;
+  user: FirebaseUser | null;
 }
 
-export default function CalendarView({ onSlotClick }: CalendarViewProps) {
-  const { user } = useAuth();
+export default function CalendarView({ onSlotClick, user }: CalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [rooms, setRooms] = useState<Room[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -331,3 +332,5 @@ export default function CalendarView({ onSlotClick }: CalendarViewProps) {
     </TooltipProvider>
   );
 }
+
+    

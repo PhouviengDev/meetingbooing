@@ -279,11 +279,11 @@ export default function Home() {
       case 'dashboard':
         return <MeetingDashboard onEditMeeting={handleEditMeetingClick} userRole={userRole} user={user} />;
       case 'my-calendar':
-        return <MyCalendarView onSlotClick={handleSlotClick} />;
+        return <MyCalendarView onSlotClick={handleSlotClick} user={user} />;
       case 'rooms':
-        return <RoomsView />;
+        return <RoomsView user={user} />;
       case 'admin':
-        return <AdminView />;
+        return <AdminView user={user} />;
       default:
         return <MeetingDashboard onEditMeeting={handleEditMeetingClick} userRole={userRole} user={user} />;
     }
@@ -334,3 +334,5 @@ export default function Home() {
     </SidebarProvider>
   );
 }
+
+    

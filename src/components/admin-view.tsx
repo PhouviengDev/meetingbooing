@@ -24,8 +24,13 @@ import AddAdminForm from './add-admin-form';
 import ManageReportersTable from './manage-reporters-table';
 import AddReporterForm from './add-reporter-form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import type { User as FirebaseUser } from 'firebase/auth';
 
-export default function AdminView() {
+interface AdminViewProps {
+  user: FirebaseUser | null;
+}
+
+export default function AdminView({ user }: AdminViewProps) {
   const [isAddRoomDialogOpen, setIsAddRoomDialogOpen] = useState(false);
   const [isAddEmployeeDialogOpen, setIsAddEmployeeDialogOpen] = useState(false);
   const [isAddOrganizerDialogOpen, setIsAddOrganizerDialogOpen] = useState(false);
@@ -52,6 +57,14 @@ export default function AdminView() {
   const handleAddReporterSuccess = () => {
     setIsAddReporterDialogOpen(false);
   };
+
+  if (!user) {
+    return (
+        <div className="flex items-center justify-center h-full">
+            <p className="text-muted-foreground">Please sign in to view the admin panel.</p>
+        </div>
+    );
+  }
 
 
   return (
@@ -259,3 +272,5 @@ export default function AdminView() {
     </>
   );
 }
+
+    

@@ -29,10 +29,12 @@ import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 import { Badge } from './ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 
 interface MyCalendarViewProps {
   onSlotClick?: (date: Date, roomId?: string) => void;
+  user: FirebaseUser | null;
 }
 
 const meetingTypeTranslations: { [key: string]: string } = {
@@ -48,7 +50,7 @@ const meetingStatusTranslations: { [key: string]: string } = {
     completed: "ສຳເລັດ",
 };
 
-export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
+export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -69,6 +71,10 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   }, []);
 
   useEffect(() => {
+    if (!user) {
+        setIsLoading(false);
+        return;
+    }
     setIsLoading(true);
 
     const roomsQuery = query(collection(db, 'rooms'));
@@ -110,7 +116,7 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
 
 
     return cleanup;
-  }, [selectedDate]);
+  }, [selectedDate, user]);
 
   const handleDateClick = (day: Date) => {
     setSelectedDate(day);
@@ -421,3 +427,4 @@ export default function MyCalendarView({ onSlotClick }: MyCalendarViewProps) {
   );
 }
 
+    

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { collection, onSnapshot, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Input } from './ui/input';
@@ -18,14 +18,20 @@ import {
 import EditRoomForm from './edit-room-form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import ReportView from './report-view';
+import type { User as FirebaseUser } from 'firebase/auth';
 
-export default function RoomsView() {
+interface RoomsViewProps {
+  user: FirebaseUser | null;
+}
+
+export default function RoomsView({ user }: RoomsViewProps) {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    if (!user) return;
     const q = query(collection(db, 'rooms'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const roomsData = snapshot.docs.map(doc => ({
@@ -37,7 +43,7 @@ export default function RoomsView() {
       setRooms(roomsData);
     });
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
   const filteredRooms = rooms.filter(room =>
     room.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -53,6 +59,14 @@ export default function RoomsView() {
     setIsEditDialogOpen(false);
     setSelectedRoom(null);
   };
+
+  if (!user) {
+    return (
+        <div className="flex items-center justify-center h-full">
+            <p className="text-muted-foreground">Please sign in to view rooms.</p>
+        </div>
+    );
+  }
 
 
   return (
@@ -120,3 +134,5 @@ export default function RoomsView() {
     </>
   );
 }
+
+    
