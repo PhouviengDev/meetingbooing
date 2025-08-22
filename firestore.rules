@@ -1,10 +1,64 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow read/write access for development purposes for the next 30 days.
-    // IMPORTANT: Make sure to secure your database before deploying to production.
+    
+    // Helper functions to check user roles
+    function isAuth() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuth() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOrganizer() {
+      return isAuth() && exists(/databases/$(database)/documents/organizers/$(request.auth.uid));
+    }
+
+    function isReporter() {
+        return isAuth() && exists(/databases/$(database)/documents/reporters/$(request.auth.uid));
+    }
+
+    // Meetings can be read by any authenticated user, but only created/updated/deleted by organizers, reporters, or admins.
+    match /meetings/{meetingId} {
+      allow read: if isAuth();
+      allow write: if isOrganizer() || isReporter() || isAdmin();
+    }
+
+    // Rooms can be read by any authenticated user, but only managed by admins.
+    match /rooms/{roomId} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // Employees can be read by any authenticated user, but only managed by admins.
+    match /employees/{employeeId} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+    
+    // Organizers can be read by any authenticated user, but only managed by admins.
+    match /organizers/{organizerId} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // Reporters can be read by any authenticated user, but only managed by admins.
+    match /reporters/{reporterId} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // Admins can only be managed by other admins.
+    match /admins/{adminId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Fallback rule to deny all other access
     match /{document=**} {
-      allow read, write: if request.time < timestamp.date(2024, 9, 6);
+      allow read, write: if false;
     }
   }
 }
