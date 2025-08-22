@@ -389,6 +389,12 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                                 <div className="space-y-1">
                                                     <p className="font-semibold">{meetingTypeTranslations[meeting.title] || meeting.title}</p>
                                                     {meeting.description && <p className="text-sm text-muted-foreground">ລາຍລະອຽດ: {meeting.description}</p>}
+                                                     <p className="text-sm text-muted-foreground">
+                                                        ເວລາເລີ່ມ: {format(new Date(meeting.startTime), 'HH:mm')}
+                                                    </p>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        ເວລາສິ້ນສຸດ: {format(new Date(meeting.endTime), 'HH:mm')}
+                                                    </p>
                                                     <p className="text-sm text-muted-foreground">
                                                     ສະຖານະ: <span className="capitalize">{meetingStatusTranslations[meeting.status || 'scheduled'] || meeting.status}</span>
                                                     </p>
@@ -426,5 +432,3 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
     </TooltipProvider>
   );
 }
-
-    
