@@ -23,6 +23,7 @@ import ManageAdminsTable from './manage-admins-table';
 import AddAdminForm from './add-admin-form';
 import ManageReportersTable from './manage-reporters-table';
 import AddReporterForm from './add-reporter-form';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
 export default function AdminView() {
   const [isAddRoomDialogOpen, setIsAddRoomDialogOpen] = useState(false);
@@ -59,104 +60,114 @@ export default function AdminView() {
         <header>
           <h1 className="text-xl font-bold">Admin Panel</h1>
         </header>
-        <Card>
-          <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div>
-              <CardTitle>Manage Rooms</CardTitle>
-              <CardDescription>
-                Here you can view, add, edit, or delete meeting rooms.
-              </CardDescription>
-            </div>
-            <Button onClick={() => setIsAddRoomDialogOpen(true)} size="sm" className="w-full md:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Room
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <ManageRoomsTable />
-          </CardContent>
-        </Card>
 
-        <Card>
-          <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div>
-              <CardTitle>Manage Employees</CardTitle>
-              <CardDescription>
-                Here you can view employee information.
-              </CardDescription>
-            </div>
-             <Button onClick={() => setIsAddEmployeeDialogOpen(true)} size="sm" className="w-full md:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Employee
-            </Button>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input 
-                    placeholder="Filter by name or email..." 
-                    className="pl-10" 
-                    value={employeeSearchTerm}
-                    onChange={(e) => setEmployeeSearchTerm(e.target.value)}
-                />
-            </div>
-            <ManageEmployeesTable searchTerm={employeeSearchTerm} />
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div>
-              <CardTitle>Manage Organizers</CardTitle>
-              <CardDescription>
-                Here you can view, add, edit, or delete organizers.
-              </CardDescription>
-            </div>
-            <Button onClick={() => setIsAddOrganizerDialogOpen(true)} size="sm" className="w-full md:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Organizer
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <ManageOrganizersTable />
-          </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <Tabs defaultValue="organizer">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="organizer">Organizer</TabsTrigger>
+            <TabsTrigger value="administrator">Administrator</TabsTrigger>
+          </TabsList>
+          <TabsContent value="organizer" className="mt-6 space-y-6">
+            <Card>
+              <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div>
-                    <CardTitle>Manage Admins</CardTitle>
-                    <CardDescription>
-                        Here you can view, add, edit, or delete administrators.
-                    </CardDescription>
+                  <CardTitle>Manage Rooms</CardTitle>
+                  <CardDescription>
+                    Here you can view, add, edit, or delete meeting rooms.
+                  </CardDescription>
                 </div>
-                 <Button onClick={() => setIsAddAdminDialogOpen(true)} size="sm" className="w-full md:w-auto">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Admin
+                <Button onClick={() => setIsAddRoomDialogOpen(true)} size="sm" className="w-full md:w-auto">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Room
                 </Button>
-            </CardHeader>
-            <CardContent>
-                <ManageAdminsTable />
-            </CardContent>
-        </Card>
+              </CardHeader>
+              <CardContent>
+                <ManageRoomsTable />
+              </CardContent>
+            </Card>
 
-        <Card>
-            <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <Card>
+              <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div>
-                    <CardTitle>Manage Reporters</CardTitle>
-                    <CardDescription>
-                        Here you can view, add, edit, or delete reporters.
-                    </CardDescription>
+                  <CardTitle>Manage Employees</CardTitle>
+                  <CardDescription>
+                    Here you can view employee information.
+                  </CardDescription>
                 </div>
-                 <Button onClick={() => setIsAddReporterDialogOpen(true)} size="sm" className="w-full md:w-auto">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Reporter
+                <Button onClick={() => setIsAddEmployeeDialogOpen(true)} size="sm" className="w-full md:w-auto">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Employee
                 </Button>
-            </CardHeader>
-            <CardContent>
-                <ManageReportersTable />
-            </CardContent>
-        </Card>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                        placeholder="Filter by name or email..." 
+                        className="pl-10" 
+                        value={employeeSearchTerm}
+                        onChange={(e) => setEmployeeSearchTerm(e.target.value)}
+                    />
+                </div>
+                <ManageEmployeesTable searchTerm={employeeSearchTerm} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="administrator" className="mt-6 space-y-6">
+            <Card>
+              <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                  <CardTitle>Manage Organizers</CardTitle>
+                  <CardDescription>
+                    Here you can view, add, edit, or delete organizers.
+                  </CardDescription>
+                </div>
+                <Button onClick={() => setIsAddOrganizerDialogOpen(true)} size="sm" className="w-full md:w-auto">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Organizer
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <ManageOrganizersTable />
+              </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <CardTitle>Manage Admins</CardTitle>
+                        <CardDescription>
+                            Here you can view, add, edit, or delete administrators.
+                        </CardDescription>
+                    </div>
+                    <Button onClick={() => setIsAddAdminDialogOpen(true)} size="sm" className="w-full md:w-auto">
+                        <Plus className="mr-2 h-4 w-4" />
+                        Add Admin
+                    </Button>
+                </CardHeader>
+                <CardContent>
+                    <ManageAdminsTable />
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <CardTitle>Manage Reporters</CardTitle>
+                        <CardDescription>
+                            Here you can view, add, edit, or delete reporters.
+                        </CardDescription>
+                    </div>
+                    <Button onClick={() => setIsAddReporterDialogOpen(true)} size="sm" className="w-full md:w-auto">
+                        <Plus className="mr-2 h-4 w-4" />
+                        Add Reporter
+                    </Button>
+                </CardHeader>
+                <CardContent>
+                    <ManageReportersTable />
+                </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
 
       <Dialog open={isAddRoomDialogOpen} onOpenChange={setIsAddRoomDialogOpen}>
