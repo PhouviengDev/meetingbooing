@@ -467,5 +467,3 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
     </TooltipProvider>
   );
 }
-
-    

@@ -267,7 +267,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                                             <TooltipTrigger asChild>
                                                 <div className="relative">
                                                     <Avatar className="h-9 w-9 border-2 border-card transition-transform duration-200 ease-in-out hover:scale-125">
-                                                        <AvatarImage src={attendee.avatarUrl} alt={attendee.name}/>
+                                                        <AvatarImage src={attendee.avatarUrl || undefined} alt={attendee.name}/>
                                                         <AvatarFallback>{attendee.name.charAt(0)}</AvatarFallback>
                                                     </Avatar>
                                                     {isCurrentUser && (

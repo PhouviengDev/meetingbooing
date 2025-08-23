@@ -53,7 +53,10 @@ export default function EditEmployeeForm({ employee, onSuccess, onCancel }: Edit
   async function onSubmit(data: EditEmployeeFormValues) {
     try {
       const employeeRef = doc(db, 'employees', employee.id);
-      await updateDoc(employeeRef, data);
+      await updateDoc(employeeRef, {
+        ...data,
+        avatarUrl: data.avatarUrl || ""
+      });
       
       toast({
         title: "Employee Updated!",
