@@ -192,7 +192,6 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
 
   const handleTimeSlotClick = (room: Room, time: string) => {
     const existingMeeting = getMeetingForSlot(room, time);
-    // Prevent clicking on booked slots (non-cancelled meetings)
     if (existingMeeting && existingMeeting.status !== 'cancelled') {
       return;
     }
@@ -223,7 +222,6 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
           return;
         }
     }
-
 
     const hour = parseInt(time.split(':')[0]);
     const minute = parseInt(time.split(':')[1] || '0');
@@ -317,7 +315,6 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                         
                         const durationInSlots = isStart && meetingInSlot && meetingInSlot.status !== 'cancelled' ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
                         
-                        // Check if slot is booked (non-cancelled meeting)
                         const isBooked = meetingInSlot && meetingInSlot.status !== 'cancelled';
                         const isDisabled = isPast || isBooked;
 
@@ -328,12 +325,12 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                         <div 
                             key={`${room.id}-${time}`} 
                             className={cn(
-                            "border-r border-t relative p-1 min-h-[4rem]",
+                            "border-r border-t relative p-1 min-h-0",
                              !isDisabled && "cursor-pointer hover:bg-accent group",
                              isDisabled && "bg-muted/50 cursor-not-allowed",
                              isBooked && "bg-primary/10"
                             )}
-                            onClick={() => {
+                             onClick={() => {
                                 if (!isDisabled) {
                                     handleTimeSlotClick(room, time)
                                 }
@@ -341,11 +338,12 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                             style={{ 
                                 gridRow: `${gridRowStart} / span ${durationInSlots}`,
                                 gridColumn: `${gridColumnStart} / span 1`,
+                                height: `${durationInSlots * 4}rem`
                             }}
                         >
                             {isStart && meetingInSlot && meetingInSlot.status !== 'cancelled' ? (
                             <div className="bg-primary/20 border-l-4 border-primary rounded-md p-2 text-xs h-full flex flex-col justify-center">
-                                <Badge className="mb-1 text-[10px] px-1 py-0 w-fit">{meetingInSlot.title}</Badge>
+                                <Badge className="mb-1 text-[10px] px-1 py-0 w-fit">{meetingTypeTranslations[meetingInSlot.title] || meetingInSlot.title}</Badge>
                                 <p className="text-muted-foreground text-xs truncate">
                                     {format(new Date(meetingInSlot.startTime), 'p')} - {format(new Date(meetingInSlot.endTime), 'p')}
                                 </p>
@@ -377,13 +375,13 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                             const isDisabled = isPast || isAllBooked;
 
                             const bookedMeetings = meetings.filter(meeting => {
+                                if (meeting.status === 'cancelled') return false;
                                 const meetingStartTime = new Date(meeting.startTime);
                                 const slotHour = parseInt(time.split(':')[0]);
                                 const slotMinutes = parseInt(time.split(':')[1] || '0');
                                 const meetingStartHour = getHours(meetingStartTime);
                                 const meetingStartMinutes = getMinutes(meetingStartTime);
-                                const isStart = meetingStartHour === slotHour && Math.floor(meetingStartMinutes / 30) === Math.floor(slotMinutes / 30);
-                                return isStart && meeting.status !== 'cancelled';
+                                return meetingStartHour === slotHour && Math.floor(meetingStartMinutes / 30) === Math.floor(slotMinutes / 30);
                             });
                             
                             return (
@@ -391,9 +389,7 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                 key={time} 
                                 className={cn(
                                 "border-t group p-2 flex items-center flex-wrap gap-2 min-h-[4rem]", 
-                                isPast || isAllBooked
-                                    ? 'bg-muted/50 cursor-not-allowed'
-                                    : 'bg-green-50'
+                                isDisabled ? 'bg-muted/50 cursor-not-allowed' : 'bg-green-50'
                                 )}
                                 >
                                 {isAllBooked ? (
@@ -471,3 +467,5 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
     </TooltipProvider>
   );
 }
+
+    
