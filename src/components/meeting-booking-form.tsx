@@ -316,20 +316,22 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     }
   }
 
-  const filteredEmployees = employees.filter(employee => 
-    employee.name.toLowerCase().includes(attendeesSearch.toLowerCase()) ||
-    employee.email.toLowerCase().includes(attendeesSearch.toLowerCase())
-  );
-  
-  const filteredPresenters = employees.filter(employee => 
-    employee.name.toLowerCase().includes(presentersSearch.toLowerCase()) ||
-    employee.email.toLowerCase().includes(presentersSearch.toLowerCase())
-  );
-  
-  const filteredCoordinators = employees.filter(employee => 
-    employee.name.toLowerCase().includes(coordinatorsSearch.toLowerCase()) ||
-    employee.email.toLowerCase().includes(coordinatorsSearch.toLowerCase())
-  );
+  const getFilteredAndSelectedEmployees = (allEmployees: Employee[], selectedEmails: string[], searchTerm: string) => {
+    const selected = allEmployees.filter(emp => selectedEmails.includes(emp.email));
+    
+    const suggestions = allEmployees.filter(emp => {
+      if (selectedEmails.includes(emp.email)) return false;
+      if (!searchTerm) return true;
+      return emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+             emp.email.toLowerCase().includes(searchTerm.toLowerCase());
+    });
+
+    return { selected, suggestions };
+  }
+
+  const { selected: selectedAttendees, suggestions: suggestedAttendees } = getFilteredAndSelectedEmployees(employees, form.getValues('attendees') || [], attendeesSearch);
+  const { selected: selectedPresenters, suggestions: suggestedPresenters } = getFilteredAndSelectedEmployees(employees, form.getValues('presenters') || [], presentersSearch);
+  const { selected: selectedCoordinators, suggestions: suggestedCoordinators } = getFilteredAndSelectedEmployees(employees, form.getValues('coordinators') || [], coordinatorsSearch);
   
   const showCreateAttendeeOption = attendeesSearch && !employees.some(emp => emp.name.toLowerCase() === attendeesSearch.toLowerCase());
   const showCreatePresenterOption = presentersSearch && !employees.some(emp => emp.name.toLowerCase() === presentersSearch.toLowerCase());
@@ -573,54 +575,54 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                             />
                             <CommandList>
                               <ScrollArea className="h-48">
-                                <CommandGroup>
-                                  {field.value.length > 0 && (
-                                    <CommandItem
-                                      onSelect={() => field.onChange([])}
-                                      className="text-muted-foreground text-xs"
-                                    >
-                                      <XCircle className="mr-2 h-3.5 w-3.5" />
-                                      Unselect All ({field.value.length})
-                                    </CommandItem>
-                                  )}
-                                </CommandGroup>
-                                <CommandSeparator />
-                               <CommandEmpty>{showCreateAttendeeOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
-                               <CommandGroup>
-                                 {filteredEmployees.map((employee) => (
-                                    <CommandItem
-                                        key={employee.id}
-                                        value={`${employee.name} ${employee.email}`}
-                                        onSelect={() => {
-                                            const newAttendees = field.value.includes(employee.email)
-                                                ? field.value.filter((email) => email !== employee.email)
-                                                : [...field.value, employee.email];
+                                {selectedAttendees.length > 0 && (
+                                  <CommandGroup heading="Selected">
+                                    {selectedAttendees.map((employee) => (
+                                      <CommandItem
+                                          key={`selected-${employee.id}`}
+                                          value={`${employee.name} ${employee.email}`}
+                                          onSelect={() => {
+                                            const newAttendees = field.value.filter((email) => email !== employee.email);
                                             field.onChange(newAttendees);
-                                        }}
-                                    >
-                                        <Checkbox
-                                            className="mr-2"
-                                            checked={field.value.includes(employee.email)}
-                                            onCheckedChange={(checked) => {
-                                                const newAttendees = checked
-                                                    ? [...field.value, employee.email]
-                                                    : field.value.filter((email) => email !== employee.email);
-                                                return field.onChange(newAttendees);
-                                            }}
-                                        />
+                                          }}
+                                      >
+                                        <Checkbox className="mr-2" checked={true} />
                                         <span>{employee.name}</span>
-                                    </CommandItem>
-                                ))}
-                                {showCreateAttendeeOption && (
-                                    <CommandItem
-                                        onSelect={() => handleCreateAttendee(attendeesSearch, "attendees")}
-                                        className="text-primary"
-                                    >
-                                        <PlusCircle className="mr-2 h-4 w-4" />
-                                        Create and select "{attendeesSearch}"
-                                    </CommandItem>
+                                      </CommandItem>
+                                    ))}
+                                  </CommandGroup>
                                 )}
-                               </CommandGroup>
+
+                                {suggestedAttendees.length > 0 && (
+                                   <CommandGroup heading="Suggestions">
+                                     {suggestedAttendees.map((employee) => (
+                                        <CommandItem
+                                            key={employee.id}
+                                            value={`${employee.name} ${employee.email}`}
+                                            onSelect={() => {
+                                              const newAttendees = [...field.value, employee.email];
+                                              field.onChange(newAttendees);
+                                            }}
+                                        >
+                                            <Checkbox className="mr-2" checked={false} />
+                                            <span>{employee.name}</span>
+                                        </CommandItem>
+                                    ))}
+                                   </CommandGroup>
+                                )}
+                                
+                                {showCreateAttendeeOption && (
+                                    <CommandGroup>
+                                      <CommandItem
+                                          onSelect={() => handleCreateAttendee(attendeesSearch, "attendees")}
+                                          className="text-primary"
+                                      >
+                                          <PlusCircle className="mr-2 h-4 w-4" />
+                                          Create and select "{attendeesSearch}"
+                                      </CommandItem>
+                                    </CommandGroup>
+                                )}
+                               <CommandEmpty>{!showCreateAttendeeOption && 'No results found.'}</CommandEmpty>
                               </ScrollArea>
                            </CommandList>
                         </Command>
@@ -655,54 +657,54 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                             />
                             <CommandList>
                               <ScrollArea className="h-48">
-                                <CommandGroup>
-                                  {field.value.length > 0 && (
-                                    <CommandItem
-                                      onSelect={() => field.onChange([])}
-                                      className="text-muted-foreground text-xs"
-                                    >
-                                      <XCircle className="mr-2 h-3.5 w-3.5" />
-                                      Unselect All ({field.value.length})
-                                    </CommandItem>
-                                  )}
-                                </CommandGroup>
-                                <CommandSeparator />
-                                <CommandEmpty>{showCreatePresenterOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
-                                <CommandGroup>
-                                 {filteredPresenters.map((employee) => (
-                                    <CommandItem
-                                        key={employee.id}
+                                {selectedPresenters.length > 0 && (
+                                  <CommandGroup heading="Selected">
+                                    {selectedPresenters.map((employee) => (
+                                      <CommandItem
+                                        key={`selected-presenter-${employee.id}`}
                                         value={`${employee.name} ${employee.email}`}
                                         onSelect={() => {
-                                            const newValues = field.value.includes(employee.email)
-                                                ? field.value.filter((email) => email !== employee.email)
-                                                : [...field.value, employee.email];
-                                            field.onChange(newValues);
+                                          const newValues = field.value.filter((email) => email !== employee.email);
+                                          field.onChange(newValues);
                                         }}
-                                    >
-                                        <Checkbox
-                                            className="mr-2"
-                                            checked={field.value.includes(employee.email)}
-                                            onCheckedChange={(checked) => {
-                                                const newValues = checked
-                                                    ? [...field.value, employee.email]
-                                                    : field.value.filter((email) => email !== employee.email);
-                                                return field.onChange(newValues);
-                                            }}
-                                        />
+                                      >
+                                        <Checkbox className="mr-2" checked={true} />
                                         <span>{employee.name}</span>
-                                    </CommandItem>
-                                ))}
-                                {showCreatePresenterOption && (
-                                    <CommandItem
-                                        onSelect={() => handleCreateAttendee(presentersSearch, "presenters")}
-                                        className="text-primary"
-                                    >
-                                        <PlusCircle className="mr-2 h-4 w-4" />
-                                        Create and select "{presentersSearch}"
-                                    </CommandItem>
+                                      </CommandItem>
+                                    ))}
+                                  </CommandGroup>
                                 )}
-                               </CommandGroup>
+
+                                {suggestedPresenters.length > 0 && (
+                                  <CommandGroup heading="Suggestions">
+                                    {suggestedPresenters.map((employee) => (
+                                      <CommandItem
+                                          key={`suggested-presenter-${employee.id}`}
+                                          value={`${employee.name} ${employee.email}`}
+                                          onSelect={() => {
+                                            const newValues = [...field.value, employee.email];
+                                            field.onChange(newValues);
+                                          }}
+                                      >
+                                        <Checkbox className="mr-2" checked={false} />
+                                        <span>{employee.name}</span>
+                                      </CommandItem>
+                                    ))}
+                                  </CommandGroup>
+                                )}
+
+                                {showCreatePresenterOption && (
+                                    <CommandGroup>
+                                      <CommandItem
+                                          onSelect={() => handleCreateAttendee(presentersSearch, "presenters")}
+                                          className="text-primary"
+                                      >
+                                          <PlusCircle className="mr-2 h-4 w-4" />
+                                          Create and select "{presentersSearch}"
+                                      </CommandItem>
+                                    </CommandGroup>
+                                )}
+                               <CommandEmpty>{!showCreatePresenterOption && 'No results found.'}</CommandEmpty>
                               </ScrollArea>
                            </CommandList>
                           </Command>
@@ -735,54 +737,54 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                             />
                              <CommandList>
                                 <ScrollArea className="h-48">
-                                 <CommandGroup>
-                                  {field.value.length > 0 && (
-                                    <CommandItem
-                                      onSelect={() => field.onChange([])}
-                                      className="text-muted-foreground text-xs"
-                                    >
-                                      <XCircle className="mr-2 h-3.5 w-3.5" />
-                                      Unselect All ({field.value.length})
-                                    </CommandItem>
-                                  )}
-                                </CommandGroup>
-                                <CommandSeparator />
-                                <CommandEmpty>{showCreateCoordinatorOption ? 'No results found.' : 'No results found.'}</CommandEmpty>
-                                <CommandGroup>
-                                 {filteredCoordinators.map((employee) => (
-                                    <CommandItem
-                                        key={employee.id}
-                                        value={`${employee.name} ${employee.email}`}
-                                        onSelect={() => {
-                                            const newValues = field.value.includes(employee.email)
-                                                ? field.value.filter((email) => email !== employee.email)
-                                                : [...field.value, employee.email];
+                                  {selectedCoordinators.length > 0 && (
+                                    <CommandGroup heading="Selected">
+                                      {selectedCoordinators.map((employee) => (
+                                        <CommandItem
+                                          key={`selected-coordinator-${employee.id}`}
+                                          value={`${employee.name} ${employee.email}`}
+                                          onSelect={() => {
+                                            const newValues = field.value.filter((email) => email !== employee.email);
                                             field.onChange(newValues);
-                                        }}
-                                    >
-                                        <Checkbox
-                                            className="mr-2"
-                                            checked={field.value.includes(employee.email)}
-                                            onCheckedChange={(checked) => {
-                                                const newValues = checked
-                                                    ? [...field.value, employee.email]
-                                                    : field.value.filter((email) => email !== employee.email);
-                                                return field.onChange(newValues);
-                                            }}
-                                        />
-                                        <span>{employee.name}</span>
-                                    </CommandItem>
-                                ))}
-                                {showCreateCoordinatorOption && (
-                                    <CommandItem
-                                        onSelect={() => handleCreateAttendee(coordinatorsSearch, "coordinators")}
-                                        className="text-primary"
-                                    >
-                                        <PlusCircle className="mr-2 h-4 w-4" />
-                                        Create and select "{coordinatorsSearch}"
-                                    </CommandItem>
-                                )}
-                               </CommandGroup>
+                                          }}
+                                        >
+                                          <Checkbox className="mr-2" checked={true} />
+                                          <span>{employee.name}</span>
+                                        </CommandItem>
+                                      ))}
+                                    </CommandGroup>
+                                  )}
+                                  
+                                  {suggestedCoordinators.length > 0 && (
+                                    <CommandGroup heading="Suggestions">
+                                      {suggestedCoordinators.map((employee) => (
+                                        <CommandItem
+                                          key={`suggested-coordinator-${employee.id}`}
+                                          value={`${employee.name} ${employee.email}`}
+                                          onSelect={() => {
+                                            const newValues = [...field.value, employee.email];
+                                            field.onChange(newValues);
+                                          }}
+                                        >
+                                          <Checkbox className="mr-2" checked={false} />
+                                          <span>{employee.name}</span>
+                                        </CommandItem>
+                                      ))}
+                                    </CommandGroup>
+                                  )}
+                                  
+                                  {showCreateCoordinatorOption && (
+                                      <CommandGroup>
+                                        <CommandItem
+                                            onSelect={() => handleCreateAttendee(coordinatorsSearch, "coordinators")}
+                                            className="text-primary"
+                                        >
+                                            <PlusCircle className="mr-2 h-4 w-4" />
+                                            Create and select "{coordinatorsSearch}"
+                                        </CommandItem>
+                                      </CommandGroup>
+                                  )}
+                                 <CommandEmpty>{!showCreateCoordinatorOption && 'No results found.'}</CommandEmpty>
                                </ScrollArea>
                               </CommandList>
                           </Command>
