@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, parse, addMinutes as addMinutesDateFns } from "date-fns";
+import { format, parse, addMinutes as addMinutesDateFns, isBefore } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Users,
@@ -88,6 +88,12 @@ const createFormSchema = (isOnlineMeeting: boolean) => z.object({
 }, {
     message: "End time must be after start time.",
     path: ["endTime"],
+}).refine(data => {
+    const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    return !isBefore(startDateTime, new Date());
+}, {
+    message: "ບໍ່ສາມາດເລືອກເວລາທີ່ຜ່ານໄປແລ້ວ.",
+    path: ["startTime"],
 });
 
 
