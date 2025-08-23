@@ -92,7 +92,7 @@ const createFormSchema = (isOnlineMeeting: boolean) => z.object({
     const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     return !isBefore(startDateTime, new Date());
 }, {
-    message: "ບໍ່ສາມາດເລືອກເວລາທີ່ຜ່ານໄປແລ້ວ.",
+    message: "ບໍ່ສາມາດເລືอกເວລາທີ່ຜ່ານໄປແລ້ວ.",
     path: ["startTime"],
 });
 
@@ -549,8 +549,8 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                           key={`selected-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
                                           onSelect={() => {
-                                            const newAttendees = field.value.filter((email) => email !== employee.email);
-                                            field.onChange(newAttendees);
+                                            const newValues = field.value.filter((email) => email !== employee.email);
+                                            field.onChange(newValues);
                                           }}
                                       >
                                         <Checkbox className="mr-2" checked={true} />

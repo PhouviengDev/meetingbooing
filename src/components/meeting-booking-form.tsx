@@ -674,8 +674,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                           key={`selected-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
                                           onSelect={() => {
-                                            const newAttendees = field.value.filter((email) => email !== employee.email);
-                                            field.onChange(newAttendees);
+                                            const newValues = field.value.filter((email) => email !== employee.email);
+                                            field.onChange(newValues);
                                           }}
                                       >
                                         <Checkbox className="mr-2" checked={true} />
