@@ -2,7 +2,7 @@
 "use client";
 
 import type { Meeting, Person } from '@/lib/types';
-import { format, isBefore, differenceInMinutes, isWithinInterval } from 'date-fns';
+import { format, isBefore, differenceInMinutes, isWithinInterval, isPast } from 'date-fns';
 import {
   Clock,
   MapPin,
@@ -135,11 +135,17 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
 
   const canManageMeeting = () => {
     if (!user) return false;
+    
+    const meetingEndTime = new Date(meeting.endTime);
+    if (isPast(meetingEndTime)) {
+        return false;
+    }
+    
     const isCreator = meeting.createdBy?.email === user.email;
-    const isBeforeEndTime = isBefore(new Date(), new Date(meeting.endTime));
-    if (userRole === 'admin') return isBeforeEndTime;
+
+    if (userRole === 'admin') return true;
     if (userRole === 'organizer' && isCreator) {
-      return isBeforeEndTime;
+      return true;
     }
     return false;
   }
