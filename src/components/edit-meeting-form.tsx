@@ -569,6 +569,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                             onSelect={() => {
                                               const newAttendees = [...field.value, employee.email];
                                               field.onChange(newAttendees);
+                                              setAttendeesSearch("");
                                             }}
                                         >
                                             <Checkbox className="mr-2" checked={false} />
@@ -651,6 +652,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                           onSelect={() => {
                                             const newValues = [...field.value, employee.email];
                                             field.onChange(newValues);
+                                            setPresentersSearch("");
                                           }}
                                       >
                                         <Checkbox className="mr-2" checked={false} />
@@ -731,6 +733,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                           onSelect={() => {
                                             const newValues = [...field.value, employee.email];
                                             field.onChange(newValues);
+                                            setCoordinatorsSearch("");
                                           }}
                                         >
                                           <Checkbox className="mr-2" checked={false} />

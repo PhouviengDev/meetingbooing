@@ -602,6 +602,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                             onSelect={() => {
                                               const newAttendees = [...field.value, employee.email];
                                               field.onChange(newAttendees);
+                                              setAttendeesSearch("");
                                             }}
                                         >
                                             <Checkbox className="mr-2" checked={false} />
@@ -684,6 +685,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                           onSelect={() => {
                                             const newValues = [...field.value, employee.email];
                                             field.onChange(newValues);
+                                            setPresentersSearch("");
                                           }}
                                       >
                                         <Checkbox className="mr-2" checked={false} />
@@ -764,6 +766,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                           onSelect={() => {
                                             const newValues = [...field.value, employee.email];
                                             field.onChange(newValues);
+                                            setCoordinatorsSearch("");
                                           }}
                                         >
                                           <Checkbox className="mr-2" checked={false} />
@@ -785,7 +788,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                       </CommandGroup>
                                   )}
                                  <CommandEmpty>{!showCreateCoordinatorOption && 'No results found.'}</CommandEmpty>
-                               </ScrollArea>
+                                </ScrollArea>
                               </CommandList>
                           </Command>
                         </PopoverContent>
