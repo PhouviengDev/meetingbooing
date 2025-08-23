@@ -15,7 +15,6 @@ import {
   differenceInMinutes,
   addMinutes,
   isBefore,
-  startOfMinute,
 } from 'date-fns';
 import { ChevronLeft, ChevronRight, Clock, Ban } from 'lucide-react';
 import { Button } from './ui/button';
@@ -31,23 +30,22 @@ import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import type { User as FirebaseUser } from 'firebase/auth';
 
-
 interface MyCalendarViewProps {
   onSlotClick?: (date: Date, roomId?: string) => void;
   user: FirebaseUser | null;
 }
 
 const meetingTypeTranslations: { [key: string]: string } = {
-    "Chairman Committee": "ຄະນະປະທານ",
-    "Vice Chairman Committee": "ຄະນະຮອງປະທານ",
-    "Director Committee": "ຄະນະຜູ້ອຳນວຍການ",
-    "Department and Section Committee": "ຄະນະຝ່າຍ ແລະ ຂະແໜງ",
+  "Chairman Committee": "ຄະນະປະທານ",
+  "Vice Chairman Committee": "ຄະນະຮອງປະທານ",
+  "Director Committee": "ຄະນະຜູ້ອຳນວຍການ",
+  "Department and Section Committee": "ຄະນະຝ່າຍ ແລະ ຂະແໜງ",
 };
 
 const meetingStatusTranslations: { [key: string]: string } = {
-    scheduled: "ຈອງແລ້ວ",
-    cancelled: "ຍົກເລີກ",
-    completed: "ສຳເລັດ",
+  scheduled: "ຈອງແລ້ວ",
+  cancelled: "ຍົກເລີກ",
+  completed: "ສຳເລັດ",
 };
 
 export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProps) {
@@ -58,7 +56,6 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState('All');
-  const [unsubscribe, setUnsubscribe] = useState<() => void>(() => () => {});
   const { toast } = useToast();
   
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -108,14 +105,10 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
       setIsLoading(false);
     });
 
-    const cleanup = () => {
+    return () => {
         roomsUnsub();
         meetingsUnsub();
-    }
-    setUnsubscribe(() => cleanup);
-
-
-    return cleanup;
+    };
   }, [selectedDate, user]);
 
   const handleDateClick = (day: Date) => {
@@ -199,39 +192,43 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
 
   const handleTimeSlotClick = (room: Room, time: string) => {
     const existingMeeting = getMeetingForSlot(room, time);
-    if (onSlotClick && (!existingMeeting || existingMeeting.status === 'cancelled')) {
-      const hour = parseInt(time.split(':')[0]);
-      const minute = parseInt(time.split(':')[1] || '0');
-      const newDate = setMinutes(setHours(selectedDate, hour), minute);
-      checkAndHandleSlotClick(newDate, room.id);
+    // Prevent clicking on booked slots (non-cancelled meetings)
+    if (existingMeeting && existingMeeting.status !== 'cancelled') {
+      return;
     }
+    
+    const hour = parseInt(time.split(':')[0]);
+    const minute = parseInt(time.split(':')[1] || '0');
+    const newDate = setMinutes(setHours(selectedDate, hour), minute);
+    checkAndHandleSlotClick(newDate, room.id);
   };
 
-  const handleAllSlotClick = (time: string) => {
+  const handleAllSlotClick = (time: string, roomId?: string) => {
     const slotDateTime = setMinutes(setHours(selectedDate, parseInt(time.split(':')[0])), parseInt(time.split(':')[1]));
     const isPast = isBefore(slotDateTime, new Date());
     if (isPast) return;
     
-    const availableRooms = rooms.filter(room => {
-        const meeting = getMeetingForSlot(room, time);
-        return !meeting || meeting.status === 'cancelled';
-    });
-    
-    if (availableRooms.length === 0) {
-       toast({
-        variant: "destructive",
-        title: "No Rooms Available",
-        description: "All rooms are booked at this time.",
-      });
-      return;
+    if(!roomId){
+        const availableRooms = rooms.filter(room => {
+            const meeting = getMeetingForSlot(room, time);
+            return !meeting || meeting.status === 'cancelled';
+        });
+        
+        if (availableRooms.length === 0) {
+           toast({
+            variant: "destructive",
+            title: "No Rooms Available",
+            description: "All rooms are booked at this time.",
+          });
+          return;
+        }
     }
 
-    if (onSlotClick) {
-      const hour = parseInt(time.split(':')[0]);
-      const minute = parseInt(time.split(':')[1] || '0');
-      const newDate = setMinutes(setHours(selectedDate, hour), minute);
-      checkAndHandleSlotClick(newDate);
-    }
+
+    const hour = parseInt(time.split(':')[0]);
+    const minute = parseInt(time.split(':')[1] || '0');
+    const newDate = setMinutes(setHours(selectedDate, hour), minute);
+    checkAndHandleSlotClick(newDate, roomId);
   };
 
   const handlePrevDay = () => {
@@ -319,7 +316,10 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                         if (meetingInSlot && !isStart && meetingInSlot.status !== 'cancelled') return null;
                         
                         const durationInSlots = isStart && meetingInSlot && meetingInSlot.status !== 'cancelled' ? calculateMeetingDurationInSlots(meetingInSlot) : 1;
-                        const isDisabled = isPast || (meetingInSlot && meetingInSlot.status !== 'cancelled');
+                        
+                        // Check if slot is booked (non-cancelled meeting)
+                        const isBooked = meetingInSlot && meetingInSlot.status !== 'cancelled';
+                        const isDisabled = isPast || isBooked;
 
                         const gridRowStart = timeIndex + 1;
                         const gridColumnStart = roomIndex + 1;
@@ -331,7 +331,7 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                             "border-r border-t relative p-1 min-h-[4rem]",
                              !isDisabled && "cursor-pointer hover:bg-accent group",
                              isDisabled && "bg-muted/50 cursor-not-allowed",
-                             (meetingInSlot && meetingInSlot.status !== 'cancelled') && "bg-primary/10"
+                             isBooked && "bg-primary/10"
                             )}
                             onClick={() => {
                                 if (!isDisabled) {
@@ -355,6 +355,10 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                 <Clock className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100"/>
                             </div>
                             ) : isPast ? (
+                                <div className="flex items-center text-sm text-muted-foreground/50 h-full justify-center">
+                                <Ban className="w-4 h-4 ml-auto"/>
+                            </div>
+                            ) : isBooked ? (
                                 <div className="flex items-center text-sm text-muted-foreground/50 h-full justify-center">
                                 <Ban className="w-4 h-4 ml-auto"/>
                             </div>
@@ -389,17 +393,28 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                 key={time} 
                                 className={cn(
                                 "border-t group p-2 flex items-center flex-wrap gap-2 min-h-[4rem]", 
-                                isDisabled
+                                isPast || isAllBooked
                                     ? 'bg-muted/50 cursor-not-allowed'
-                                    : 'bg-green-50 cursor-pointer hover:bg-green-100'
+                                    : 'bg-green-50'
                                 )}
-                                onClick={() => isDisabled ? undefined : handleAllSlotClick(time)}>
+                                >
                                 {isAllBooked ? (
                                     <div className="text-red-600 text-sm font-medium">All rooms booked</div>
                                 ) : (
                                     <>
                                     {availableRooms.map(room => (
-                                        <Badge key={room.id} variant="outline" className="bg-white border-green-300 text-green-800">{room.name}</Badge>
+                                        <Badge 
+                                            key={room.id} 
+                                            variant="outline" 
+                                            className="bg-white border-green-300 text-green-800 cursor-pointer hover:bg-green-200"
+                                            onClick={() => {
+                                                if(!isPast){
+                                                    handleAllSlotClick(time, room.id)
+                                                }
+                                            }}
+                                        >
+                                            {room.name}
+                                        </Badge>
                                     ))}
                                     {bookedMeetings.map(meeting => (
                                         <Tooltip key={meeting.id}>
@@ -455,5 +470,3 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
     </TooltipProvider>
   );
 }
-
-    
