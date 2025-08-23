@@ -17,8 +17,9 @@ import {
   ConciergeBell,
   Link,
   FileText,
+  Lightbulb,
 } from "lucide-react";
-import { collection, addDoc, onSnapshot, Timestamp, query } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, Timestamp, query, getDocs, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,7 @@ import type { Room, Employee, Meeting } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
 import { useAuth } from '@/context/auth-context';
+import { suggestAlternativeTimes, type SuggestAlternativeTimesOutput } from '@/ai/flows/alternative-suggestions';
 
 const facilitiesOptions = [
     { id: 'it_support', label: 'IT Support' },
@@ -67,7 +69,7 @@ const facilitiesOptions = [
     { id: 'other', label: 'Other' },
 ];
 
-const createFormSchema = (meetings: Meeting[], isOnlineMeeting: boolean) => z.object({
+const createFormSchema = (meetings: Meeting[], isOnlineMeeting: boolean, getSuggestions: (data: any) => Promise<void>) => z.object({
   title: z.string().min(1, { message: "A title is required." }),
   date: z.date({ required_error: "A date is required." }),
   startTime: z.string().min(1, "Start time is required."),
@@ -87,16 +89,26 @@ const createFormSchema = (meetings: Meeting[], isOnlineMeeting: boolean) => z.ob
 }, {
     message: "End time must be after start time.",
     path: ["endTime"],
-}).superRefine((data, ctx) => {
+}).refine(data => {
+    const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    // Create a new date object for "now" and remove seconds/milliseconds for accurate comparison
+    const now = startOfMinute(new Date());
+    return !isBefore(startDateTime, now);
+}, {
+    message: "ບໍ່ສາມາດເລືອກເວລາທີ່ຜ່ານໄປແລ້ວ.",
+    path: ["startTime"],
+}).superRefine(async (data, ctx) => {
     if (isOnlineMeeting) return;
-
+    
     const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
+
+    let conflictFound = false;
 
     for (const existingBooking of meetings) {
         if (!existingBooking.room || !existingBooking.room.id) continue;
         if (existingBooking.room.id !== data.room) continue;
-        if (existingBooking.status === 'cancelled') continue; // Allow booking if the existing meeting is cancelled
+        if (existingBooking.status === 'cancelled') continue;
 
         const existingStart = new Date(existingBooking.startTime);
         const existingEnd = new Date(existingBooking.endTime);
@@ -104,6 +116,7 @@ const createFormSchema = (meetings: Meeting[], isOnlineMeeting: boolean) => z.ob
         const overlaps = newBookingStart < existingEnd && newBookingEnd > existingStart;
         
         if (overlaps) {
+            conflictFound = true;
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 message: `ຫ້ອງປະຊຸມຖືກຈອງແລ້ວໃນເວລານີ້ ${format(existingStart, 'p')} - ${format(existingEnd, 'p')}.`,
@@ -111,6 +124,10 @@ const createFormSchema = (meetings: Meeting[], isOnlineMeeting: boolean) => z.ob
             });
             break;
         }
+    }
+    
+    if (conflictFound) {
+      await getSuggestions(data);
     }
 });
 
@@ -131,9 +148,36 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const [presentersSearch, setPresentersSearch] = useState('');
   const [coordinatorsSearch, setCoordinatorsSearch] = useState('');
   const [isOnlineMeeting, setIsOnlineMeeting] = useState(false);
+  const [suggestions, setSuggestions] = useState<SuggestAlternativeTimesOutput['alternativeTimeSuggestions']>([]);
+  const [isSuggesting, setIsSuggesting] = useState(false);
   const { toast } = useToast();
 
-  const formSchema = createFormSchema(meetings, isOnlineMeeting);
+  const getSuggestions = async (data: any) => {
+      if (!data.room || !data.duration || !data.attendees) return;
+      setIsSuggesting(true);
+      setSuggestions([]);
+      try {
+        const desiredStartTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+        const result = await suggestAlternativeTimes({
+          meetingDurationMinutes: data.duration,
+          desiredStartTime: desiredStartTime.toISOString(),
+          attendees: data.attendees,
+          roomId: data.room,
+        });
+        setSuggestions(result.alternativeTimeSuggestions);
+      } catch (error) {
+        console.error("Failed to get suggestions:", error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Could not fetch alternative time suggestions."
+        })
+      } finally {
+        setIsSuggesting(false);
+      }
+    };
+
+  const formSchema = createFormSchema(meetings, isOnlineMeeting, getSuggestions);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -161,6 +205,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   useEffect(() => {
     const selectedRoom = rooms.find(r => r.id === roomId);
     setIsOnlineMeeting(selectedRoom?.name === 'Microsoft Teams Meeting');
+    setSuggestions([]); // Clear suggestions when room changes
   }, [roomId, rooms]);
 
   useEffect(() => {
@@ -169,6 +214,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
         const startDateTime = parse(`${format(date, 'yyyy-MM-dd')} ${startTime}`, 'yyyy-MM-dd HH:mm', new Date());
         const endDateTime = addMinutesDateFns(startDateTime, duration);
         form.setValue('endTime', format(endDateTime, 'HH:mm'));
+        setSuggestions([]); // Clear suggestions when time changes
       } catch (e) {
         // handle invalid date format during input
       }
@@ -233,7 +279,12 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     const newAttendeeEmail = `${attendeeName.toLowerCase().replace(/\s+/g, '.')}@cs-com.la`;
     const newAttendeeData = { name: attendeeName, email: newAttendeeEmail, avatarUrl: '' };
     try {
-        await addDoc(collection(db, "employees"), newAttendeeData);
+        const docRef = await addDoc(collection(db, "employees"), newAttendeeData);
+        // Refresh employees from firestore to get the new one
+        const querySnapshot = await getDocs(query(collection(db, 'employees')));
+        const employeesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Employee));
+        setEmployees(employeesData);
+
         const currentValues = form.getValues(fieldName) || [];
         form.setValue(fieldName, [...currentValues, newAttendeeEmail]);
         if (fieldName === 'attendees') setAttendeesSearch("");
@@ -328,6 +379,24 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
 
     return { selected, suggestions };
   }
+  
+  const handleSelect = (
+    employeeEmail: string,
+    fieldName: "attendees" | "presenters" | "coordinators"
+  ) => {
+    const currentValues = form.getValues(fieldName) || [];
+    const isSelected = currentValues.includes(employeeEmail);
+    
+    if (isSelected) {
+      form.setValue(fieldName, currentValues.filter((email) => email !== employeeEmail));
+    } else {
+      form.setValue(fieldName, [...currentValues, employeeEmail]);
+    }
+    
+    if (fieldName === 'attendees') setAttendeesSearch("");
+    if (fieldName === 'presenters') setPresentersSearch("");
+    if (fieldName === 'coordinators') setCoordinatorsSearch("");
+  };
 
   const { selected: selectedAttendees, suggestions: suggestedAttendees } = getFilteredAndSelectedEmployees(employees, form.getValues('attendees') || [], attendeesSearch);
   const { selected: selectedPresenters, suggestions: suggestedPresenters } = getFilteredAndSelectedEmployees(employees, form.getValues('presenters') || [], presentersSearch);
@@ -338,6 +407,14 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const showCreateCoordinatorOption = coordinatorsSearch && !employees.some(emp => emp.name.toLowerCase() === coordinatorsSearch.toLowerCase());
 
   const useNativeDatePicker = isIOS();
+  
+  const handleSuggestionClick = (suggestion: SuggestAlternativeTimesOutput['alternativeTimeSuggestions'][0]) => {
+    const suggestedTime = new Date(suggestion.startTime);
+    form.setValue('date', suggestedTime);
+    form.setValue('startTime', format(suggestedTime, 'HH:mm'));
+    form.trigger('startTime'); // Re-validate the field
+  };
+
 
   return (
     <Form {...form}>
@@ -403,7 +480,6 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                       value={field.value ? format(field.value, 'yyyy-MM-dd') : ''}
                       onChange={(e) => {
                           const dateValue = e.target.value;
-                          // Timezone is handled by parseISO which interprets the date string as local time
                           field.onChange(parse(dateValue, 'yyyy-MM-dd', new Date()));
                       }}
                        disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
@@ -507,6 +583,40 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
           />
         </div>
 
+        { (isSuggesting || suggestions.length > 0) && (
+          <div className="p-4 bg-accent/50 rounded-lg border border-dashed border-accent-foreground/30 space-y-3">
+             <div className="flex items-center gap-2 text-sm text-accent-foreground/80">
+                <Lightbulb className="w-4 h-4" />
+                <h4 className="font-semibold">Alternative Times</h4>
+             </div>
+             {isSuggesting ? (
+                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="w-4 h-4 animate-spin"/>
+                    <span>Finding available slots...</span>
+                 </div>
+             ) : (
+                <div className="flex flex-wrap gap-2">
+                    {suggestions.length > 0 ? (
+                        suggestions.map((s, i) => (
+                        <Button
+                            key={i}
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="bg-background hover:bg-background/80"
+                            onClick={() => handleSuggestionClick(s)}
+                        >
+                            {format(new Date(s.startTime), 'p')}
+                        </Button>
+                        ))
+                    ) : (
+                        <p className="text-sm text-muted-foreground">No alternative times found in the next 24 hours.</p>
+                    )}
+                </div>
+             )}
+          </div>
+        )}
+
          <FormField
             control={form.control}
             name="room"
@@ -581,10 +691,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                       <CommandItem
                                           key={`selected-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => {
-                                            const newAttendees = field.value.filter((email) => email !== employee.email);
-                                            field.onChange(newAttendees);
-                                          }}
+                                          onSelect={() => handleSelect(employee.email, 'attendees')}
                                       >
                                         <Checkbox className="mr-2" checked={true} />
                                         <span>{employee.name}</span>
@@ -599,11 +706,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                         <CommandItem
                                             key={employee.id}
                                             value={`${employee.name} ${employee.email}`}
-                                            onSelect={() => {
-                                              const newAttendees = [...field.value, employee.email];
-                                              field.onChange(newAttendees);
-                                              setAttendeesSearch("");
-                                            }}
+                                            onSelect={() => handleSelect(employee.email, 'attendees')}
                                         >
                                             <Checkbox className="mr-2" checked={false} />
                                             <span>{employee.name}</span>
@@ -664,10 +767,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                       <CommandItem
                                         key={`selected-presenter-${employee.id}`}
                                         value={`${employee.name} ${employee.email}`}
-                                        onSelect={() => {
-                                          const newValues = field.value.filter((email) => email !== employee.email);
-                                          field.onChange(newValues);
-                                        }}
+                                        onSelect={() => handleSelect(employee.email, 'presenters')}
                                       >
                                         <Checkbox className="mr-2" checked={true} />
                                         <span>{employee.name}</span>
@@ -682,11 +782,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                       <CommandItem
                                           key={`suggested-presenter-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => {
-                                            const newValues = [...field.value, employee.email];
-                                            field.onChange(newValues);
-                                            setPresentersSearch("");
-                                          }}
+                                          onSelect={() => handleSelect(employee.email, 'presenters')}
                                       >
                                         <Checkbox className="mr-2" checked={false} />
                                         <span>{employee.name}</span>
@@ -745,10 +841,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                         <CommandItem
                                           key={`selected-coordinator-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => {
-                                            const newValues = field.value.filter((email) => email !== employee.email);
-                                            field.onChange(newValues);
-                                          }}
+                                          onSelect={() => handleSelect(employee.email, 'coordinators')}
                                         >
                                           <Checkbox className="mr-2" checked={true} />
                                           <span>{employee.name}</span>
@@ -763,11 +856,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                         <CommandItem
                                           key={`suggested-coordinator-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => {
-                                            const newValues = [...field.value, employee.email];
-                                            field.onChange(newValues);
-                                            setCoordinatorsSearch("");
-                                          }}
+                                          onSelect={() => handleSelect(employee.email, 'coordinators')}
                                         >
                                           <Checkbox className="mr-2" checked={false} />
                                           <span>{employee.name}</span>
