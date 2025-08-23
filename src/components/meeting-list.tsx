@@ -7,7 +7,7 @@ import { db } from '@/lib/firebase';
 import MeetingCard from './meeting-card';
 import type { Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
-import { startOfDay, endOfDay, addDays, getHours, subDays } from 'date-fns';
+import { startOfDay, endOfDay, addDays, getHours, subDays, startOfWeek, endOfWeek, addHours, isWithinInterval } from 'date-fns';
 import type { User as FirebaseUser } from 'firebase/auth';
 
 const committeeOrder = [
@@ -21,12 +21,13 @@ interface MeetingListProps {
   day: 'yesterday' | 'today' | 'tomorrow';
   meetingTypeFilter: string;
   timeOfDayFilter: string;
+  statFilter: 'all' | 'today' | 'this_week' | 'upcoming' | 'in_progress';
   onEdit: (meeting: Meeting) => void;
   userRole: string;
   user: FirebaseUser | null;
 }
 
-export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, onEdit, userRole, user }: MeetingListProps) {
+export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, statFilter, onEdit, userRole, user }: MeetingListProps) {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -44,13 +45,20 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
 
     const startOfTargetDay = startOfDay(targetDate);
     const endOfTargetDay = endOfDay(targetDate);
-
-    const q = query(
-      collection(db, "meetings"), 
-      where("startTime", ">=", startOfTargetDay),
-      where("startTime", "<=", endOfTargetDay),
+    
+    let q = query(
+      collection(db, "meetings"),
       orderBy("startTime", "asc")
     );
+
+    // Initial date range filtering
+    if (statFilter !== 'this_week') {
+        q = query(q, where("startTime", ">=", startOfTargetDay), where("startTime", "<=", endOfTargetDay));
+    } else {
+        const startOfThisWeek = startOfWeek(today, { weekStartsOn: 1 });
+        const endOfThisWeek = endOfWeek(today, { weekStartsOn: 1 });
+        q = query(q, where("startTime", ">=", startOfThisWeek), where("startTime", "<=", endOfThisWeek));
+    }
     
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       let meetingsData: Meeting[] = [];
@@ -67,7 +75,27 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
         }
       });
 
-      // Apply filters before sorting and ranking
+      // Apply stat filters first
+      if (statFilter !== 'all' && statFilter !== 'this_week') {
+        const now = new Date();
+        meetingsData = meetingsData.filter(m => {
+            const startTime = new Date(m.startTime);
+            const endTime = new Date(m.endTime);
+
+            if (statFilter === 'today') {
+                return isWithinInterval(startTime, {start: startOfDay(now), end: endOfDay(now)})
+            }
+            if (statFilter === 'upcoming') {
+                return isWithinInterval(startTime, {start: now, end: addHours(now, 1)})
+            }
+            if (statFilter === 'in_progress') {
+                return isWithinInterval(now, {start: startTime, end: endTime})
+            }
+            return true;
+        })
+      }
+
+      // Apply other filters
       if (meetingTypeFilter !== 'all') {
         meetingsData = meetingsData.filter(m => m.title === meetingTypeFilter);
       }
@@ -90,15 +118,12 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
         const aRank = committeeOrder.indexOf(a.title);
         const bRank = committeeOrder.indexOf(b.title);
 
-        // If ranks are different, sort by rank
         if (aRank !== bRank) {
-          // Handle cases where a title might not be in the committeeOrder array
           const finalARank = aRank === -1 ? committeeOrder.length : aRank;
           const finalBRank = bRank === -1 ? committeeOrder.length : bRank;
           return finalARank - finalBRank;
         }
 
-        // If ranks are the same, sort by time (earliest first)
         const aTime = new Date(a.startTime).getTime();
         const bTime = new Date(b.startTime).getTime();
         return aTime - bTime;
@@ -113,7 +138,7 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
     });
 
     return () => unsubscribe();
-  }, [day, meetingTypeFilter, timeOfDayFilter]);
+  }, [day, meetingTypeFilter, timeOfDayFilter, statFilter]);
 
   if (isLoading) {
     return (
@@ -134,7 +159,7 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
     if (day === 'yesterday') {
         return 'ມື້ວານນີ້ ບໍ່ມີວາລະປະຊຸມ';
     }
-    return `No meetings scheduled for ${day}.`;
+    return `No meetings scheduled.`;
   }
   
   let lastMeetingType: string | null = null;
@@ -160,5 +185,3 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, o
     </div>
   );
 }
-
-    
