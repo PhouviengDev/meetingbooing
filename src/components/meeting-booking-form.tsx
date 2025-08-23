@@ -405,7 +405,19 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     const newValues = currentValues.includes(email)
       ? currentValues.filter((e) => e !== email)
       : [...currentValues, email];
-    form.setValue(field, newValues);
+    form.setValue(field, newValues, { shouldValidate: true });
+
+    switch (field) {
+        case 'attendees':
+            setAttendeesSearch('');
+            break;
+        case 'presenters':
+            setPresentersSearch('');
+            break;
+        case 'coordinators':
+            setCoordinatorsSearch('');
+            break;
+    }
   };
 
 
@@ -939,3 +951,5 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
+
+    
