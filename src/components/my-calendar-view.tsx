@@ -301,7 +301,7 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                 </div>
 
                 {/* Main Grid */}
-                <div className="grid" style={{ gridTemplateColumns, gridTemplateRows: `repeat(${timeSlots.length}, auto)` }}>
+                <div className="grid" style={{ gridTemplateColumns, gridTemplateRows: `repeat(${timeSlots.length}, 4rem)` }}>
                 {isLoading ? (
                     <div className="p-4 col-span-full row-span-full"><Skeleton className="h-full w-full" /></div>
                 ) : (
@@ -359,9 +359,7 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                 <Ban className="w-4 h-4 ml-auto"/>
                             </div>
                             ) : isBooked ? (
-                                <div className="flex items-center text-sm text-muted-foreground/50 h-full justify-center">
-                                <Ban className="w-4 h-4 ml-auto"/>
-                            </div>
+                                null
                             ) : null}
                         </div>
                         )
@@ -406,7 +404,10 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                         <Badge 
                                             key={room.id} 
                                             variant="outline" 
-                                            className="bg-white border-green-300 text-green-800 cursor-pointer hover:bg-green-200"
+                                            className={cn(
+                                                "bg-white border-green-300 text-green-800",
+                                                !isPast && "cursor-pointer hover:bg-green-200"
+                                            )}
                                             onClick={() => {
                                                 if(!isPast){
                                                     handleAllSlotClick(time, room.id)
