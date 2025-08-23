@@ -78,8 +78,10 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
       setMeetingTime(`${format(startTime, 'HH:mm')} - ${format(endTime, 'HH:mm')}`);
 
       const now = new Date();
-       // Show countdown if meeting is starting within 15 minutes or is currently in progress
-      if (isBefore(now, endTime)) {
+      if (isPast(endTime)) {
+        setShowCountdown(true); // Always show status if meeting is finished
+      } else if (isBefore(now, endTime)) {
+         // Show countdown if meeting is starting within 15 minutes or is currently in progress
          if (differenceInMinutes(startTime, now) <= 15 || isWithinInterval(now, { start: startTime, end: endTime })) {
             setShowCountdown(true);
          }
