@@ -413,7 +413,7 @@ export default function MyCalendarView({ onSlotClick, user }: MyCalendarViewProp
                                                 }
                                             }}
                                         >
-                                            {room.name}
+                                            {`${room.name} (${room.location})`}
                                         </Badge>
                                     ))}
                                     {bookedMeetings.map(meeting => (
