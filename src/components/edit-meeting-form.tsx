@@ -307,6 +307,18 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
 
   const useNativeDatePicker = isIOS();
 
+  const handleSelect = (
+    field: "attendees" | "presenters" | "coordinators",
+    email: string
+  ) => {
+    const currentValues = form.getValues(field) || [];
+    const newValues = currentValues.includes(email)
+      ? currentValues.filter((e) => e !== email)
+      : [...currentValues, email];
+    form.setValue(field, newValues);
+  };
+
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -548,10 +560,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                       <CommandItem
                                           key={`selected-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => {
-                                            const newValues = field.value.filter((email) => email !== employee.email);
-                                            field.onChange(newValues);
-                                          }}
+                                          onSelect={() => handleSelect("attendees", employee.email)}
                                       >
                                         <Checkbox className="mr-2" checked={true} />
                                         <span>{employee.name}</span>
@@ -566,11 +575,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                         <CommandItem
                                             key={employee.id}
                                             value={`${employee.name} ${employee.email}`}
-                                            onSelect={() => {
-                                              const newAttendees = [...field.value, employee.email];
-                                              field.onChange(newAttendees);
-                                              setAttendeesSearch("");
-                                            }}
+                                            onSelect={() => handleSelect("attendees", employee.email)}
                                         >
                                             <Checkbox className="mr-2" checked={false} />
                                             <span>{employee.name}</span>
@@ -631,10 +636,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                       <CommandItem
                                         key={`selected-presenter-${employee.id}`}
                                         value={`${employee.name} ${employee.email}`}
-                                        onSelect={() => {
-                                          const newValues = field.value.filter((email) => email !== employee.email);
-                                          field.onChange(newValues);
-                                        }}
+                                        onSelect={() => handleSelect("presenters", employee.email)}
                                       >
                                         <Checkbox className="mr-2" checked={true} />
                                         <span>{employee.name}</span>
@@ -649,11 +651,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                       <CommandItem
                                           key={`suggested-presenter-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => {
-                                            const newValues = [...field.value, employee.email];
-                                            field.onChange(newValues);
-                                            setPresentersSearch("");
-                                          }}
+                                          onSelect={() => handleSelect("presenters", employee.email)}
                                       >
                                         <Checkbox className="mr-2" checked={false} />
                                         <span>{employee.name}</span>
@@ -712,10 +710,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                         <CommandItem
                                           key={`selected-coordinator-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => {
-                                            const newValues = field.value.filter((email) => email !== employee.email);
-                                            field.onChange(newValues);
-                                          }}
+                                          onSelect={() => handleSelect("coordinators", employee.email)}
                                         >
                                           <Checkbox className="mr-2" checked={true} />
                                           <span>{employee.name}</span>
@@ -730,11 +725,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                         <CommandItem
                                           key={`suggested-coordinator-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => {
-                                            const newValues = [...field.value, employee.email];
-                                            field.onChange(newValues);
-                                            setCoordinatorsSearch("");
-                                          }}
+                                          onSelect={() => handleSelect("coordinators", employee.email)}
                                         >
                                           <Checkbox className="mr-2" checked={false} />
                                           <span>{employee.name}</span>
