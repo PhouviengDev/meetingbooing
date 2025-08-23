@@ -379,24 +379,6 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
 
     return { selected, suggestions };
   }
-  
-  const handleSelect = (
-    employeeEmail: string,
-    fieldName: "attendees" | "presenters" | "coordinators"
-  ) => {
-    const currentValues = form.getValues(fieldName) || [];
-    const isSelected = currentValues.includes(employeeEmail);
-    
-    if (isSelected) {
-      form.setValue(fieldName, currentValues.filter((email) => email !== employeeEmail));
-    } else {
-      form.setValue(fieldName, [...currentValues, employeeEmail]);
-    }
-    
-    if (fieldName === 'attendees') setAttendeesSearch("");
-    if (fieldName === 'presenters') setPresentersSearch("");
-    if (fieldName === 'coordinators') setCoordinatorsSearch("");
-  };
 
   const { selected: selectedAttendees, suggestions: suggestedAttendees } = getFilteredAndSelectedEmployees(employees, form.getValues('attendees') || [], attendeesSearch);
   const { selected: selectedPresenters, suggestions: suggestedPresenters } = getFilteredAndSelectedEmployees(employees, form.getValues('presenters') || [], presentersSearch);
@@ -691,7 +673,10 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                       <CommandItem
                                           key={`selected-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => handleSelect(employee.email, 'attendees')}
+                                          onSelect={() => {
+                                            const newAttendees = field.value.filter((email) => email !== employee.email);
+                                            field.onChange(newAttendees);
+                                          }}
                                       >
                                         <Checkbox className="mr-2" checked={true} />
                                         <span>{employee.name}</span>
@@ -706,7 +691,11 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                         <CommandItem
                                             key={employee.id}
                                             value={`${employee.name} ${employee.email}`}
-                                            onSelect={() => handleSelect(employee.email, 'attendees')}
+                                            onSelect={() => {
+                                              const newAttendees = [...field.value, employee.email];
+                                              field.onChange(newAttendees);
+                                              setAttendeesSearch("");
+                                            }}
                                         >
                                             <Checkbox className="mr-2" checked={false} />
                                             <span>{employee.name}</span>
@@ -767,7 +756,10 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                       <CommandItem
                                         key={`selected-presenter-${employee.id}`}
                                         value={`${employee.name} ${employee.email}`}
-                                        onSelect={() => handleSelect(employee.email, 'presenters')}
+                                        onSelect={() => {
+                                          const newValues = field.value.filter((email) => email !== employee.email);
+                                          field.onChange(newValues);
+                                        }}
                                       >
                                         <Checkbox className="mr-2" checked={true} />
                                         <span>{employee.name}</span>
@@ -782,7 +774,11 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                       <CommandItem
                                           key={`suggested-presenter-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => handleSelect(employee.email, 'presenters')}
+                                          onSelect={() => {
+                                            const newValues = [...field.value, employee.email];
+                                            field.onChange(newValues);
+                                            setPresentersSearch("");
+                                          }}
                                       >
                                         <Checkbox className="mr-2" checked={false} />
                                         <span>{employee.name}</span>
@@ -841,7 +837,10 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                         <CommandItem
                                           key={`selected-coordinator-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => handleSelect(employee.email, 'coordinators')}
+                                          onSelect={() => {
+                                            const newValues = field.value.filter((email) => email !== employee.email);
+                                            field.onChange(newValues);
+                                          }}
                                         >
                                           <Checkbox className="mr-2" checked={true} />
                                           <span>{employee.name}</span>
@@ -856,7 +855,11 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                         <CommandItem
                                           key={`suggested-coordinator-${employee.id}`}
                                           value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => handleSelect(employee.email, 'coordinators')}
+                                          onSelect={() => {
+                                            const newValues = [...field.value, employee.email];
+                                            field.onChange(newValues);
+                                            setCoordinatorsSearch("");
+                                          }}
                                         >
                                           <Checkbox className="mr-2" checked={false} />
                                           <span>{employee.name}</span>
