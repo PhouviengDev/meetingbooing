@@ -14,6 +14,7 @@ import {
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { isIOS } from "@/lib/utils";
 
 interface AuthContextType {
   user: User | null;
@@ -41,6 +42,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const isMobile = () => {
     if (typeof window === 'undefined') return false;
+    // The 'standalone' property is a good indicator for PWA on iOS
+    const isIOSPWA = ('standalone' in window.navigator) && (window.navigator as any).standalone;
     const toMatch = [
       /Android/i,
       /webOS/i,
@@ -50,8 +53,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       /BlackBerry/i,
       /Windows Phone/i
     ];
-    return toMatch.some((toMatchItem) => navigator.userAgent.match(toMatchItem));
+    return isIOSPWA || toMatch.some((toMatchItem) => navigator.userAgent.match(toMatchItem));
   };
+
 
   const handleAuthError = (err: AuthError) => {
     console.error("[Auth] error:", err);
@@ -87,23 +91,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-        setUser(currentUser);
-        setLoading(false);
-    });
-
-    const handleRedirectResult = async () => {
-        try {
-            if (localStorage.getItem(REDIRECT_KEY)) {
-                localStorage.removeItem(REDIRECT_KEY);
-                await getRedirectResult(auth);
+    const handleRedirect = async () => {
+      try {
+        // Check if we are in the middle of a redirect flow
+        if (localStorage.getItem(REDIRECT_KEY)) {
+            localStorage.removeItem(REDIRECT_KEY);
+            const result = await getRedirectResult(auth);
+             if (result) {
+                toast({
+                    title: "Signed In",
+                    description: "You have successfully signed in.",
+                });
             }
-        } catch(err) {
-            handleAuthError(err as AuthError);
         }
+      } catch (err) {
+        handleAuthError(err as AuthError);
+      } finally {
+        setLoading(false);
+      }
     };
     
-    handleRedirectResult();
+    handleRedirect();
+
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        setUser(currentUser);
+        if(loading) { // only set loading to false on first auth state change
+            setLoading(false);
+        }
+    });
 
     return () => unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,7 +129,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
 
     try {
-      if (isMobile()) {
+       if (isMobile() || isIOS()) {
         localStorage.setItem(REDIRECT_KEY, "1");
         await signInWithRedirect(auth, googleProvider);
         return;
@@ -129,8 +144,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } catch (popupErr: any) {
         if (popupErr?.code === "auth/popup-blocked" || 
             popupErr?.code === "auth/cancelled-popup-request" || 
-            popupErr?.code === "auth/popup-closed-by-user" ||
-            popupErr?.code === "auth/unauthorized-domain" // Also redirect if domain is not authorized
+            popupErr?.code === "auth/popup-closed-by-user"
         ) {
           localStorage.setItem(REDIRECT_KEY, "1");
           await signInWithRedirect(auth, googleProvider);
@@ -141,6 +155,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (err) {
       handleAuthError(err as AuthError);
     } finally {
+      // Don't set loading to false here for redirect flow
       if (localStorage.getItem(REDIRECT_KEY) !== "1") {
         setLoading(false);
       }
