@@ -87,45 +87,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    let unsub: (() => void) | null = null;
-    let mounted = true;
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        setUser(currentUser);
+        setLoading(false);
+    });
 
-    const initializeAuth = async () => {
-      try {
-        if (localStorage.getItem(REDIRECT_KEY)) {
-            const result = await getRedirectResult(auth);
-            localStorage.removeItem(REDIRECT_KEY);
-            if (result?.user && mounted) {
-              setUser(result.user);
-              toast({
-                title: "Signed In",
-                description: "You have successfully signed in.",
-              });
+    const handleRedirectResult = async () => {
+        try {
+            if (localStorage.getItem(REDIRECT_KEY)) {
+                localStorage.removeItem(REDIRECT_KEY);
+                await getRedirectResult(auth);
             }
+        } catch(err) {
+            handleAuthError(err as AuthError);
         }
-      } catch (err) {
-        localStorage.removeItem(REDIRECT_KEY);
-        if (mounted) {
-          handleAuthError(err as AuthError);
-        }
-      } finally {
-         if (mounted) {
-            unsub = onAuthStateChanged(auth, (currentUser) => {
-                if (mounted) {
-                    setUser(currentUser);
-                    setLoading(false); 
-                }
-            });
-         }
-      }
     };
+    
+    handleRedirectResult();
 
-    initializeAuth();
-
-    return () => {
-      mounted = false;
-      if (unsub) unsub();
-    };
+    return () => unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
