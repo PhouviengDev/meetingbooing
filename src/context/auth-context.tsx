@@ -9,6 +9,8 @@ import {
   GoogleAuthProvider,
   getRedirectResult,
   signOut as firebaseSignOut,
+  setPersistence,
+  browserLocalPersistence,
   type User,
   type AuthError,
 } from "firebase/auth";
@@ -27,47 +29,17 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const REDIRECT_KEY = "fb_auth_redirect_in_progress";
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const googleProvider = new GoogleAuthProvider();
-  googleProvider.setCustomParameters({ prompt: "select_account" });
-
-  const clearError = () => setError(null);
-
-  const isMobile = () => {
-    if (typeof window === 'undefined') return false;
-    // The 'standalone' property is a good indicator for PWA on iOS
-    const isIOSPWA = ('standalone' in window.navigator) && (window.navigator as any).standalone;
-    const toMatch = [
-      /Android/i,
-      /webOS/i,
-      /iPhone/i,
-      /iPad/i,
-      /iPod/i,
-      /BlackBerry/i,
-      /Windows Phone/i
-    ];
-    return isIOSPWA || toMatch.some((toMatchItem) => navigator.userAgent.match(toMatchItem));
-  };
-
-
   const handleAuthError = (err: AuthError) => {
     console.error("[Auth] error:", err);
-    const code = err?.code;
-
-    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
-      return;
-    }
-
     let message = "Could not authenticate. Please try again.";
 
-    switch (code) {
+    switch (err?.code) {
       case "auth/account-exists-with-different-credential":
         message = "An account already exists with this email.";
         break;
@@ -78,7 +50,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         message = "Network error. Please check your connection.";
         break;
       case "auth/unauthorized-domain":
-        message = "This domain is not authorized. Please add it to the authorized domains list in your Firebase Authentication settings.";
+        message = "This domain is not authorized. Add it in Firebase Authentication settings.";
+        break;
+      case "auth/popup-closed-by-user":
+      case "auth/cancelled-popup-request":
+        message = "Sign-in was cancelled.";
         break;
     }
 
@@ -90,75 +66,83 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const clearError = () => setError(null);
+
   useEffect(() => {
-    const handleRedirect = async () => {
-      try {
-        // Check if we are in the middle of a redirect flow
-        if (localStorage.getItem(REDIRECT_KEY)) {
-            localStorage.removeItem(REDIRECT_KEY);
-            const result = await getRedirectResult(auth);
-             if (result) {
-                toast({
-                    title: "Signed In",
-                    description: "You have successfully signed in.",
-                });
-            }
-        }
-      } catch (err) {
-        handleAuthError(err as AuthError);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    handleRedirect();
+    setPersistence(auth, browserLocalPersistence);
 
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-        setUser(currentUser);
-        if(loading) { // only set loading to false on first auth state change
-            setLoading(false);
-        }
+      console.log("Auth state changed:", currentUser);
+      setUser(currentUser);
+      setLoading(false);
     });
 
     return () => unsubscribe();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Alternative approach to handle redirect
+  useEffect(() => {
+    const checkRedirectOnLoad = async () => {
+      // Check if we're coming back from a redirect by looking for specific URL patterns
+      const isRedirectBack = window.location.hash.includes('google') || 
+                            window.location.search.includes('google') ||
+                            window.location.search.includes('state') ||
+                            window.location.search.includes('code');
+
+      if (isRedirectBack) {
+        console.log("Detected redirect back from Google auth");
+        setLoading(true);
+        
+        try {
+          const result = await getRedirectResult(auth);
+          console.log("Redirect result after detection:", result);
+          
+          if (result?.user) {
+            setUser(result.user);
+            toast({
+              title: "Signed In",
+              description: "You have successfully signed in.",
+            });
+            
+            // Clean the URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        } catch (err) {
+          console.error("Redirect result error:", err);
+          handleAuthError(err as AuthError);
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+
+    checkRedirectOnLoad();
   }, []);
 
   const signInWithGoogle = async () => {
     clearError();
     setLoading(true);
-
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+    
     try {
-       if (isMobile() || isIOS()) {
-        localStorage.setItem(REDIRECT_KEY, "1");
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
+      const shouldUseRedirect = isIOS() || window.matchMedia("(max-width: 768px)").matches;
+      console.log("Signing in with Google, using redirect:", shouldUseRedirect);
 
-      try {
+      if (shouldUseRedirect) {
+        await signInWithRedirect(auth, googleProvider);
+      } else {
         await signInWithPopup(auth, googleProvider);
         toast({
           title: "Signed In",
           description: "You have successfully signed in.",
         });
-      } catch (popupErr: any) {
-        if (popupErr?.code === "auth/popup-blocked" || 
-            popupErr?.code === "auth/cancelled-popup-request" || 
-            popupErr?.code === "auth/popup-closed-by-user"
-        ) {
-          localStorage.setItem(REDIRECT_KEY, "1");
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        }
-        throw popupErr;
-      }
-    } catch (err) {
-      handleAuthError(err as AuthError);
-    } finally {
-      // Don't set loading to false here for redirect flow
-      if (localStorage.getItem(REDIRECT_KEY) !== "1") {
         setLoading(false);
       }
+    } catch (err) {
+      console.error("Sign in error:", err);
+      handleAuthError(err as AuthError);
+      setLoading(false);
     }
   };
 
@@ -166,6 +150,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       setLoading(true);
       await firebaseSignOut(auth);
+      setUser(null);
       toast({
         title: "Signed Out",
         description: "You have successfully signed out.",
@@ -193,7 +178,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         clearError,
       }}
     >
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };
