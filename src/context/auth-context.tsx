@@ -9,14 +9,11 @@ import {
   GoogleAuthProvider,
   getRedirectResult,
   signOut as firebaseSignOut,
-  setPersistence,
-  browserLocalPersistence,
   type User,
   type AuthError,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
-import { isIOS } from "@/lib/utils";
 
 interface AuthContextType {
   user: User | null;
@@ -37,25 +34,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const handleAuthError = (err: AuthError) => {
     console.error("[Auth] error:", err);
-    let message = "Could not authenticate. Please try again.";
+    const code = err?.code;
 
-    switch (err?.code) {
-      case "auth/account-exists-with-different-credential":
-        message = "An account already exists with this email.";
-        break;
-      case "auth/popup-blocked":
-        message = "Popup was blocked. Please allow popups for this site.";
-        break;
-      case "auth/network-request-failed":
-        message = "Network error. Please check your connection.";
-        break;
-      case "auth/unauthorized-domain":
-        message = "This domain is not authorized. Add it in Firebase Authentication settings.";
-        break;
-      case "auth/popup-closed-by-user":
-      case "auth/cancelled-popup-request":
-        message = "Sign-in was cancelled.";
-        break;
+    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+      return;
+    }
+
+    let message = "Could not authenticate. Please try again.";
+    if (code === "auth/account-exists-with-different-credential") {
+      message = "An account already exists with this email.";
+    } else if (code === "auth/popup-blocked") {
+      message = "Popup was blocked. Please allow popups for this site.";
     }
 
     setError(message);
@@ -66,106 +55,65 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const clearError = () => setError(null);
-
   useEffect(() => {
-    setPersistence(auth, browserLocalPersistence);
-
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      console.log("Auth state changed:", currentUser);
-      setUser(currentUser);
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-  // Alternative approach to handle redirect
-  useEffect(() => {
-    const checkRedirectOnLoad = async () => {
-      // Check if we're coming back from a redirect by looking for specific URL patterns
-      const isRedirectBack = window.location.hash.includes('google') || 
-                            window.location.search.includes('google') ||
-                            window.location.search.includes('state') ||
-                            window.location.search.includes('code');
-
-      if (isRedirectBack) {
-        console.log("Detected redirect back from Google auth");
-        setLoading(true);
-        
-        try {
-          const result = await getRedirectResult(auth);
-          console.log("Redirect result after detection:", result);
-          
-          if (result?.user) {
-            setUser(result.user);
-            toast({
-              title: "Signed In",
-              description: "You have successfully signed in.",
-            });
-            
-            // Clean the URL
-            window.history.replaceState({}, document.title, window.location.pathname);
-          }
-        } catch (err) {
-          console.error("Redirect result error:", err);
-          handleAuthError(err as AuthError);
-        } finally {
-          setLoading(false);
+    // This function will run when the component mounts
+    const processAuth = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result) {
+          // User signed in via redirect.
+          setUser(result.user);
+          toast({
+            title: "Signed In",
+            description: "You have successfully signed in.",
+          });
         }
+      } catch (err) {
+        handleAuthError(err as AuthError);
       }
-    };
+      // After processing the redirect, set up the normal auth state listener.
+      const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        setUser(currentUser);
+        setLoading(false); // Set loading to false only after all checks are done
+      });
 
-    checkRedirectOnLoad();
+      return () => unsubscribe();
+    };
+    
+    processAuth();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
 
   const signInWithGoogle = async () => {
-    clearError();
     setLoading(true);
-    const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: "select_account" });
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
     
     try {
-      const shouldUseRedirect = isIOS() || window.matchMedia("(max-width: 768px)").matches;
-      console.log("Signing in with Google, using redirect:", shouldUseRedirect);
-
-      if (shouldUseRedirect) {
-        await signInWithRedirect(auth, googleProvider);
-      } else {
-        await signInWithPopup(auth, googleProvider);
-        toast({
-          title: "Signed In",
-          description: "You have successfully signed in.",
-        });
+        await signInWithRedirect(auth, provider);
+    } catch(err) {
+        handleAuthError(err as AuthError);
         setLoading(false);
-      }
-    } catch (err) {
-      console.error("Sign in error:", err);
-      handleAuthError(err as AuthError);
-      setLoading(false);
     }
   };
 
   const signOut = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
       await firebaseSignOut(auth);
-      setUser(null);
       toast({
         title: "Signed Out",
         description: "You have successfully signed out.",
       });
     } catch (err) {
-      console.error("[Auth] signOut error:", err);
-      toast({
-        variant: "destructive",
-        title: "Sign-out Error",
-        description: "Could not sign out. Please try again.",
-      });
+      handleAuthError(err as AuthError);
     } finally {
       setLoading(false);
     }
   };
+  
+  const clearError = () => setError(null);
 
   return (
     <AuthContext.Provider
@@ -178,7 +126,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         clearError,
       }}
     >
-      {children}
+      {!loading && children}
     </AuthContext.Provider>
   );
 };
