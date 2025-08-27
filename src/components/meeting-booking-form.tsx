@@ -281,10 +281,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     const newAttendeeData = { name: attendeeName, email: newAttendeeEmail, avatarUrl: '' };
     try {
         const docRef = await addDoc(collection(db, "employees"), newAttendeeData);
-        // Refresh employees from firestore to get the new one
-        const querySnapshot = await getDocs(query(collection(db, 'employees')));
-        const employeesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Employee));
-        setEmployees(employeesData);
+        const newEmployee = { id: docRef.id, ...newAttendeeData };
+        setEmployees(prev => [...prev, newEmployee]);
 
         const currentValues = form.getValues(fieldName) || [];
         form.setValue(fieldName, [...currentValues, newAttendeeEmail]);
