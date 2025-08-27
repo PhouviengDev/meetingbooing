@@ -103,6 +103,8 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   useEffect(() => {
     if (!user) return;
 
+    // We query for all meetings starting from the beginning of this week.
+    // This is a balance to avoid fetching the entire collection while still getting enough data.
     const today = new Date();
     const startOfThisWeek = startOfWeek(today, { weekStartsOn: 1 });
 
@@ -126,6 +128,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
       const allMeetings = querySnapshot.docs.map(doc => {
         const data = doc.data();
         return {
+          id: doc.id,
           ...data,
           startTime: data.startTime.toDate(),
           endTime: data.endTime.toDate(),
@@ -134,19 +137,26 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
       }).filter(meeting => meeting.status !== 'cancelled');
 
       allMeetings.forEach(meeting => {
-        if (isWithinInterval(meeting.startTime, { start: startOfThisWeek, end: endOfThisWeek })) {
+        const startTime = meeting.startTime;
+        const endTime = meeting.endTime;
+        
+        // This week: startTime is between the start and end of the current week.
+        if (isWithinInterval(startTime, { start: startOfThisWeek, end: endOfThisWeek })) {
           weeklyCount++;
         }
         
-        if (isWithinInterval(meeting.startTime, { start: startOfToday, end: endOfToday })) {
+        // Today: startTime is between the start and end of today.
+        if (isWithinInterval(startTime, { start: startOfToday, end: endOfToday })) {
           dailyCount++;
         }
-
-        if (isWithinInterval(now, { start: meeting.startTime, end: meeting.endTime })) {
+        
+        // In Progress: The current time is between the meeting's start and end time.
+        if (isWithinInterval(now, { start: startTime, end: endTime })) {
           inProgressCount++;
         }
         
-        if (isWithinInterval(meeting.startTime, { start: now, end: oneHourFromNow })) {
+        // Upcoming: startTime is between now and one hour from now.
+        if (isWithinInterval(startTime, { start: now, end: oneHourFromNow })) {
           upcomingCount++;
         }
       });
