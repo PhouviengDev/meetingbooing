@@ -101,8 +101,6 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const [statFilter, setStatFilter] = useState<StatFilterType>('all');
 
   useEffect(() => {
-    if (!user) return;
-
     // We query for all meetings starting from the beginning of this week.
     // This is a balance to avoid fetching the entire collection while still getting enough data.
     const today = new Date();
@@ -168,7 +166,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, []);
 
   const handleStatFilterClick = (filter: StatFilterType) => {
     setStatFilter(currentFilter => {
