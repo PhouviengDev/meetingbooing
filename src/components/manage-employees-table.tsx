@@ -62,7 +62,7 @@ export default function ManageEmployeesTable({ searchTerm, user }: ManageEmploye
 
 
   const handleDelete = async (employeeId: string) => {
-    if (window.confirm('Are you sure you want to delete this employee?')) {
+    if (window.confirm('Are you sure you want to delete this employee? This action cannot be undone.')) {
       try {
         await deleteDoc(doc(db, 'employees', employeeId));
         toast({
