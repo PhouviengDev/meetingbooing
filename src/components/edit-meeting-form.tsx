@@ -62,10 +62,9 @@ import { differenceInMinutes } from 'date-fns';
 import { ScrollArea } from './ui/scroll-area';
 import { useAuth } from '@/context/auth-context';
 
-const facilitiesOptions = [
+const initialFacilitiesOptions = [
     { id: 'it_support', label: 'IT Support' },
     { id: 'coffee_break', label: 'Coffee Break' },
-    { id: 'other', label: 'Other' },
 ];
 
 const createFormSchema = (isOnlineMeeting: boolean) => z.object({
@@ -112,6 +111,8 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   const [presentersSearch, setPresentersSearch] = useState('');
   const [coordinatorsSearch, setCoordinatorsSearch] = useState('');
   const [isOnlineMeeting, setIsOnlineMeeting] = useState(meeting.isOnlineMeeting);
+  const [facilitiesOptions, setFacilitiesOptions] = useState(initialFacilitiesOptions);
+  const [facilitiesSearch, setFacilitiesSearch] = useState('');
   const { toast } = useToast();
   
   const mapPeopleToEmails = (people: Person[] | Person) => {
@@ -221,6 +222,15 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     }
   };
 
+  const handleCreateFacility = (facilityName: string) => {
+    const newFacility = { id: facilityName.toLowerCase().replace(/\s+/g, '_'), label: facilityName };
+    setFacilitiesOptions(prev => [...prev, newFacility]);
+    const currentValues = form.getValues("facilities") || [];
+    form.setValue("facilities", [...currentValues, newFacility.id]);
+    setFacilitiesSearch("");
+  };
+
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
         toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to edit a meeting.' });
@@ -329,6 +339,8 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             break;
     }
   };
+  
+  const showCreateFacilityOption = facilitiesSearch && !facilitiesOptions.some(opt => opt.label.toLowerCase() === facilitiesSearch.toLowerCase());
 
 
   return (
@@ -783,7 +795,13 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[300px] p-0">
-                        <Command>
+                         <Command>
+                            <CommandInput 
+                                placeholder="Search facilities..." 
+                                value={facilitiesSearch}
+                                onValueChange={setFacilitiesSearch}
+                                className="h-9"
+                            />
                             <CommandList>
                                 <CommandGroup>
                                     {facilitiesOptions.map((option) => (
@@ -804,6 +822,15 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                             <span>{option.label}</span>
                                         </CommandItem>
                                     ))}
+                                    {showCreateFacilityOption && (
+                                      <CommandItem
+                                          onSelect={() => handleCreateFacility(facilitiesSearch)}
+                                          className="text-primary"
+                                      >
+                                          <PlusCircle className="mr-2 h-4 w-4" />
+                                          Create and select "{facilitiesSearch}"
+                                      </CommandItem>
+                                    )}
                                 </CommandGroup>
                             </CommandList>
                         </Command>
@@ -827,3 +854,5 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     </Form>
   );
 }
+
+    

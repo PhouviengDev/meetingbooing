@@ -63,10 +63,9 @@ import { ScrollArea } from './ui/scroll-area';
 import { useAuth } from '@/context/auth-context';
 import { suggestAlternativeTimes, type SuggestAlternativeTimesOutput } from '@/ai/flows/alternative-suggestions';
 
-const facilitiesOptions = [
+const initialFacilitiesOptions = [
     { id: 'it_support', label: 'IT Support' },
     { id: 'coffee_break', label: 'Coffee Break' },
-    { id: 'other', label: 'Other' },
 ];
 
 const createFormSchema = (meetings: Meeting[], isOnlineMeeting: boolean, getSuggestions: (data: any) => Promise<void>) => z.object({
@@ -150,6 +149,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const [isOnlineMeeting, setIsOnlineMeeting] = useState(false);
   const [suggestions, setSuggestions] = useState<SuggestAlternativeTimesOutput['alternativeTimeSuggestions']>([]);
   const [isSuggesting, setIsSuggesting] = useState(false);
+  const [facilitiesOptions, setFacilitiesOptions] = useState(initialFacilitiesOptions);
+  const [facilitiesSearch, setFacilitiesSearch] = useState('');
   const { toast } = useToast();
 
   const getSuggestions = async (data: any) => {
@@ -303,6 +304,14 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     }
   };
 
+  const handleCreateFacility = (facilityName: string) => {
+    const newFacility = { id: facilityName.toLowerCase().replace(/\s+/g, '_'), label: facilityName };
+    setFacilitiesOptions(prev => [...prev, newFacility]);
+    const currentValues = form.getValues("facilities") || [];
+    form.setValue("facilities", [...currentValues, newFacility.id]);
+    setFacilitiesSearch("");
+  };
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
         toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to book a meeting.' });
@@ -387,6 +396,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const showCreateAttendeeOption = attendeesSearch && !employees.some(emp => emp.name.toLowerCase() === attendeesSearch.toLowerCase());
   const showCreatePresenterOption = presentersSearch && !employees.some(emp => emp.name.toLowerCase() === presentersSearch.toLowerCase());
   const showCreateCoordinatorOption = coordinatorsSearch && !employees.some(emp => emp.name.toLowerCase() === coordinatorsSearch.toLowerCase());
+  const showCreateFacilityOption = facilitiesSearch && !facilitiesOptions.some(opt => opt.label.toLowerCase() === facilitiesSearch.toLowerCase());
 
   const useNativeDatePicker = isIOS();
   
@@ -907,7 +917,13 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[300px] p-0">
-                        <Command>
+                         <Command>
+                            <CommandInput 
+                                placeholder="Search facilities..." 
+                                value={facilitiesSearch}
+                                onValueChange={setFacilitiesSearch}
+                                className="h-9"
+                            />
                             <CommandList>
                                 <CommandGroup>
                                     {facilitiesOptions.map((option) => (
@@ -928,6 +944,15 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                             <span>{option.label}</span>
                                         </CommandItem>
                                     ))}
+                                    {showCreateFacilityOption && (
+                                      <CommandItem
+                                          onSelect={() => handleCreateFacility(facilitiesSearch)}
+                                          className="text-primary"
+                                      >
+                                          <PlusCircle className="mr-2 h-4 w-4" />
+                                          Create and select "{facilitiesSearch}"
+                                      </CommandItem>
+                                    )}
                                 </CommandGroup>
                             </CommandList>
                         </Command>
@@ -951,3 +976,5 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
+
+    
