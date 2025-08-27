@@ -37,6 +37,7 @@ export default function AdminView({ user }: AdminViewProps) {
   const [isAddAdminDialogOpen, setIsAddAdminDialogOpen] = useState(false);
   const [isAddReporterDialogOpen, setIsAddReporterDialogOpen] = useState(false);
   const [employeeSearchTerm, setEmployeeSearchTerm] = useState('');
+  const [organizerSearchTerm, setOrganizerSearchTerm] = useState('');
 
   const handleAddRoomSuccess = () => {
     setIsAddRoomDialogOpen(false);
@@ -145,8 +146,17 @@ export default function AdminView({ user }: AdminViewProps) {
                   Add Organizer
                 </Button>
               </CardHeader>
-              <CardContent>
-                <ManageOrganizersTable user={user} />
+              <CardContent className="space-y-4">
+                 <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                        placeholder="Filter by name or email..." 
+                        className="pl-10" 
+                        value={organizerSearchTerm}
+                        onChange={(e) => setOrganizerSearchTerm(e.target.value)}
+                    />
+                </div>
+                <ManageOrganizersTable searchTerm={organizerSearchTerm} user={user} />
               </CardContent>
             </Card>
 

@@ -46,10 +46,11 @@ import {
 } from "@/components/ui/alert-dialog";
 
 interface ManageOrganizersTableProps {
+  searchTerm: string;
   user: FirebaseUser | null;
 }
 
-export default function ManageOrganizersTable({ user }: ManageOrganizersTableProps) {
+export default function ManageOrganizersTable({ searchTerm, user }: ManageOrganizersTableProps) {
   const [organizers, setOrganizers] = useState<Organizer[]>([]);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [selectedOrganizer, setSelectedOrganizer] = React.useState<Organizer | null>(null);
@@ -65,6 +66,10 @@ export default function ManageOrganizersTable({ user }: ManageOrganizersTablePro
     return () => unsubscribe();
   }, [user]);
 
+  const filteredOrganizers = organizers.filter(organizer =>
+    organizer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    organizer.email.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const handleDelete = async (organizerId: string) => {
     try {
@@ -110,7 +115,7 @@ export default function ManageOrganizersTable({ user }: ManageOrganizersTablePro
               </TableRow>
             </TableHeader>
             <TableBody>
-              {organizers.map((organizer) => (
+              {filteredOrganizers.map((organizer) => (
                 <TableRow key={organizer.id}>
                   <TableCell className="font-medium">{organizer.name}</TableCell>
                   <TableCell className="hidden lg:table-cell">{organizer.mobilePhone}</TableCell>
