@@ -34,6 +34,17 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from './ui/badge';
 import { ScrollArea } from './ui/scroll-area';
 import type { User as FirebaseUser } from 'firebase/auth';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface ManageRoomsTableProps {
   user: FirebaseUser | null;
@@ -56,21 +67,19 @@ export default function ManageRoomsTable({ user }: ManageRoomsTableProps) {
   }, [user]);
 
   const handleDelete = async (roomId: string) => {
-    if (window.confirm('Are you sure you want to delete this room?')) {
-      try {
-        await deleteDoc(doc(db, 'rooms', roomId));
-        toast({
-          title: 'Room Deleted',
-          description: 'The room has been successfully deleted.',
-        });
-      } catch (error) {
-        console.error('Error deleting room: ', error);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Could not delete the room.',
-        });
-      }
+    try {
+      await deleteDoc(doc(db, 'rooms', roomId));
+      toast({
+        title: 'Room Deleted',
+        description: 'The room has been successfully deleted.',
+      });
+    } catch (error) {
+      console.error('Error deleting room: ', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not delete the room.',
+      });
     }
   };
 
@@ -126,22 +135,44 @@ export default function ManageRoomsTable({ user }: ManageRoomsTableProps) {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Room Actions</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEditClick(room)}>
-                          Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleDelete(room.id)} className="text-destructive">
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <AlertDialog>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Room Actions</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEditClick(room)}>
+                            Edit
+                          </DropdownMenuItem>
+                          <AlertDialogTrigger asChild>
+                            <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">
+                              Delete
+                            </DropdownMenuItem>
+                          </AlertDialogTrigger>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the room
+                            and remove its data from our servers.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(room.id)}
+                            className="bg-destructive hover:bg-destructive/90"
+                          >
+                            Confirm Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))}

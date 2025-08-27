@@ -33,6 +33,17 @@ import {
 import EditAdminForm from './edit-admin-form';
 import { useToast } from '@/hooks/use-toast';
 import type { User as FirebaseUser } from 'firebase/auth';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface ManageAdminsTableProps {
   user: FirebaseUser | null;
@@ -55,21 +66,19 @@ export default function ManageAdminsTable({ user }: ManageAdminsTableProps) {
   }, [user]);
 
   const handleDelete = async (adminId: string) => {
-    if (window.confirm('Are you sure you want to delete this admin?')) {
-      try {
-        await deleteDoc(doc(db, 'admins', adminId));
-        toast({
-          title: 'Admin Deleted',
-          description: 'The admin has been successfully deleted.',
-        });
-      } catch (error) {
-        console.error('Error deleting admin: ', error);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Could not delete the admin.',
-        });
-      }
+    try {
+      await deleteDoc(doc(db, 'admins', adminId));
+      toast({
+        title: 'Admin Deleted',
+        description: 'The admin has been successfully deleted.',
+      });
+    } catch (error) {
+      console.error('Error deleting admin: ', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not delete the admin.',
+      });
     }
   };
 
@@ -107,22 +116,44 @@ export default function ManageAdminsTable({ user }: ManageAdminsTableProps) {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Admin Actions</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEditClick(admin)}>
-                          Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleDelete(admin.id)} className="text-destructive">
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <AlertDialog>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Admin Actions</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEditClick(admin)}>
+                            Edit
+                          </DropdownMenuItem>
+                          <AlertDialogTrigger asChild>
+                            <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">
+                              Delete
+                            </DropdownMenuItem>
+                          </AlertDialogTrigger>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the admin
+                            and remove their data from our servers.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(admin.id)}
+                            className="bg-destructive hover:bg-destructive/90"
+                          >
+                            Confirm Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))}

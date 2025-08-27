@@ -33,6 +33,17 @@ import {
 import EditReporterForm from './edit-reporter-form';
 import { useToast } from '@/hooks/use-toast';
 import type { User as FirebaseUser } from 'firebase/auth';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface ManageReportersTableProps {
   user: FirebaseUser | null;
@@ -55,21 +66,19 @@ export default function ManageReportersTable({ user }: ManageReportersTableProps
   }, [user]);
 
   const handleDelete = async (reporterId: string) => {
-    if (window.confirm('Are you sure you want to delete this reporter?')) {
-      try {
-        await deleteDoc(doc(db, 'reporters', reporterId));
-        toast({
-          title: 'Reporter Deleted',
-          description: 'The reporter has been successfully deleted.',
-        });
-      } catch (error) {
-        console.error('Error deleting reporter: ', error);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Could not delete the reporter.',
-        });
-      }
+    try {
+      await deleteDoc(doc(db, 'reporters', reporterId));
+      toast({
+        title: 'Reporter Deleted',
+        description: 'The reporter has been successfully deleted.',
+      });
+    } catch (error) {
+      console.error('Error deleting reporter: ', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not delete the reporter.',
+      });
     }
   };
 
@@ -107,22 +116,44 @@ export default function ManageReportersTable({ user }: ManageReportersTableProps
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Reporter Actions</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => handleEditClick(reporter)}>
-                          Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleDelete(reporter.id)} className="text-destructive">
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <AlertDialog>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Reporter Actions</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEditClick(reporter)}>
+                            Edit
+                          </DropdownMenuItem>
+                          <AlertDialogTrigger asChild>
+                            <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">
+                              Delete
+                            </DropdownMenuItem>
+                          </AlertDialogTrigger>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                       <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the reporter
+                            and remove their data from our servers.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(reporter.id)}
+                            className="bg-destructive hover:bg-destructive/90"
+                          >
+                            Confirm Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))}
