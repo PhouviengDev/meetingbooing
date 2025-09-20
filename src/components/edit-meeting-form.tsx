@@ -61,13 +61,14 @@ import { Checkbox } from './ui/checkbox';
 import { differenceInMinutes } from 'date-fns';
 import { ScrollArea } from './ui/scroll-area';
 import { useAuth } from '@/context/auth-context';
+import { Switch } from './ui/switch';
 
 const initialFacilitiesOptions = [
     { id: 'it_support', label: 'IT Support' },
     { id: 'coffee_break', label: 'Coffee Break' },
 ];
 
-const createFormSchema = (isOnlineMeeting: boolean) => z.object({
+const createFormSchema = () => z.object({
   title: z.string().min(1, { message: "A title is required." }),
   date: z.date({ required_error: "A date is required." }),
   startTime: z.string().min(1, "Start time is required."),
@@ -75,7 +76,8 @@ const createFormSchema = (isOnlineMeeting: boolean) => z.object({
   endTime: z.string().min(1, "End time is required."),
   description: z.string().optional(),
   room: z.string().min(1, { message: "A room is required." }),
-  joinUrl: isOnlineMeeting ? z.string().url("Please enter a valid meeting link.") : z.string().optional(),
+  isOnlineMeeting: z.boolean().default(false),
+  joinUrl: z.string().optional(),
   presenters: z.array(z.string()).min(1, { message: "At least one presenter is required." }),
   coordinators: z.array(z.string()).min(1, { message: "At least one coordinator is required." }),
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
@@ -93,6 +95,14 @@ const createFormSchema = (isOnlineMeeting: boolean) => z.object({
 }, {
     message: "ບໍ່ສາມາດເລືอกເວລາທີ່ຜ່ານໄປແລ້ວ.",
     path: ["startTime"],
+}).refine(data => {
+  if (data.isOnlineMeeting && (!data.joinUrl || !z.string().url().safeParse(data.joinUrl).success)) {
+    return false;
+  }
+  return true;
+}, {
+  message: "A valid meeting link is required for online meetings.",
+  path: ["joinUrl"],
 });
 
 
@@ -110,7 +120,6 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   const [attendeesSearch, setAttendeesSearch] = useState('');
   const [presentersSearch, setPresentersSearch] = useState('');
   const [coordinatorsSearch, setCoordinatorsSearch] = useState('');
-  const [isOnlineMeeting, setIsOnlineMeeting] = useState(meeting.isOnlineMeeting);
   const [facilitiesOptions, setFacilitiesOptions] = useState(initialFacilitiesOptions);
   const [facilitiesSearch, setFacilitiesSearch] = useState('');
   const { toast } = useToast();
@@ -129,7 +138,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   const endDate = new Date(meeting.endTime);
   const durationInMinutes = differenceInMinutes(endDate, startDate);
 
-  const formSchema = createFormSchema(isOnlineMeeting);
+  const formSchema = createFormSchema();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -144,6 +153,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
       presenters: mapPeopleToEmails(meeting.presenter),
       coordinators: mapPeopleToEmails(meeting.coordinator),
       room: meeting.room.id,
+      isOnlineMeeting: meeting.isOnlineMeeting || false,
       facilities: meeting.facilities || [],
       joinUrl: meeting.joinUrl || '',
     },
@@ -152,12 +162,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   const startTime = form.watch("startTime");
   const duration = form.watch("duration");
   const date = form.watch("date");
-  const roomId = form.watch("room");
-
-  useEffect(() => {
-    const selectedRoom = rooms.find(r => r.id === roomId);
-    setIsOnlineMeeting(selectedRoom?.name === 'Microsoft Teams Meeting');
-  }, [roomId, rooms]);
+  const isOnlineMeeting = form.watch("isOnlineMeeting");
 
   useEffect(() => {
     if (startTime && duration && date) {
@@ -264,7 +269,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             presenter: mapEmailsToPeople(values.presenters)[0],
             coordinator: mapEmailsToPeople(values.coordinators)[0],
             facilities: values.facilities,
-            isOnlineMeeting: roomDetails.name === 'Microsoft Teams Meeting',
+            isOnlineMeeting: values.isOnlineMeeting,
             joinUrl: values.joinUrl || '',
             createdBy: {
                 name: user.displayName || 'Unknown',
@@ -524,7 +529,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {rooms.map((room) => (
+                    {rooms.filter(r => r.name !== 'Microsoft Teams Meeting').map((room) => (
                       <SelectItem key={room.id} value={room.id}>
                         {room.name} ({room.location})
                       </SelectItem>
@@ -535,6 +540,25 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
               </FormItem>
             )}
           />
+        
+        <FormField
+          control={form.control}
+          name="isOnlineMeeting"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+              <div className="space-y-0.5">
+                <FormLabel>Online Meeting</FormLabel>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+
 
         {isOnlineMeeting && (
             <FormField
@@ -854,5 +878,3 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     </Form>
   );
 }
-
-    
