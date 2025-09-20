@@ -75,13 +75,22 @@ const createFormSchema = () => z.object({
   duration: z.coerce.number().min(1, "Duration is required."),
   endTime: z.string().min(1, "End time is required."),
   description: z.string().optional(),
-  room: z.string().min(1, { message: "A room is required." }),
+  room: z.string().optional(),
   isOnlineMeeting: z.boolean().default(false),
   joinUrl: z.string().optional(),
   presenters: z.array(z.string()).min(1, { message: "At least one presenter is required." }),
   coordinators: z.array(z.string()).min(1, { message: "At least one coordinator is required." }),
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
   facilities: z.array(z.string()).optional(),
+}).refine(data => {
+    // If it is not an online meeting, a room must be selected.
+    if (!data.isOnlineMeeting && !data.room) {
+      return false;
+    }
+    return true;
+}, {
+    message: "A room is required for in-person meetings.",
+    path: ["room"],
 }).refine(data => {
     const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const endDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
@@ -128,7 +137,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     if (Array.isArray(people)) {
       return people.map(p => p.email);
     }
-    if (people && typeof people === 'object') {
+    if (people && typeof people === 'object' && people.email) {
         return [people.email]
     }
     return [];
@@ -243,7 +252,14 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     }
     setIsLoading(true);
     
-    const roomDetails = rooms.find(r => r.id === values.room);
+    let roomDetails: Room | undefined | null = null;
+    if (values.room) {
+      roomDetails = rooms.find(r => r.id === values.room);
+    } else if (values.isOnlineMeeting) {
+      // For online-only meetings, we can create a dummy room object
+      roomDetails = { id: 'online', name: 'Online Meeting', location: 'Online' };
+    }
+    
     if (!roomDetails) {
         toast({ variant: 'destructive', title: 'Error', description: 'Selected room not found.' });
         setIsLoading(false);
@@ -521,7 +537,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             render={({ field }) => (
               <FormItem>
                 <FormLabel>ສະຖານທີ</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select onValueChange={field.onChange} value={field.value || ''}>
                   <FormControl>
                     <SelectTrigger>
                       <MapPin className="mr-2 h-4 w-4" />
@@ -878,3 +894,5 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     </Form>
   );
 }
+
+    
