@@ -17,6 +17,8 @@ import {
   User,
   List,
   CalendarX,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -97,7 +99,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const [inProgressMeetingsCount, setInProgressMeetingsCount] = useState(0);
   const [meetingTypeFilter, setMeetingTypeFilter] = useState('all');
   const [timeOfDayFilter, setTimeOfDayFilter] = useState('all');
-  const [activeTab, setActiveTab] = useState('today');
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const [statFilter, setStatFilter] = useState<StatFilterType>('all');
 
   useEffect(() => {
@@ -172,13 +174,23 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     setStatFilter(currentFilter => {
         const newFilter = currentFilter === filter ? 'all' : filter;
         if (newFilter === 'today' || newFilter === 'in_progress' || newFilter === 'upcoming') {
-            setActiveTab('today');
-        } else if (newFilter === 'this_week') {
-            setActiveTab('today'); 
+            setSelectedDate(new Date());
         }
         return newFilter;
     });
   };
+
+  const handlePrevDay = () => {
+    setSelectedDate(prevDate => subDays(prevDate, 1));
+  };
+
+  const handleNextDay = () => {
+    setSelectedDate(prevDate => addDays(prevDate, 1));
+  };
+  
+  const handleSetToday = () => {
+    setSelectedDate(new Date());
+  }
 
   return (
     <div className="grid grid-cols-1 gap-1 lg:grid-cols-3">
@@ -245,31 +257,30 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                 </Select>
             </div>
         </div>
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 rounded-none border-b bg-transparent p-0">
-             <TabsTrigger value="yesterday" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-1 sm:px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
-                <CalendarX className="mr-2 h-4 w-4" />
-                {format(subDays(new Date(), 1), 'dd/MM/yyyy')}
-            </TabsTrigger>
-            <TabsTrigger value="today" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-1 sm:px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
-                <CalendarCheck2 className="mr-2 h-4 w-4" />
-                {format(new Date(), 'dd/MM/yyyy')}
-            </TabsTrigger>
-            <TabsTrigger value="tomorrow" className="relative h-10 rounded-none border-b-2 border-transparent bg-transparent px-1 sm:px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:shadow-none">
-                <List className="mr-2 h-4 w-4" />
-                {format(addDays(new Date(), 1), 'dd/MM/yyyy')}
-            </TabsTrigger>
-          </TabsList>
-           <TabsContent value="yesterday">
-            <MeetingList day="yesterday" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} statFilter={statFilter} onEdit={onEditMeeting} userRole={userRole} user={user} />
-          </TabsContent>
-          <TabsContent value="today">
-            <MeetingList day="today" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} statFilter={statFilter} onEdit={onEditMeeting} userRole={userRole} user={user} />
-          </TabsContent>
-          <TabsContent value="tomorrow">
-            <MeetingList day="tomorrow" meetingTypeFilter={meetingTypeFilter} timeOfDayFilter={timeOfDayFilter} statFilter={statFilter} onEdit={onEditMeeting} userRole={userRole} user={user} />
-          </TabsContent>
-        </Tabs>
+        <div className="border-b">
+          <div className="flex items-center justify-center p-2 gap-2">
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={handlePrevDay}>
+                <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" className="h-8" onClick={handleSetToday}>
+                {format(selectedDate, 'dd/MM/yyyy')}
+            </Button>
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={handleNextDay}>
+                <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+        <div>
+            <MeetingList 
+                selectedDate={selectedDate} 
+                meetingTypeFilter={meetingTypeFilter} 
+                timeOfDayFilter={timeOfDayFilter} 
+                statFilter={statFilter} 
+                onEdit={onEditMeeting} 
+                userRole={userRole} 
+                user={user} 
+            />
+        </div>
       </div>
     </div>
   );

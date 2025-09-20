@@ -7,7 +7,7 @@ import { db } from '@/lib/firebase';
 import MeetingCard from './meeting-card';
 import type { Meeting } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
-import { startOfDay, endOfDay, addDays, getHours, subDays, startOfWeek, endOfWeek, addHours, isWithinInterval } from 'date-fns';
+import { startOfDay, endOfDay, addDays, getHours, subDays, startOfWeek, endOfWeek, addHours, isWithinInterval, format } from 'date-fns';
 import type { User as FirebaseUser } from 'firebase/auth';
 
 const committeeOrder = [
@@ -18,7 +18,7 @@ const committeeOrder = [
 ];
 
 interface MeetingListProps {
-  day: 'yesterday' | 'today' | 'tomorrow';
+  selectedDate: Date;
   meetingTypeFilter: string;
   timeOfDayFilter: string;
   statFilter: 'all' | 'today' | 'this_week' | 'upcoming' | 'in_progress';
@@ -27,24 +27,15 @@ interface MeetingListProps {
   user: FirebaseUser | null;
 }
 
-export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, statFilter, onEdit, userRole, user }: MeetingListProps) {
+export default function MeetingList({ selectedDate, meetingTypeFilter, timeOfDayFilter, statFilter, onEdit, userRole, user }: MeetingListProps) {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     setIsLoading(true);
-    const today = new Date();
-    let targetDate;
-    if (day === 'tomorrow') {
-        targetDate = addDays(today, 1);
-    } else if (day === 'yesterday') {
-        targetDate = subDays(today, 1);
-    } else {
-        targetDate = today;
-    }
 
-    const startOfTargetDay = startOfDay(targetDate);
-    const endOfTargetDay = endOfDay(targetDate);
+    const startOfTargetDay = startOfDay(selectedDate);
+    const endOfTargetDay = endOfDay(selectedDate);
     
     let q = query(
       collection(db, "meetings"),
@@ -55,8 +46,8 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, s
     if (statFilter !== 'this_week') {
         q = query(q, where("startTime", ">=", startOfTargetDay), where("startTime", "<=", endOfTargetDay));
     } else {
-        const startOfThisWeek = startOfWeek(today, { weekStartsOn: 1 });
-        const endOfThisWeek = endOfWeek(today, { weekStartsOn: 1 });
+        const startOfThisWeek = startOfWeek(new Date(), { weekStartsOn: 1 });
+        const endOfThisWeek = endOfWeek(new Date(), { weekStartsOn: 1 });
         q = query(q, where("startTime", ">=", startOfThisWeek), where("startTime", "<=", endOfThisWeek));
     }
     
@@ -138,7 +129,7 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, s
     });
 
     return () => unsubscribe();
-  }, [day, meetingTypeFilter, timeOfDayFilter, statFilter]);
+  }, [selectedDate, meetingTypeFilter, timeOfDayFilter, statFilter]);
 
   if (isLoading) {
     return (
@@ -150,16 +141,7 @@ export default function MeetingList({ day, meetingTypeFilter, timeOfDayFilter, s
   }
 
   const noMeetingsMessage = () => {
-    if (day === 'today') {
-      return 'ມື້ນີ້ ບໍ່ມີວາລະປະຊຸມ';
-    }
-    if (day === 'tomorrow') {
-        return 'ມື້ອື່ນ ບໍ່ມີວາລະປະຊຸມ';
-    }
-    if (day === 'yesterday') {
-        return 'ມື້ວານນີ້ ບໍ່ມີວາລະປະຊຸມ';
-    }
-    return `No meetings scheduled.`;
+    return `ບໍ່ມີວາລະປະຊຸມໃນວັນທີ ${format(selectedDate, 'dd/MM/yyyy')}`;
   }
   
   let lastMeetingType: string | null = null;
