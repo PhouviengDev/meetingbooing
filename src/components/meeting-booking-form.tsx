@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, isBefore, startOfMinute, parse, addMinutes as addMinutesDateFns } from "date-fns";
+import { format, isBefore, startOfMinute, parse, addMinutes as addMinutesDateFns, startOfDay, endOfDay } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Users,
@@ -108,8 +108,8 @@ const createFormSchema = (meetings: Meeting[], getSuggestions: (data: any) => Pr
     message: "ບໍ່ສາມາດເລືอกເວລາທີ່ຜ່ານໄປແລ້ວ.",
     path: ["startTime"],
 }).superRefine(async (data, ctx) => {
-    // Only check for room conflicts if a room is selected
-    if (!data.room) return;
+    // Only check for room conflicts if a room is selected for an in-person meeting
+    if (!data.room || data.isOnlineMeeting && !data.room) return;
     
     const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
@@ -255,7 +255,24 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       setEmployees(employeesData);
     });
 
-    const meetingsQuery = query(collection(db, 'meetings'));
+    return () => {
+      roomsUnsub();
+      employeesUnsub();
+    }
+  }, [user]);
+  
+  useEffect(() => {
+    if (!date) return;
+
+    const dayStart = startOfDay(date);
+    const dayEnd = endOfDay(date);
+
+    const meetingsQuery = query(
+      collection(db, 'meetings'),
+      where('startTime', '>=', dayStart),
+      where('startTime', '<', dayEnd)
+    );
+
     const meetingsUnsub = onSnapshot(meetingsQuery, (snapshot) => {
       const meetingsData = snapshot.docs.map(doc => {
         const data = doc.data();
@@ -269,12 +286,9 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
       setMeetings(meetingsData);
     });
 
-    return () => {
-      roomsUnsub();
-      employeesUnsub();
-      meetingsUnsub();
-    }
-  }, [user]);
+    return () => meetingsUnsub();
+  }, [date])
+
 
   useEffect(() => {
      if (selectedDateTime) {
