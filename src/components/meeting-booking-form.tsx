@@ -84,7 +84,6 @@ const createFormSchema = (meetings: Meeting[], getSuggestions: (data: any) => Pr
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
   facilities: z.array(z.string()).optional(),
 }).refine(data => {
-    // If it is not an online meeting, a room must be selected.
     if (!data.isOnlineMeeting && !data.room) {
       return false;
     }
@@ -101,15 +100,13 @@ const createFormSchema = (meetings: Meeting[], getSuggestions: (data: any) => Pr
     path: ["endTime"],
 }).refine(data => {
     const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
-    // Create a new date object for "now" and remove seconds/milliseconds for accurate comparison
     const now = startOfMinute(new Date());
     return !isBefore(startDateTime, now);
 }, {
-    message: "ບໍ່ສາມາດເລືอกເວລາທີ່ຜ່ານໄປແລ້ວ.",
+    message: "ບໍ່ສາມາດເລືອກເວລາທີ່ຜ່ານໄປແລ້ວ.",
     path: ["startTime"],
 }).superRefine(async (data, ctx) => {
-    // Only check for room conflicts if a room is selected for an in-person meeting
-    if (!data.room || data.isOnlineMeeting && !data.room) return;
+    if (!data.room || data.isOnlineMeeting) return;
     
     const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
@@ -355,7 +352,6 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     if (values.room) {
       roomDetails = rooms.find(r => r.id === values.room);
     } else if (values.isOnlineMeeting) {
-      // For online-only meetings, we can create a dummy room object
       roomDetails = { id: 'online', name: 'Online Meeting', location: 'Online' };
     }
 
@@ -380,7 +376,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                 location: roomDetails.location
             },
             attendees: mapEmailsToPeople(values.attendees),
-            presenter: mapEmailsToPeople(values.presenters)[0],
+            presenter: mapEmailsToPeople(values.presenters),
             coordinator: mapEmailsToPeople(values.coordinators)[0],
             facilities: values.facilities,
             isOnlineMeeting: values.isOnlineMeeting,

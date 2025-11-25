@@ -83,7 +83,6 @@ const createFormSchema = () => z.object({
   attendees: z.array(z.string()).min(1, { message: "At least one attendee is required." }),
   facilities: z.array(z.string()).optional(),
 }).refine(data => {
-    // If it is not an online meeting, a room must be selected.
     if (!data.isOnlineMeeting && !data.room) {
       return false;
     }
@@ -256,7 +255,6 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     if (values.room) {
       roomDetails = rooms.find(r => r.id === values.room);
     } else if (values.isOnlineMeeting) {
-      // For online-only meetings, we can create a dummy room object
       roomDetails = { id: 'online', name: 'Online Meeting', location: 'Online' };
     }
     
@@ -282,7 +280,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                 location: roomDetails.location
             },
             attendees: mapEmailsToPeople(values.attendees),
-            presenter: mapEmailsToPeople(values.presenters)[0],
+            presenter: mapEmailsToPeople(values.presenters),
             coordinator: mapEmailsToPeople(values.coordinators)[0],
             facilities: values.facilities,
             isOnlineMeeting: values.isOnlineMeeting,
