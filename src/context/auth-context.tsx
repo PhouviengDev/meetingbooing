@@ -75,6 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       if (authError.code === "auth/popup-closed-by-user" || authError.code === "auth/cancelled-popup-request") {
         // User cancelled the sign-in, so we don't show an error.
+        return;
       } else if (authError.code === 'auth/unauthorized-domain') {
         toast({
           variant: "destructive",
