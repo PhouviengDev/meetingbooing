@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours, subDays } from 'date-fns';
+import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours, subDays, isToday } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import type { Meeting } from '@/lib/types';
@@ -103,21 +103,20 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const [statFilter, setStatFilter] = useState<StatFilterType>('all');
 
   useEffect(() => {
-    // We query for all meetings starting from the beginning of this week.
-    // This is a balance to avoid fetching the entire collection while still getting enough data.
-    const today = new Date();
-    const startOfThisWeek = startOfWeek(today, { weekStartsOn: 1 });
+    // We query for all meetings starting from the beginning of the selected week.
+    const startOfSelectedWeek = startOfWeek(selectedDate, { weekStartsOn: 1 });
+    const endOfSelectedWeek = endOfWeek(selectedDate, { weekStartsOn: 1 });
 
     const meetingsQuery = query(
       collection(db, "meetings"),
-      where("startTime", ">=", Timestamp.fromDate(startOfThisWeek))
+      where("startTime", ">=", Timestamp.fromDate(startOfSelectedWeek)),
+      where("startTime", "<=", Timestamp.fromDate(endOfSelectedWeek))
     );
 
     const unsubscribe = onSnapshot(meetingsQuery, (querySnapshot) => {
       const now = new Date();
-      const startOfToday = startOfDay(now);
-      const endOfToday = endOfDay(now);
-      const endOfThisWeek = endOfWeek(now, { weekStartsOn: 1 });
+      const startOfSelectedDay = startOfDay(selectedDate);
+      const endOfSelectedDay = endOfDay(selectedDate);
       const oneHourFromNow = addHours(now, 1);
 
       let weeklyCount = 0;
@@ -140,24 +139,27 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
         const startTime = meeting.startTime;
         const endTime = meeting.endTime;
         
-        // This week: startTime is between the start and end of the current week.
-        if (isWithinInterval(startTime, { start: startOfThisWeek, end: endOfThisWeek })) {
+        // This week: startTime is between the start and end of the selected week.
+        if (isWithinInterval(startTime, { start: startOfSelectedWeek, end: endOfSelectedWeek })) {
           weeklyCount++;
         }
         
-        // Today: startTime is between the start and end of today.
-        if (isWithinInterval(startTime, { start: startOfToday, end: endOfToday })) {
+        // Today: startTime is between the start and end of selected day.
+        if (isWithinInterval(startTime, { start: startOfSelectedDay, end: endOfSelectedDay })) {
           dailyCount++;
         }
         
-        // In Progress: The current time is between the meeting's start and end time.
-        if (isWithinInterval(now, { start: startTime, end: endTime })) {
-          inProgressCount++;
-        }
-        
-        // Upcoming: startTime is between now and one hour from now.
-        if (isWithinInterval(startTime, { start: now, end: oneHourFromNow })) {
-          upcomingCount++;
+        // In Progress & Upcoming are only relevant for the current day
+        if(isToday(selectedDate)) {
+            // In Progress: The current time is between the meeting's start and end time.
+            if (isWithinInterval(now, { start: startTime, end: endTime })) {
+              inProgressCount++;
+            }
+            
+            // Upcoming: startTime is between now and one hour from now.
+            if (isWithinInterval(startTime, { start: now, end: oneHourFromNow })) {
+              upcomingCount++;
+            }
         }
       });
 
@@ -168,7 +170,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [selectedDate]);
 
   const handleStatFilterClick = (filter: StatFilterType) => {
     setStatFilter(currentFilter => {
@@ -192,11 +194,13 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     setSelectedDate(new Date());
   }
 
+  const statCardTitle = isToday(selectedDate) ? "ກອງປະຊຸມມື້ນີ້" : `ປະຊຸມວັນທີ ${format(selectedDate, 'dd/MM')}`;
+  
   return (
     <div className="grid grid-cols-1 gap-1 lg:grid-cols-3">
       <div className="col-span-1 grid grid-cols-1 gap-1 sm:grid-cols-2 lg:col-span-3">
         <StatCard
-          title="ກອງປະຊຸມມື້ນີ້"
+          title={statCardTitle}
           value={todaysMeetingsCount}
           icon={<CalendarCheck2 className="text-white" />}
           gradient="linear-gradient(to right, #4f46e5, #7c3aed)"
