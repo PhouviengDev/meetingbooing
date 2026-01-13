@@ -57,7 +57,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { cn, isIOS } from "@/lib/utils";
-import type { Room, Employee, Meeting } from '@/lib/types';
+import type { Room, Employee, Meeting, Person } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
 import { ScrollArea } from './ui/scroll-area';
 import { useAuth } from '@/context/auth-context';
@@ -103,7 +103,7 @@ const createFormSchema = (meetings: Meeting[], getSuggestions: (data: any) => Pr
     const now = startOfMinute(new Date());
     return !isBefore(startDateTime, now);
 }, {
-    message: "ບໍ່ສາມາດເລືອກເວລາທີ່ຜ່ານໄປແລ້ວ.",
+    message: "ບໍ່ສາມາດເລືอกເວລາທີ່ຜ່ານໄປແລ້ວ.",
     path: ["startTime"],
 }).superRefine(async (data, ctx) => {
     if (!data.room || data.isOnlineMeeting) return;
@@ -1029,5 +1029,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
+
+    
 
     
