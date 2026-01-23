@@ -231,7 +231,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontStyle: 'bold',
                     fontSize: 12,
                 },
-                didDrawPage: (data) => {
+                didDrawPage: async (data) => {
                     if (data.pageNumber > 1) {
                         await addHeader(doc, meetingDate);
                     }
