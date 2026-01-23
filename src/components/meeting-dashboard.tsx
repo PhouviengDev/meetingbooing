@@ -189,7 +189,6 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
         collection(db, "meetings"),
         where("startTime", ">=", Timestamp.fromDate(start)),
         where("startTime", "<=", Timestamp.fromDate(end)),
-        where("status", "==", "scheduled"),
         orderBy("startTime", "asc")
       );
 
@@ -197,12 +196,14 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
       const meetingsForPdf: Meeting[] = [];
       querySnapshot.forEach((doc) => {
           const data = doc.data();
-          meetingsForPdf.push({
-              id: doc.id,
-              ...data,
-              startTime: data.startTime.toDate().toISOString(),
-              endTime: data.endTime.toDate().toISOString(),
-          } as Meeting);
+          if (data.status === 'scheduled') {
+            meetingsForPdf.push({
+                id: doc.id,
+                ...data,
+                startTime: data.startTime.toDate().toISOString(),
+                endTime: data.endTime.toDate().toISOString(),
+            } as Meeting);
+          }
       });
 
       if (meetingsForPdf.length === 0) {
