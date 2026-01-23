@@ -2,7 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
-import { phetsarathOTBase64 } from '../fonts/phetsarath-ot';
+import { phetsarathOTBase64 } from '@/lib/fonts/phetsarath-ot';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
