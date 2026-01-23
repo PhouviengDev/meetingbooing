@@ -2,7 +2,6 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
-import { notoSansLaoBase64 } from '@/lib/fonts/phetsarath-ot';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -125,32 +124,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }) as jsPDFWithAutoTable;
 
     // Use a standard, built-in font to ensure readability and prevent errors.
-    // Lao characters will not display correctly with this font.
-    // To enable Lao characters, a jsPDF-compatible font must be provided
-    // in 'src/lib/fonts/phetsarath-ot.ts' and the font loading logic below must be re-enabled.
-    let fontName = 'Helvetica';
-
-    /*
-    // --- To enable a custom Lao font ---
-    // 1. Ensure `notoSansLaoBase64` in `src/lib/fonts/phetsarath-ot.ts` contains a valid, jsPDF-compatible, Base64-encoded TTF font.
-    // 2. Uncomment the following try-catch block and the import statement at the top of the file.
-
-    try {
-      if (notoSansLaoBase64) {
-        // jsPDF expects the raw Base64 string without the data URI prefix.
-        const base64String = notoSansLaoBase64.split(',')[1] || notoSansLaoBase64;
-        
-        doc.addFileToVFS('NotoSansLao-Regular.ttf', base64String);
-        doc.addFont('NotoSansLao-Regular.ttf', 'NotoSansLao', 'normal');
-        
-        // If adding the font was successful, set it as the font to use
-        fontName = 'NotoSansLao';
-      }
-    } catch (e) {
-        console.error("Error loading custom Lao font for PDF. Falling back to default.", e);
-        fontName = 'Helvetica'; // Fallback
-    }
-    */
+    // Lao characters will not display correctly with this font, but it prevents crashing.
+    const fontName = 'Helvetica';
     
     doc.setFont(fontName);
     
