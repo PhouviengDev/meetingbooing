@@ -36,14 +36,14 @@ function StatCard({
   title,
   value,
   icon,
-  gradient,
+  color,
   onClick,
   isActive,
 }: {
   title: string;
   value: number;
   icon: React.ReactNode;
-  gradient: string;
+  color: string;
   onClick: () => void;
   isActive: boolean;
 }) {
@@ -59,11 +59,11 @@ function StatCard({
         <Card className="p-2 flex items-center shadow-soft bg-card w-full h-[80%]">
           <div className="flex-1">
             <p className="text-xs font-medium text-muted-foreground">{title}</p>
-            <p className="text-base font-bold">{value}</p>
+            <p className="text-base font-bold" style={{ color }}>{value}</p>
           </div>
           <div
             className="flex h-6 w-6 items-center justify-center rounded-md text-white [&_svg]:w-4 [&_svg]:h-4"
-            style={{ background: gradient }}
+            style={{ background: color }}
           >
             {icon}
           </div>
@@ -202,32 +202,32 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
         <StatCard
           title={statCardTitle}
           value={todaysMeetingsCount}
-          icon={<CalendarCheck2 className="text-white" />}
-          gradient="linear-gradient(to right, #4f46e5, #7c3aed)"
+          icon={<CalendarCheck2 />}
+          color="#4f46e5"
           onClick={() => handleStatFilterClick('today')}
           isActive={statFilter === 'today'}
         />
         <StatCard
           title="ກອງປະຊຸມອາທິດນີ້"
           value={thisWeekMeetingsCount}
-          icon={<CalendarClock className="text-white" />}
-          gradient="linear-gradient(to right, #d946ef, #ec4899)"
+          icon={<CalendarClock />}
+          color="#d946ef"
           onClick={() => handleStatFilterClick('this_week')}
           isActive={statFilter === 'this_week'}
         />
         <StatCard
           title="ກອງປະຊຸມໃນອີກ 1 ຊົ່ວໂມງຖັດໄປ"
           value={upcomingMeetingsCount}
-          icon={<AlarmClock className="text-white" />}
-          gradient="linear-gradient(to right, #22c55e, #14b8a6)"
+          icon={<AlarmClock />}
+          color="#22c55e"
           onClick={() => handleStatFilterClick('upcoming')}
           isActive={statFilter === 'upcoming'}
         />
         <StatCard
           title="ກຳລັງປະຊຸມ"
           value={inProgressMeetingsCount}
-          icon={<User className="text-white" />}
-          gradient="linear-gradient(to right, #f97316, #f59e0b)"
+          icon={<User />}
+          color="#f97316"
           onClick={() => handleStatFilterClick('in_progress')}
           isActive={statFilter === 'in_progress'}
         />
