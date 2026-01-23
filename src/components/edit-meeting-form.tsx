@@ -101,7 +101,7 @@ const createFormSchema = () => z.object({
     const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     return !isBefore(startDateTime, new Date());
 }, {
-    message: "ບໍ່ສາມາດເລືอกເວລາທີ່ຜ່ານໄປແລ້ວ.",
+    message: "ບໍ່ສາມາດເລືອກເວລາທີ່ຜ່ານໄປແລ້ວ.",
     path: ["startTime"],
 }).refine(data => {
   if (data.isOnlineMeeting && (!data.joinUrl || !z.string().url().safeParse(data.joinUrl).success)) {
@@ -281,7 +281,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             },
             attendees: mapEmailsToPeople(values.attendees),
             presenter: mapEmailsToPeople(values.presenters),
-            coordinator: mapEmailsToPeople(values.coordinators)[0],
+            coordinator: mapEmailsToPeople(values.coordinators),
             facilities: values.facilities,
             isOnlineMeeting: values.isOnlineMeeting,
             joinUrl: values.joinUrl || '',
@@ -785,14 +785,14 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                                     <CommandGroup heading="Suggestions">
                                       {suggestedCoordinators.map((employee) => (
                                         <CommandItem
-                                          key={`suggested-coordinator-${employee.id}`}
-                                          value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => handleSelect("coordinators", employee.email)}
+                                            key={`suggested-coordinator-${employee.id}`}
+                                            value={`${employee.name} ${employee.email}`}
+                                            onSelect={() => handleSelect("coordinators", employee.email)}
                                         >
-                                          <Checkbox className="mr-2" checked={false} />
-                                          <span>{employee.name}</span>
+                                            <Checkbox className="mr-2" checked={false} />
+                                            <span>{employee.name}</span>
                                         </CommandItem>
-                                      ))}
+                                    ))}
                                     </CommandGroup>
                                   )}
                                   

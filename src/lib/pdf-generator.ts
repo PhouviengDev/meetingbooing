@@ -59,7 +59,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date) => {
     
     // Line separator
     doc.setDrawColor(0, 0, 0);
-    doc.line(14, 25, pageWidth - 14, 25);
+    doc.line(14, 25, pageWidth - 28, 25);
 
 
     doc.setFontSize(14);
@@ -117,6 +117,19 @@ const getNames = (people: Person | Person[] | undefined): string => {
     }
     if (typeof people === 'object' && 'name' in people) {
         return (people as Person).name;
+    }
+    return '';
+};
+
+const getCoordinatorNames = (coordinator: Person | Person[] | undefined): string => {
+    if (!coordinator) {
+        return '';
+    }
+    if (Array.isArray(coordinator)) {
+        return coordinator.map(p => p.name).join(',\n');
+    }
+    if (typeof coordinator === 'object' && 'name' in coordinator) {
+        return (coordinator as Person).name;
     }
     return '';
 };
@@ -184,7 +197,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 }
 
                 const presenterNames = getNames(meeting.presenter);
-                const coordinatorNames = getNames(meeting.coordinator);
+                const coordinatorNames = getCoordinatorNames(meeting.coordinator);
                 
                 return [
                     index + 1,
@@ -258,4 +271,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     addFooter(doc);
     
-    doc.save(`meetings-${
+    doc.save(`meetings-${format(meetingDate, 'yyyy-MM-dd')}.pdf`);
+}
+    

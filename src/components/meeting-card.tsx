@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import type { Meeting, Person } from '@/lib/types';
@@ -105,15 +104,18 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
     ? romanceNumerals[meeting.rank]
     : null;
 
-  const getNames = (people: Person[] | Person) => {
+  const getNames = (people: Person[] | Person | undefined): string => {
+    if (!people) {
+      return '';
+    }
     if (Array.isArray(people)) {
       const uniquePeople = people.filter((person, index, self) =>
         index === self.findIndex((p) => p.email === person.email)
       );
       return uniquePeople.map(p => p.name).join(', ');
     }
-    if (people && typeof people === 'object' && people.name) {
-      return people.name;
+    if (typeof people === 'object' && 'name' in people) {
+      return (people as Person).name;
     }
     return '';
   };
@@ -322,3 +324,5 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
 
   );
 }
+
+    

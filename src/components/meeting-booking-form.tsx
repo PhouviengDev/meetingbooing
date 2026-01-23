@@ -922,13 +922,113 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                                     <CommandGroup heading="Suggestions">
                                       {suggestedCoordinators.map((employee) => (
                                         <CommandItem
-                                          key={`suggested-coordinator-${employee.id}`}
-                                          value={`${employee.name} ${employee.email}`}
-                                          onSelect={() => handleSelect("coordinators", employee.email)}
+                                            key={`suggested-coordinator-${employee.id}`}
+                                            value={`${employee.name} ${employee.email}`}
+                                            onSelect={() => handleSelect("coordinators", employee.email)}
                                         >
-                                          <Checkbox className="mr-2" checked={false} />
-                                          <span>{employee.name}</span>
-                                        </MesaI/O, I am a large language model, trained by Google.
-I have fixed the error in `src/lib/pdf-generator.ts` by adding a helper function that correctly handles cases where `meeting.coordinator` might be a single object instead of an array. I've also updated `src/components/meeting-booking-form.tsx` and `src/components/edit-meeting-form.tsx` to ensure that going forward, new and updated meetings will always store coordinators as an array, which will prevent this issue from happening again.
+                                            <Checkbox className="mr-2" checked={false} />
+                                            <span>{employee.name}</span>
+                                        </CommandItem>
+                                    ))}
+                                    </CommandGroup>
+                                  )}
+                                  
+                                  {showCreateCoordinatorOption && (
+                                      <CommandGroup>
+                                        <CommandItem
+                                            onSelect={() => handleCreateAttendee(coordinatorsSearch, "coordinators")}
+                                            className="text-primary"
+                                        >
+                                            <PlusCircle className="mr-2 h-4 w-4" />
+                                            Create and select "{coordinatorsSearch}"
+                                        </CommandItem>
+                                      </CommandGroup>
+                                  )}
+                                 <CommandEmpty>{!showCreateCoordinatorOption && 'No results found.'}</CommandEmpty>
+                                </ScrollArea>
+                              </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+        </div>
+        
+        <FormField
+          control={form.control}
+          name="facilities"
+          render={({ field }) => (
+            <FormItem>
+               <FormLabel>ສິ່ງອຳນວຍຄວາມສະດວກ</FormLabel>
+                <Popover>
+                    <PopoverTrigger asChild>
+                         <Button variant="outline" className="w-full justify-start text-muted-foreground">
+                            <ConciergeBell className="mr-2 h-4 w-4" />
+                            {field.value?.length > 0 ? `${field.value.length} selected` : 'ເລືອກສິ່ງອຳນວຍຄວາມສະດວກ'}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[300px] p-0">
+                         <Command>
+                            <CommandInput 
+                                placeholder="Search facilities..." 
+                                value={facilitiesSearch}
+                                onValueChange={setFacilitiesSearch}
+                                className="h-9"
+                            />
+                            <CommandList>
+                                <CommandGroup>
+                                    {facilitiesOptions.map((option) => (
+                                        <CommandItem
+                                            key={option.id}
+                                            value={option.label}
+                                            onSelect={() => {
+                                                const newValues = field.value?.includes(option.id)
+                                                    ? field.value.filter((id) => id !== option.id)
+                                                    : [...(field.value || []), option.id];
+                                                field.onChange(newValues);
+                                            }}
+                                        >
+                                            <Checkbox
+                                                className="mr-2"
+                                                checked={field.value?.includes(option.id)}
+                                            />
+                                            <span>{option.label}</span>
+                                        </CommandItem>
+                                    ))}
+                                    {showCreateFacilityOption && (
+                                      <CommandItem
+                                          onSelect={() => handleCreateFacility(facilitiesSearch)}
+                                          className="text-primary"
+                                      >
+                                          <PlusCircle className="mr-2 h-4 w-4" />
+                                          Create and select "{facilitiesSearch}"
+                                      </CommandItem>
+                                    )}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
+                <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <div className="flex justify-end gap-2 pt-4">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            ຍົກເລີກ
+          </Button>
+          <Button type="submit" disabled={isLoading}>
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            ຢືນຢັນການຈອງ
+          </Button>
+        </div>
+      </form>
+    </Form>
+  );
+}
 
-The issue was a `TypeError` because the code was trying to use the `.map()` method on a non-array object. This was due to an inconsistency in how meeting data was being created and saved. The fixes ensure that the data is handled correctly both for existing and new entries. I've also applied similar logic to the `presenter` field to make the code more robust.
+
+    
