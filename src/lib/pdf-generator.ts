@@ -2,7 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
-import { phetsarathOTBase64 } from '@/lib/fonts/phetsarath-ot';
+import { notoSansLaoBase64 } from '@/lib/fonts/phetsarath-ot';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -72,11 +72,10 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້', 14, 60);
 };
 
-const addFooter = (doc: jsPDFWithAutoTable) => {
+const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
     const pageCount = doc.getNumberOfPages();
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
-    const fontName = doc.getFont().fontName;
     
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
@@ -85,7 +84,7 @@ const addFooter = (doc: jsPDFWithAutoTable) => {
         
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
-        doc.setFont(fontName);
+        doc.setFont(fontName, 'normal');
         
         const footerText = [
             'ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ',
@@ -127,15 +126,15 @@ export const generatePdf = async (meetings: Meeting[]) => {
 
     let fontName = 'Helvetica'; // Default font
     try {
-      if (phetsarathOTBase64) {
+      if (notoSansLaoBase64) {
         // jsPDF expects the raw Base64 string without the data URI prefix.
-        const base64String = phetsarathOTBase64.split(',')[1] || phetsarathOTBase64;
-        doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
-        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
-        fontName = 'Phetsarath-OT';
+        const base64String = notoSansLaoBase64.split(',')[1] || notoSansLaoBase64;
+        doc.addFileToVFS('NotoSansLao-Regular.ttf', base64String);
+        doc.addFont('NotoSansLao-Regular.ttf', 'NotoSansLao', 'normal');
+        fontName = 'NotoSansLao';
       }
     } catch (e) {
-        console.error("Error loading custom Lao font for PDF. This is often due to an incompatible font file.", e);
+        console.error("Error loading custom Noto Sans Lao font for PDF. This is often due to an incompatible or missing font file.", e);
         console.warn("Falling back to default font. Lao text will not be rendered correctly.");
         fontName = 'Helvetica';
     }
@@ -259,7 +258,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         }
     }
     
-    addFooter(doc);
+    addFooter(doc, fontName);
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 }
