@@ -182,7 +182,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
            )}
            {showManageButtons && (
             <>
-              <Button variant="ghost" size="icon" className="text-muted-foreground h-6 w-6" onClick={() => onEdit(meeting)}>
+              <Button variant="ghost" size="icon" className="text-primary h-6 w-6" onClick={() => onEdit(meeting)}>
                   <Edit className="w-4 h-4"/>
               </Button>
               <AlertDialog>
@@ -229,34 +229,34 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                 <div className="flex items-center justify-between text-sm text-muted-foreground">
                   <div className="flex items-center gap-4 flex-wrap">
                     <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
+                        <Clock className="h-4 w-4 text-primary" />
                         <span>{meetingTime}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
+                        <MapPin className="h-4 w-4 text-primary" />
                         <span>{meeting.room.name} ({meeting.room.location})</span>
                         {meeting.isOnlineMeeting && <Video className="h-4 w-4 text-blue-500" />}
                     </div>
                     <div className="flex items-center gap-2">
-                        <Mic className="h-4 w-4" />
+                        <Mic className="h-4 w-4 text-primary" />
                         <span>{presenterNames}</span>
                     </div>
                      <div className="flex items-center gap-2">
-                        <UserCog className="h-4 w-4" />
+                        <UserCog className="h-4 w-4 text-primary" />
                         <span>{coordinatorNames}</span>
                     </div>
                      {meeting.facilities && meeting.facilities.length > 0 && (
                         <div className="flex items-center gap-2">
                             {meeting.facilities.map(facility => {
                                 const Icon = facilityIcons[facility];
-                                return Icon ? <Icon key={facility} className="h-4 w-4" /> : null;
+                                return Icon ? <Icon key={facility} className="h-4 w-4 text-primary" /> : null;
                             })}
                         </div>
                     )}
                   </div>
                 </div>
                  <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                     <Users className="h-4 w-4 flex-shrink-0 mt-1" />
+                     <Users className="h-4 w-4 flex-shrink-0 mt-1 text-primary" />
                      <Popover>
                         <PopoverTrigger asChild>
                             <div className="flex flex-wrap gap-1 cursor-pointer">
