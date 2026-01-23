@@ -19,8 +19,10 @@ import {
   CalendarX,
   ChevronLeft,
   ChevronRight,
+  Download,
+  Loader2,
 } from 'lucide-react';
-import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, Timestamp, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours, subDays, isToday } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
@@ -29,6 +31,8 @@ import type { Meeting } from '@/lib/types';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
+import { generatePdf } from '@/lib/pdf-generator';
+import { useToast } from '@/hooks/use-toast';
 
 type StatFilterType = 'today' | 'this_week' | 'upcoming' | 'in_progress' | 'all';
 
@@ -56,17 +60,17 @@ function StatCard({
             isActive && "ring-2 ring-primary ring-offset-2 rounded-lg"
         )}
      >
-        <Card className="p-2 flex items-center shadow-soft bg-card w-full h-[80%]">
-          <div className="flex-1">
-            <p className="text-xs font-medium" style={{ color }}>{title}</p>
-            <p className="text-base font-bold" style={{ color }}>{value}</p>
+        <Card className="p-4 flex flex-col justify-between shadow-soft bg-card w-full h-full">
+          <div className="flex justify-between items-start">
+            <div className="text-2xl font-bold" style={{ color }}>{value}</div>
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-white"
+              style={{ background: color }}
+            >
+              {icon}
+            </div>
           </div>
-          <div
-            className="flex h-6 w-6 items-center justify-center rounded-md text-white [&_svg]:w-4 [&_svg]:h-4"
-            style={{ background: color }}
-          >
-            {icon}
-          </div>
+          <p className="text-sm font-medium" style={{ color: color }}>{title}</p>
         </Card>
     </Button>
   );
@@ -101,6 +105,9 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const [timeOfDayFilter, setTimeOfDayFilter] = useState('all');
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [statFilter, setStatFilter] = useState<StatFilterType>('all');
+  const [isDownloading, setIsDownloading] = useState(false);
+  const { toast } = useToast();
+
 
   useEffect(() => {
     // We query for all meetings starting from the beginning of the selected week.
@@ -172,6 +179,78 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     return () => unsubscribe();
   }, [selectedDate]);
 
+  const handleDownloadPdf = async () => {
+    setIsDownloading(true);
+    try {
+      const start = startOfDay(selectedDate);
+      const end = endOfDay(selectedDate);
+
+      const q = query(
+        collection(db, "meetings"),
+        where("startTime", ">=", Timestamp.fromDate(start)),
+        where("startTime", "<=", Timestamp.fromDate(end)),
+        where("status", "==", "scheduled"),
+        orderBy("startTime", "asc")
+      );
+
+      const querySnapshot = await getDocs(q);
+      const meetingsForPdf: Meeting[] = [];
+      querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          meetingsForPdf.push({
+              id: doc.id,
+              ...data,
+              startTime: data.startTime.toDate().toISOString(),
+              endTime: data.endTime.toDate().toISOString(),
+          } as Meeting);
+      });
+
+      if (meetingsForPdf.length === 0) {
+          toast({
+              variant: "default",
+              title: "No Meetings",
+              description: "There are no meetings scheduled for the selected date to generate a PDF.",
+          });
+          setIsDownloading(false);
+          return;
+      }
+      
+      const committeeOrder = [
+        "Chairman Committee",
+        "Vice Chairman Committee",
+        "Director Committee",
+        "Department and Section Committee"
+      ];
+      
+      meetingsForPdf.sort((a, b) => {
+        const aRank = committeeOrder.indexOf(a.title);
+        const bRank = committeeOrder.indexOf(b.title);
+
+        if (aRank !== bRank) {
+          const finalARank = aRank === -1 ? committeeOrder.length : aRank;
+          const finalBRank = bRank === -1 ? committeeOrder.length : bRank;
+          return finalARank - finalBRank;
+        }
+
+        const aTime = new Date(a.startTime).getTime();
+        const bTime = new Date(b.startTime).getTime();
+        return aTime - bTime;
+      });
+
+      await generatePdf(meetingsForPdf);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      toast({
+        variant: "destructive",
+        title: "PDF Generation Failed",
+        description: "There was an error while generating the PDF. Please try again.",
+      });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+
   const handleStatFilterClick = (filter: StatFilterType) => {
     setStatFilter(currentFilter => {
         const newFilter = currentFilter === filter ? 'all' : filter;
@@ -198,7 +277,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   
   return (
     <div className="grid grid-cols-1 gap-1 lg:grid-cols-3">
-      <div className="col-span-1 grid grid-cols-1 gap-1 sm:grid-cols-2 lg:col-span-3">
+      <div className="col-span-1 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
         <StatCard
           title={statCardTitle}
           value={todaysMeetingsCount}
@@ -235,9 +314,19 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
 
       <div className="lg:col-span-3">
         <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-4">
-            <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
-                ລາຍການວາລະກອງປະຊຸມ
-            </h2>
+            <div className='flex items-center gap-2'>
+              <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
+                  ລາຍການວາລະກອງປະຊຸມ
+              </h2>
+               <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading}>
+                  {isDownloading ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                      <Download className="mr-2 h-4 w-4" />
+                  )}
+                  ດາວໂຫຼດ PDF
+              </Button>
+            </div>
             <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[400px]">
                 <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
                     <SelectTrigger>

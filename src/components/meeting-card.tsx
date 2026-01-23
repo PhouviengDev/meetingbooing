@@ -18,6 +18,7 @@ import {
   Video,
   Trash2,
   FileText,
+  Download,
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { Button } from './ui/button';
@@ -42,6 +43,7 @@ import {
 import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { generatePdf } from '@/lib/pdf-generator';
 
 
 interface MeetingCardProps {
@@ -136,6 +138,19 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
     }
   };
 
+  const handleDownloadPdf = async () => {
+    try {
+      await generatePdf([meeting]);
+    } catch (error) {
+      console.error("Failed to generate PDF", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to generate PDF.",
+      });
+    }
+  };
+
   const canManageMeeting = () => {
     if (!user) return false;
     
@@ -185,6 +200,9 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
             <>
               <Button variant="ghost" size="icon" className="text-primary h-6 w-6" onClick={() => onEdit(meeting)}>
                   <Edit className="w-4 h-4"/>
+              </Button>
+              <Button variant="ghost" size="icon" className="text-primary h-6 w-6" onClick={handleDownloadPdf}>
+                  <Download className="w-4 h-4"/>
               </Button>
               <AlertDialog>
                 <AlertDialogTrigger asChild>

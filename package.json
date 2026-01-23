@@ -44,6 +44,8 @@
     "embla-carousel-react": "^8.6.0",
     "firebase": "^11.9.1",
     "genkit": "1.27.0",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2",
     "lucide-react": "^0.475.0",
     "next": "^15.0.0",
     "react": "npm:react@rc",
@@ -59,6 +61,7 @@
   },
   "devDependencies": {
     "@opentelemetry/api": "^1.9.0",
+    "@types/jspdf": "^2.0.0",
     "@types/node": "^20",
     "@types/react": "npm:types-react@rc",
     "@types/react-dom": "npm:types-react-dom@rc",
