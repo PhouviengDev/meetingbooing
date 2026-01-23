@@ -2,6 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
+import { phetsarathOTBase64 } from '../fonts/phetsarath-ot';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -38,10 +39,8 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 };
 
 
-const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date) => {
+const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
-    // Using a standard font to ensure readability.
-    const fontName = 'Helvetica';
 
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
@@ -77,6 +76,7 @@ const addFooter = (doc: jsPDFWithAutoTable) => {
     const pageCount = doc.getNumberOfPages();
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
+    const fontName = doc.getFont().fontName;
     
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
@@ -85,6 +85,7 @@ const addFooter = (doc: jsPDFWithAutoTable) => {
         
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
+        doc.setFont(fontName);
         
         const footerText = [
             'ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ',
@@ -124,9 +125,21 @@ export const generatePdf = async (meetings: Meeting[]) => {
         format: 'a4'
     }) as jsPDFWithAutoTable;
 
-    // Use a standard font to ensure readability of non-Lao text.
-    // Lao characters will not render correctly until a compatible font is provided and loaded here.
-    const fontName = 'Helvetica';
+    let fontName = 'Helvetica'; // Default font
+    try {
+      if (phetsarathOTBase64) {
+        // jsPDF expects the raw Base64 string without the data URI prefix.
+        const base64String = phetsarathOTBase64.split(',')[1] || phetsarathOTBase64;
+        doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
+        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
+        fontName = 'Phetsarath-OT';
+      }
+    } catch (e) {
+        console.error("Error loading custom Lao font for PDF. This is often due to an incompatible font file.", e);
+        console.warn("Falling back to default font. Lao text will not be rendered correctly.");
+        fontName = 'Helvetica';
+    }
+
     doc.setFont(fontName);
     
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
@@ -149,7 +162,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
 
     let startY = 70;
 
-    await addHeader(doc, meetingDate);
+    await addHeader(doc, meetingDate, fontName);
 
     let groupIndex = 0;
     for (const type of meetingTypesOrder) {
@@ -197,7 +210,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
                 didDrawPage: async (data) => {
                     if (data.pageNumber > 1) {
-                        await addHeader(doc, meetingDate);
+                        await addHeader(doc, meetingDate, fontName);
                     }
                 }
             });
@@ -222,6 +235,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     textColor: 0,
                     fontStyle: 'bold',
                     halign: 'center',
+                    font: fontName,
                 },
                 columnStyles: {
                     0: { halign: 'center', cellWidth: 10 },
@@ -235,7 +249,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
                 didDrawPage: async (data) => {
                     if (data.pageNumber > 1) {
-                       await addHeader(doc, meetingDate);
+                       await addHeader(doc, meetingDate, fontName);
                     }
                 },
             });
