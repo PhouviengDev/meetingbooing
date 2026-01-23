@@ -2,7 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import { phetsarathOTBase64 } from '@/lib/fonts/phetsarath-ot';
-import type { Meeting } from './types';
+import type { Meeting, Person } from './types';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -108,6 +108,19 @@ const addFooter = (doc: jsPDFWithAutoTable) => {
 
 const romanNumerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
+const getNames = (people: Person | Person[] | undefined): string => {
+    if (!people) {
+        return '';
+    }
+    if (Array.isArray(people)) {
+        return people.map(p => p.name).join(',\n');
+    }
+    if (typeof people === 'object' && 'name' in people) {
+        return (people as Person).name;
+    }
+    return '';
+};
+
 export const generatePdf = async (meetings: Meeting[]) => {
     const doc = new jsPDF({
         orientation: 'p',
@@ -155,7 +168,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
             const meetingsForType = groupedMeetings[type];
 
             const tableData = meetingsForType.map((meeting, index) => {
-                const attendees = meeting.attendees.map((a, i) => `${i + 1}. ${a.name}`).join('\n');
+                const attendees = Array.isArray(meeting.attendees) ? meeting.attendees.map((a, i) => `${i + 1}. ${a.name}`).join('\n') : '';
                 const durationInMinutes = differenceInMinutes(new Date(meeting.endTime), new Date(meeting.startTime));
                 let durationText = '';
                 const hours = Math.floor(durationInMinutes / 60);
@@ -169,6 +182,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 } else {
                     durationText = `${minutes} ນາທີ`;
                 }
+
+                const presenterNames = getNames(meeting.presenter);
+                const coordinatorNames = getNames(meeting.coordinator);
                 
                 return [
                     index + 1,
@@ -176,9 +192,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     durationText,
                     meeting.description || '',
                     attendees,
-                    meeting.presenter.map(p => p.name).join(',\n'),
+                    presenterNames,
                     meeting.isOnlineMeeting ? 'Microsoft Teams' : `${meeting.room.name}`,
-                    meeting.coordinator.map(c => c.name).join(',\n'),
+                    coordinatorNames,
                 ];
             });
             
@@ -242,5 +258,4 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     addFooter(doc);
     
-    doc.save(`meetings-${format(meetingDate, 'yyyy-MM-dd')}.pdf`);
-};
+    doc.save(`meetings-${
