@@ -1,7 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
-import { phetsarathOTBase64 } from '@/lib/fonts/phetsarath-ot';
 import type { Meeting, Person } from './types';
 
 // Extend jsPDF with autoTable
@@ -22,7 +21,6 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
     try {
         const response = await fetch(url);
         if (!response.ok) {
-            // If the fetch fails, we can't do much, but we won't block the PDF generation.
             console.error(`Failed to fetch image: ${response.statusText}`);
             return null;
         }
@@ -42,7 +40,8 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date) => {
     const pageWidth = doc.internal.pageSize.getWidth();
-    const fontName = 'Helvetica'; // Use a standard font
+    // Using a standard font to ensure readability.
+    const fontName = 'Helvetica';
 
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
@@ -58,10 +57,8 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date) => {
     doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth / 2, 15, { align: 'center' });
     doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
     
-    // Line separator
     doc.setDrawColor(0, 0, 0);
     doc.line(14, 25, pageWidth - 28, 25);
-
 
     doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
@@ -74,7 +71,6 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date) => {
 
     doc.setFontSize(10);
     doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້', 14, 60);
-
 };
 
 const addFooter = (doc: jsPDFWithAutoTable) => {
@@ -84,7 +80,7 @@ const addFooter = (doc: jsPDFWithAutoTable) => {
     
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
-        doc.setFillColor(37, 99, 235); // A blue color
+        doc.setFillColor(37, 99, 235);
         doc.rect(14, pageHeight - 25, pageWidth - 28, 8, 'F');
         
         doc.setFontSize(8);
@@ -94,11 +90,9 @@ const addFooter = (doc: jsPDFWithAutoTable) => {
             'ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ',
             'ຕຶກຫ້ອງການ ຈະເລີນເຊກອງ ພະລັງງານ, ຖະໜົນ ໜອງບອນ, ໜ່ວຍ 8, ບ້ານ ໜອງບອນ, ເມືອງ ໄຊເສດຖາ, ນະຄອນຫຼວງວຽງຈັນ, ສປປ ລາວ',
             'CSE Building, Nongbone Road, Unit 8, Nongbone Village, Saysettha District, Vientiane Capital, Lao PDR',
-            'Tel: (+856 21) 417786, 417789 Email: headoffice@cseenergy.la'
+            'Tel: (+856 21) 417786, 417789 Email: headoffice@csenergy.la'
         ];
         
-        // This is a workaround for lack of proper text wrapping in jsPDF for non-latin scripts
-        // We will manually position the text lines
         const footerYStart = pageHeight - 17;
         doc.text(footerText[0], pageWidth / 2, footerYStart, { align: 'center' });
         doc.text(footerText[1], pageWidth / 2, footerYStart + 3, { align: 'center' });
@@ -110,28 +104,16 @@ const addFooter = (doc: jsPDFWithAutoTable) => {
 const romanNumerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
 const getNames = (people: Person | Person[] | undefined): string => {
-    if (!people) {
-        return '';
-    }
-    if (Array.isArray(people)) {
-        return people.map(p => p.name).join(',\n');
-    }
-    if (typeof people === 'object' && 'name' in people) {
-        return (people as Person).name;
-    }
+    if (!people) return '';
+    if (Array.isArray(people)) return people.map(p => p.name).join(',\n');
+    if (typeof people === 'object' && 'name' in people) return (people as Person).name;
     return '';
 };
 
 const getCoordinatorNames = (coordinator: Person | Person[] | undefined): string => {
-    if (!coordinator) {
-        return '';
-    }
-    if (Array.isArray(coordinator)) {
-        return coordinator.map(p => p.name).join(',\n');
-    }
-    if (typeof coordinator === 'object' && 'name' in coordinator) {
-        return (coordinator as Person).name;
-    }
+    if (!coordinator) return '';
+    if (Array.isArray(coordinator)) return coordinator.map(p => p.name).join(',\n');
+    if (typeof coordinator === 'object' && 'name' in coordinator) return (coordinator as Person).name;
     return '';
 };
 
@@ -142,26 +124,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
         format: 'a4'
     }) as jsPDFWithAutoTable;
 
-    // Use a standard font to ensure readability.
-    // The custom font loading is commented out to prevent errors.
-    // To use a custom Lao font, you must provide a jsPDF-compatible font file.
+    // Use a standard font to ensure readability of non-Lao text.
+    // Lao characters will not render correctly until a compatible font is provided and loaded here.
     const fontName = 'Helvetica';
     doc.setFont(fontName);
-    
-    /*
-    // Custom font loading logic - currently disabled.
-    // To enable, uncomment this block and ensure `phetsarathOTBase64` in `src/lib/fonts/phetsarath-ot.ts`
-    // contains a valid, jsPDF-compatible, base64-encoded font.
-    if (phetsarathOTBase64 && !doc.getFontList()['Phetsarath-OT']) {
-      try {
-        doc.addFileToVFS('Phetsarath-OT.ttf', phetsarathOTBase64);
-        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
-        fontName = 'Phetsarath-OT';
-      } catch (e) {
-        console.error("Failed to load custom Lao font, falling back to default.", e);
-      }
-    }
-    */
     
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
 
@@ -181,7 +147,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         "Department and Section Committee"
     ];
 
-    let startY = 70; // Initial Y position after header
+    let startY = 70;
 
     await addHeader(doc, meetingDate);
 
@@ -199,9 +165,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 
                 if (hours > 0) {
                     durationText += `${hours} ຊົ່ວໂມງ`;
-                    if (minutes > 0) {
-                         durationText += ` ${minutes} ນາທີ`;
-                    }
+                    if (minutes > 0) durationText += ` ${minutes} ນາທີ`;
                 } else {
                     durationText = `${minutes} ນາທີ`;
                 }
@@ -269,8 +233,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     6: { halign: 'center' },
                     7: { halign: 'left' },
                 },
-                didDrawPage: (data) => {
-                    // We will add footers after all tables are drawn
+                didDrawPage: async (data) => {
+                    if (data.pageNumber > 1) {
+                       await addHeader(doc, meetingDate);
+                    }
                 },
             });
             
@@ -281,6 +247,5 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     addFooter(doc);
     
-    doc.save(`meetings-${format(meetingDate, 'yyyy-MM-dd')}.pdf`);
+    doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 }
-    

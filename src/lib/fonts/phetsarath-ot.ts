@@ -1,8 +1,9 @@
-// This file is a placeholder to resolve the build error.
-// To enable the custom Lao font in PDFs, you need to:
-// 1. Download a jsPDF-compatible Phetsarath OT font.
-// 2. Convert the .ttf font file to a Base64 string using an online tool.
-// 3. Paste the very long Base64 string between the backticks below.
-// 4. Uncomment the font loading logic in src/lib/pdf-generator.ts
+// This file is a placeholder for a jsPDF-compatible, Base64-encoded TTF font.
+// To enable a custom Lao font in PDFs, you need to:
+// 1. Obtain a TrueType Font (.ttf) file for a Lao font (e.g., Phetsarath OT).
+// 2. Ensure the font is compatible with jsPDF's font specifications.
+// 3. Convert the .ttf font file to a Base64 string (e.g., using an online converter).
+// 4. Paste the resulting Base64 string between the backticks below.
+// 5. Update the code in `src/lib/pdf-generator.ts` to load and use this font.
 
 export const phetsarathOTBase64 = ``;
