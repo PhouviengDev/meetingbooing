@@ -2,6 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
+import { notoSansLaoBase64 } from './fonts/NotoSansLao-Regular';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -36,7 +37,6 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
         return null;
     }
 };
-
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -79,7 +79,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         doc.setFillColor(37, 99, 235);
-        doc.rect(14, pageHeight - 25, pageWidth - 28, 8, 'F');
+        doc.rect(14, pageHeight - 25, pageWidth - 28, 12, 'F');
         
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
@@ -92,7 +92,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
             'Tel: (+856 21) 417786, 417789 Email: headoffice@csenergy.la'
         ];
         
-        const footerYStart = pageHeight - 17;
+        const footerYStart = pageHeight - 22;
         doc.text(footerText[0], pageWidth / 2, footerYStart, { align: 'center' });
         doc.text(footerText[1], pageWidth / 2, footerYStart + 3, { align: 'center' });
         doc.text(footerText[2], pageWidth / 2, footerYStart + 6, { align: 'center' });
@@ -123,9 +123,22 @@ export const generatePdf = async (meetings: Meeting[]) => {
         format: 'a4'
     }) as jsPDFWithAutoTable;
 
-    // Use a standard, built-in font to ensure readability and prevent errors.
-    // Lao characters will not display correctly with this font, but it prevents crashing.
-    const fontName = 'Helvetica';
+    let fontName = 'Helvetica'; // Default font
+
+    // Try to add the custom Lao font
+    try {
+      if (notoSansLaoBase64 && notoSansLaoBase64.trim() !== '') {
+        const base64String = notoSansLaoBase64.split(',')[1] || notoSansLaoBase64;
+        doc.addFileToVFS('NotoSansLao-Regular.ttf', base64String);
+        doc.addFont('NotoSansLao-Regular.ttf', 'NotoSansLao', 'normal');
+        fontName = 'NotoSansLao'; // Use the custom font if loading is successful
+      }
+    } catch (e) {
+      console.error(
+        "Failed to load custom Lao font. PDF will be generated with a standard font, and Lao characters may not display correctly.",
+        e
+      );
+    }
     
     doc.setFont(fontName);
     
@@ -249,4 +262,4 @@ export const generatePdf = async (meetings: Meeting[]) => {
     addFooter(doc, fontName);
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
-}
+};
