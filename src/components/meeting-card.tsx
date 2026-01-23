@@ -216,7 +216,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
         <CardContent className="p-6 pt-0">
             {meeting.description && (
                 <div className="flex items-start gap-2 mb-4 text-sm text-muted-foreground break-words text-justify">
-                    <FileText className="h-4 w-4 flex-shrink-0 mt-1" />
+                    <FileText className="h-4 w-4 flex-shrink-0 mt-1 text-primary" />
                     <div>
                         {meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => (
                             <p key={i}>{line}</p>
