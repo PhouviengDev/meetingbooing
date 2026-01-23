@@ -42,6 +42,7 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date) => {
     const pageWidth = doc.internal.pageSize.getWidth();
+    const fontName = 'Helvetica'; // Use a standard font
 
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
@@ -52,7 +53,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date) => {
         console.error("Error adding logo to PDF:", error);
     }
     
-    doc.setFont('Phetsarath-OT', 'normal');
+    doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
     doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth / 2, 15, { align: 'center' });
     doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
@@ -63,10 +64,10 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date) => {
 
 
     doc.setFontSize(14);
-    doc.setFont('Phetsarath-OT', 'bold');
+    doc.setFont(fontName, 'bold');
     doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ', pageWidth / 2, 35, { align: 'center' });
     doc.text('ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ', pageWidth / 2, 43, { align: 'center' });
-    doc.setFont('Phetsarath-OT', 'normal');
+    doc.setFont(fontName, 'normal');
 
     doc.setFontSize(12);
     doc.text(`ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 51, { align: 'center' });
@@ -141,18 +142,27 @@ export const generatePdf = async (meetings: Meeting[]) => {
         format: 'a4'
     }) as jsPDFWithAutoTable;
 
-    // Add font, but check if it's already added to prevent errors on multiple calls
-    if (!doc.getFontList()['Phetsarath-OT']) {
-      if (phetsarathOTBase64) {
+    // Use a standard font to ensure readability.
+    // The custom font loading is commented out to prevent errors.
+    // To use a custom Lao font, you must provide a jsPDF-compatible font file.
+    const fontName = 'Helvetica';
+    doc.setFont(fontName);
+    
+    /*
+    // Custom font loading logic - currently disabled.
+    // To enable, uncomment this block and ensure `phetsarathOTBase64` in `src/lib/fonts/phetsarath-ot.ts`
+    // contains a valid, jsPDF-compatible, base64-encoded font.
+    if (phetsarathOTBase64 && !doc.getFontList()['Phetsarath-OT']) {
+      try {
         doc.addFileToVFS('Phetsarath-OT.ttf', phetsarathOTBase64);
         doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
-        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'bold');
-      } else {
-        console.warn('Phetsarath font not loaded. PDF will use a default font.');
+        fontName = 'Phetsarath-OT';
+      } catch (e) {
+        console.error("Failed to load custom Lao font, falling back to default.", e);
       }
     }
-    doc.setFont('Phetsarath-OT');
-
+    */
+    
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
 
     const groupedMeetings = meetings.reduce((acc, meeting) => {
@@ -217,13 +227,13 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 body: [],
                 theme: 'plain',
                 styles: {
-                    font: 'Phetsarath-OT',
+                    font: fontName,
                     fontStyle: 'bold',
                     fontSize: 12,
                 },
                 didDrawPage: (data) => {
                     if (data.pageNumber > 1) {
-                        addHeader(doc, meetingDate);
+                        await addHeader(doc, meetingDate);
                     }
                 }
             });
@@ -236,7 +246,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 body: tableData,
                 theme: 'grid',
                 styles: {
-                    font: 'Phetsarath-OT',
+                    font: fontName,
                     fontSize: 8,
                     cellPadding: 2,
                     lineWidth: 0.1,
