@@ -58,7 +58,7 @@ function StatCard({
      >
         <Card className="p-2 flex items-center shadow-soft bg-card w-full h-[80%]">
           <div className="flex-1">
-            <p className="text-xs font-medium text-muted-foreground">{title}</p>
+            <p className="text-xs font-medium" style={{ color }}>{title}</p>
             <p className="text-base font-bold" style={{ color }}>{value}</p>
           </div>
           <div
