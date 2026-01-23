@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -14,9 +13,9 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
   const { user, signInWithGoogle, signOut } = useAuth();
   
   return (
-    <header className="bg-muted p-3 border-b">
-      <div className="grid grid-cols-[auto_1fr_auto] items-center">
-        <div className="flex items-center gap-2">
+    <header className="bg-card p-3 border-b shadow-sm">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2" style={{minWidth: '60px'}}>
            {isMobile && <SidebarTrigger />}
             {isMobile && (
               <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer">
@@ -27,10 +26,12 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
               </Link>
             )}
         </div>
-        <div className="w-full text-center px-2">
-          <h1 className="text-lg font-bold text-center break-words">ລະບົບແຈ້ງວາລະກອງປະຊຸມ</h1>
+        <div className="px-2">
+          <h1 className="text-lg font-bold text-center break-words bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">
+            ລະບົບແຈ້ງວາລະກອງປະຊຸມ
+          </h1>
         </div>
-        <div className="flex items-center justify-end">
+        <div className="flex items-center justify-end" style={{minWidth: '60px'}}>
           {isMobile && (
             user ? (
                 <DropdownMenu>
