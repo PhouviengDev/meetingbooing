@@ -14,7 +14,7 @@ const companyLogo = 'https://res.cloudinary.com/dde9imf5w/image/upload/v17544488
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
   "Vice Chairman Committee": "ຄະນະຮອງປະທານ",
-  "Director Committee": "ຄະນະຜູ້ອຳນວຍການ",
+  "Director Committee": "ຄະນະຜູ້ອໍານວຍການ",
   "Department and Section Committee": "ຄະນະຝ່າຍ ແລະ ຂະແໜງ",
 };
 
@@ -124,21 +124,34 @@ export const generatePdf = async (meetings: Meeting[]) => {
         format: 'a4'
     }) as jsPDFWithAutoTable;
 
-    let fontName = 'Helvetica'; // Default font
+    // Use a standard, built-in font to ensure readability and prevent errors.
+    // Lao characters will not display correctly with this font.
+    // To enable Lao characters, a jsPDF-compatible font must be provided
+    // in 'src/lib/fonts/phetsarath-ot.ts' and the font loading logic below must be re-enabled.
+    let fontName = 'Helvetica';
+
+    /*
+    // --- To enable a custom Lao font ---
+    // 1. Ensure `notoSansLaoBase64` in `src/lib/fonts/phetsarath-ot.ts` contains a valid, jsPDF-compatible, Base64-encoded TTF font.
+    // 2. Uncomment the following try-catch block and the import statement at the top of the file.
+
     try {
       if (notoSansLaoBase64) {
         // jsPDF expects the raw Base64 string without the data URI prefix.
         const base64String = notoSansLaoBase64.split(',')[1] || notoSansLaoBase64;
+        
         doc.addFileToVFS('NotoSansLao-Regular.ttf', base64String);
         doc.addFont('NotoSansLao-Regular.ttf', 'NotoSansLao', 'normal');
+        
+        // If adding the font was successful, set it as the font to use
         fontName = 'NotoSansLao';
       }
     } catch (e) {
-        console.error("Error loading custom Noto Sans Lao font for PDF. This is often due to an incompatible or missing font file.", e);
-        console.warn("Falling back to default font. Lao text will not be rendered correctly.");
-        fontName = 'Helvetica';
+        console.error("Error loading custom Lao font for PDF. Falling back to default.", e);
+        fontName = 'Helvetica'; // Fallback
     }
-
+    */
+    
     doc.setFont(fontName);
     
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
