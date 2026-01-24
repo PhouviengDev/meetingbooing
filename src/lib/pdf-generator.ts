@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const companyLogo = 'https://csenergy.la/share.jpg';
+const companyLogo = 'https://csenergy.la/wp-content/uploads/2021/11/logo_cse.png';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -54,7 +54,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'JPEG', 14, 10, 40, 12.5); // Oval logo
+            doc.addImage(logoBase64, 'JPEG', 14, 10, 40, 12.5);
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
@@ -68,7 +68,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
-    const lineY1 = 28;
+    const lineY1 = 30;
     const lineY2 = lineY1 + 0.5;
     const angleX1 = 60;
     const angleX2 = 55;
@@ -95,15 +95,15 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFont(fontName, 'bold');
     
     const titleLines = ['ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ', 'ຄະນະຜູ້ອຳນວຍການ ແລະ ຄະນະຝ່າຍ'];
-    doc.text(titleLines, pageWidth / 2, 40, { align: 'center' });
+    doc.text(titleLines, pageWidth / 2, 45, { align: 'center' });
 
     const title1Width = doc.getTextWidth(titleLines[0]);
     const title2Width = doc.getTextWidth(titleLines[1]);
     const lineHeight = doc.getLineHeight() / doc.internal.scaleFactor;
 
     doc.setLineWidth(0.3);
-    doc.line((pageWidth - title1Width) / 2, 41, (pageWidth + title1Width) / 2, 41);
-    doc.line((pageWidth - title2Width) / 2, 41 + lineHeight, (pageWidth + title2Width) / 2, 41 + lineHeight);
+    doc.line((pageWidth - title1Width) / 2, 46, (pageWidth + title1Width) / 2, 46);
+    doc.line((pageWidth - title2Width) / 2, 46 + lineHeight, (pageWidth + title2Width) / 2, 46 + lineHeight);
 
 
     doc.setFont(fontName, 'normal');
@@ -111,13 +111,13 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFontSize(12);
     const dateText = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
     const dateTextWidth = doc.getTextWidth(dateText);
-    doc.text(dateText, pageWidth / 2, 54, { align: 'center' });
+    doc.text(dateText, pageWidth / 2, 58, { align: 'center' });
     doc.setLineWidth(0.3);
-    doc.line((pageWidth - dateTextWidth) / 2, 55, (pageWidth + dateTextWidth) / 2, 55);
+    doc.line((pageWidth - dateTextWidth) / 2, 59, (pageWidth + dateTextWidth) / 2, 59);
 
 
     doc.setFontSize(10);
-    doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້:', pageWidth / 2, 63, { align: 'center' });
+    doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້:', pageWidth / 2, 67, { align: 'center' });
 };
 
 const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
@@ -131,7 +131,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         const footerStartY = pageHeight - 25;
 
         // Blue background for footer text area
-        doc.setFillColor(0, 51, 153); // Dark blue
+        doc.setFillColor(26, 115, 232); 
         doc.rect(0, footerStartY, pageWidth, 25, 'F');
         
         // Decorative border lines on top of the blue box
@@ -141,7 +141,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         const angleX2 = pageWidth - 55;
         const angleYOffset = -3;
         
-        doc.setDrawColor(0, 122, 255); // Lighter blue for border
+        doc.setDrawColor(255, 255, 255); // White for border
         
         // Top line (thick)
         doc.setLineWidth(0.6);
@@ -232,7 +232,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         "Department and Section Committee"
     ];
 
-    let startY = 70;
+    let startY = 75;
 
     await addHeader(doc, meetingDate, fontName);
 
@@ -284,7 +284,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontSize: 12,
                 },
                 didDrawPage: (data) => {
-                    if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 70) return;
+                    if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 75) return;
                     addHeader(doc, meetingDate, fontName);
                 }
             });
@@ -324,12 +324,12 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     7: { cellWidth: 30, halign: 'center' },
                 },
                 didDrawPage: (data) => {
-                    if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 70) return;
+                    if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 75) return;
                      addHeader(doc, meetingDate, fontName);
                 },
                 willDrawPage: (data) => {
                   if (data.pageNumber > 1) {
-                    data.settings.startY = 70; // Reset startY for new pages
+                    data.settings.startY = 75; // Reset startY for new pages
                   }
                 },
                 
