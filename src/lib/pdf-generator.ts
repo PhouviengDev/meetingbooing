@@ -50,10 +50,10 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
-    const logoWidth = 25;
-    const logoHeight = 25;
+    const logoWidth = 22;
+    const logoHeight = 22;
     const logoX = 15;
-    const logoY = 8;
+    const logoY = 10;
 
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
@@ -79,31 +79,31 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     doc.setTextColor(0, 0, 0);
 
-    const lineY = 30;
+    const lineY = 32;
     const lineDrop = 4;
-    const slantStartOffset = 45;
-    const slantWidth = 15;
+    const slantWidth = 20;
     const leftMargin = 14;
     const rightMargin = 14;
+    const slantStartOffset = 40;
 
     const diagonalStartX = leftMargin + slantStartOffset;
     const diagonalEndX = diagonalStartX + slantWidth;
 
     doc.setDrawColor(26, 115, 232);
 
-    // Thin Line
-    const thinLineY = lineY;
-    doc.setLineWidth(0.6);
-    doc.line(leftMargin, thinLineY, diagonalStartX, thinLineY);
-    doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY + lineDrop);
-    doc.line(diagonalEndX, thinLineY + lineDrop, pageWidth - rightMargin, thinLineY + lineDrop);
-
-    // Thick Line
-    const thickLineY = lineY + 2;
+    // Thick Line (bottom)
+    const thickLineY = lineY;
     doc.setLineWidth(1.5);
-    doc.line(leftMargin, thickLineY, diagonalStartX, thickLineY);
-    doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY + lineDrop);
-    doc.line(diagonalEndX, thickLineY + lineDrop, pageWidth - rightMargin, thickLineY + lineDrop);
+    doc.line(leftMargin, thickLineY, diagonalStartX, thickLineY); // Left horizontal part
+    doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY - lineDrop); // Slanted part (upwards)
+    doc.line(diagonalEndX, thickLineY - lineDrop, pageWidth - rightMargin, thickLineY - lineDrop); // Right horizontal part
+
+    // Thin Line (top)
+    const thinLineY = lineY - 2.5; // Position it above the thick line
+    doc.setLineWidth(0.6);
+    doc.line(leftMargin, thinLineY, diagonalStartX, thinLineY); // Left horizontal part
+    doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY - lineDrop); // Slanted part (upwards)
+    doc.line(diagonalEndX, thinLineY - lineDrop, pageWidth - rightMargin, thinLineY - lineDrop); // Right horizontal part
     
     doc.setDrawColor(0, 0, 0);
     
@@ -160,24 +160,25 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
         const slantHeight = 4;
         const rightMargin = 14;
         const leftMargin = 14;
-        
+
+        const x1 = leftMargin + 150;
+        const x2 = x1 + 15;
         const x3 = pageWidth - rightMargin;
-        const x2 = x3 - 40;
-        const x1 = x2 - 15;
 
         // Thin line
         doc.setLineWidth(0.6);
         const thinLineY = lineY;
         doc.line(leftMargin, thinLineY, x1, thinLineY);
         doc.line(x1, thinLineY, x2, thinLineY - slantHeight);
-        doc.line(x2, thinLineY - slantHeight, x3, thinLineY);
+        doc.line(x2, thinLineY - slantHeight, x3, thinLineY - slantHeight);
+
 
         // Thick line
         doc.setLineWidth(1.5);
         const thickLineY = lineY + 2.5;
         doc.line(leftMargin, thickLineY, x1, thickLineY);
         doc.line(x1, thickLineY, x2, thickLineY - slantHeight);
-        doc.line(x2, thickLineY - slantHeight, x3, thickLineY);
+        doc.line(x2, thickLineY - slantHeight, x3, thickLineY - slantHeight);
         
         doc.setDrawColor(0, 0, 0);
         
