@@ -50,8 +50,8 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
-    const logoWidth = 26;
-    const logoHeight = 18;
+    const logoWidth = 30;
+    const logoHeight = 22.5;
     const logoX = 15;
     const logoY = 8;
 
@@ -78,23 +78,23 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
-    const lineY = 20;
+    const lineY = 24; 
     const lineDrop = 4;
-    const diagonalStartX = 45;
-    const diagonalEndX = 55;
+    const diagonalStartX = 48;
+    const diagonalEndX = 58;
 
     doc.setDrawColor(26, 115, 232);
     
     // Thin line (on top)
-    doc.setLineWidth(0.6);
+    doc.setLineWidth(0.8);
     const thinLineY = lineY;
     doc.line(diagonalStartX, thinLineY - lineDrop, 14, thinLineY - lineDrop);
     doc.line(diagonalStartX, thinLineY - lineDrop, diagonalEndX, thinLineY);
     doc.line(diagonalEndX, thinLineY, pageWidth - 14, thinLineY);
 
     // Thick line (below)
-    doc.setLineWidth(1.5);
-    const thickLineY = lineY + 1.5;
+    doc.setLineWidth(1.8);
+    const thickLineY = lineY + 2.2;
     doc.line(diagonalStartX, thickLineY - lineDrop, 14, thickLineY - lineDrop);
     doc.line(diagonalStartX, thickLineY - lineDrop, diagonalEndX, thickLineY);
     doc.line(diagonalEndX, thickLineY, pageWidth - 14, thickLineY);
@@ -152,22 +152,22 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
         const thickLineY = thinLineY + 1.2;
         
         const angleUp = 3;
-        const diagonalEndX = pageWidth - 55;
-        const diagonalStartX = pageWidth - 45;
+        const diagonalStartX = 45;
+        const diagonalEndX = 55;
 
         doc.setDrawColor(255, 255, 255); // White for border
         
+        // Thin line (on top)
+        doc.setLineWidth(0.6);
+        doc.line(14, thinLineY, diagonalEndX, thinLineY);
+        doc.line(diagonalEndX, thinLineY, diagonalStartX, thinLineY - angleUp);
+        doc.line(diagonalStartX, thinLineY - angleUp, pageWidth - 14, thinLineY - angleUp);
+
         // Thick line (bottom)
         doc.setLineWidth(1.5);
         doc.line(14, thickLineY, diagonalEndX, thickLineY);
         doc.line(diagonalEndX, thickLineY, diagonalStartX, thickLineY - angleUp);
         doc.line(diagonalStartX, thickLineY - angleUp, pageWidth - 14, thickLineY - angleUp);
-
-        // Thin line (top)
-        doc.setLineWidth(0.6);
-        doc.line(14, thinLineY, diagonalEndX, thinLineY);
-        doc.line(diagonalEndX, thinLineY, diagonalStartX, thinLineY - angleUp);
-        doc.line(diagonalStartX, thinLineY - angleUp, pageWidth - 14, thinLineY - angleUp);
         
         doc.setDrawColor(0, 0, 0); // Reset draw color
         
