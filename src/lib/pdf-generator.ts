@@ -50,15 +50,19 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
+    const logoWidth = 26;
+    const logoHeight = 18;
+    const logoX = 15;
+    const logoY = 8;
 
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'PNG', 15, 8, 26, 18);
+            doc.addImage(logoBase64, 'PNG', logoX, logoY, logoWidth, logoHeight);
             doc.setFont(fontName, 'bold');
             doc.setFontSize(7);
             doc.setTextColor(0, 0, 0);
-            doc.text('CS ENERGY CO.,LTD', 15 + 26 / 2, 28, { align: 'center' });
+            doc.text('CS ENERGY CO.,LTD', logoX + logoWidth / 2, logoY + logoHeight + 2, { align: 'center' });
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
@@ -82,18 +86,18 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setDrawColor(26, 115, 232);
     
     // Thin line (on top)
-    doc.setLineWidth(0.3);
+    doc.setLineWidth(0.6);
     const thinLineY = lineY;
-    doc.line(pageWidth - 14, thinLineY, diagonalEndX, thinLineY); // right straight
-    doc.line(diagonalEndX, thinLineY, diagonalStartX, thinLineY + lineDrop); // diagonal
-    doc.line(diagonalStartX, thinLineY + lineDrop, 14, thinLineY + lineDrop); // left straight
+    doc.line(diagonalStartX, thinLineY - lineDrop, 14, thinLineY - lineDrop);
+    doc.line(diagonalStartX, thinLineY - lineDrop, diagonalEndX, thinLineY);
+    doc.line(diagonalEndX, thinLineY, pageWidth - 14, thinLineY);
 
     // Thick line (below)
-    doc.setLineWidth(1.0);
-    const thickLineY = lineY + 0.8;
-    doc.line(pageWidth - 14, thickLineY, diagonalEndX, thickLineY); // right straight
-    doc.line(diagonalEndX, thickLineY, diagonalStartX, thickLineY + lineDrop); // diagonal
-    doc.line(diagonalStartX, thickLineY + lineDrop, 14, thickLineY + lineDrop); // left straight
+    doc.setLineWidth(1.5);
+    const thickLineY = lineY + 1.5;
+    doc.line(diagonalStartX, thickLineY - lineDrop, 14, thickLineY - lineDrop);
+    doc.line(diagonalStartX, thickLineY - lineDrop, diagonalEndX, thickLineY);
+    doc.line(diagonalEndX, thickLineY, pageWidth - 14, thickLineY);
     
     doc.setDrawColor(0, 0, 0); // Reset draw color
     
@@ -145,7 +149,7 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
         
         const lineOffsetY = 3; 
         const thinLineY = footerStartY + lineOffsetY;
-        const thickLineY = thinLineY + 1.0;
+        const thickLineY = thinLineY + 1.2;
         
         const angleUp = 3;
         const diagonalEndX = pageWidth - 55;
@@ -154,13 +158,13 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
         doc.setDrawColor(255, 255, 255); // White for border
         
         // Thick line (bottom)
-        doc.setLineWidth(1.0);
+        doc.setLineWidth(1.5);
         doc.line(14, thickLineY, diagonalEndX, thickLineY);
         doc.line(diagonalEndX, thickLineY, diagonalStartX, thickLineY - angleUp);
         doc.line(diagonalStartX, thickLineY - angleUp, pageWidth - 14, thickLineY - angleUp);
 
         // Thin line (top)
-        doc.setLineWidth(0.3);
+        doc.setLineWidth(0.6);
         doc.line(14, thinLineY, diagonalEndX, thinLineY);
         doc.line(diagonalEndX, thinLineY, diagonalStartX, thinLineY - angleUp);
         doc.line(diagonalStartX, thinLineY - angleUp, pageWidth - 14, thinLineY - angleUp);
