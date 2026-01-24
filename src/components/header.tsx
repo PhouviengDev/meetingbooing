@@ -21,7 +21,7 @@ export default function Header({ isMobile }: { isMobile: boolean }) {
             {isMobile && (
               <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src="https://storage.googleapis.com/studioupldr-5c68f.appspot.com/user_image_uploads/01J3Q5B5B5Y4420M25327S3AWT/cse-blue-swirl-logo_1719586358893.png" alt="Logo" />
+                  <AvatarImage src="https://storage.googleapis.com/studioupldr-5c68f.appspot.com/user_image_uploads/01J3WJ6H7A8M9J1K3N7P5E8C9T/cse-blue-swirl-logo_1719888998499.png" alt="Logo" />
                   <AvatarFallback>C</AvatarFallback>
                 </Avatar>
               </Link>
