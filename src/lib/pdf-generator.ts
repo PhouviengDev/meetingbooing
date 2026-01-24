@@ -71,21 +71,22 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setTextColor(0, 0, 0); // Reset text color
 
     const lineY = 19;
-    const lineDrop = 4; // How much the diagonal line drops
-    const diagonalStart = pageWidth - 70; // Where the diagonal starts from the right
-    const diagonalEnd = diagonalStart - 10; // Where the diagonal ends
+    const lineDrop = 4;
+    const diagonalStart = 65; 
+    const diagonalEnd = 55; 
 
     doc.setDrawColor(26, 115, 232);
 
-    // Thick line
-    doc.setLineWidth(0.8);
-    doc.line(pageWidth - 14, lineY, diagonalStart, lineY);
-    doc.line(diagonalStart, lineY, diagonalEnd, lineY + lineDrop);
-    doc.line(diagonalEnd, lineY + lineDrop, 14, lineY + lineDrop);
+    // Thick line (on top)
+    doc.setLineWidth(0.6);
+    const thickLineY = lineY;
+    doc.line(pageWidth - 14, thickLineY, diagonalStart, thickLineY);
+    doc.line(diagonalStart, thickLineY, diagonalEnd, thickLineY + lineDrop);
+    doc.line(diagonalEnd, thickLineY + lineDrop, 14, thickLineY + lineDrop);
     
-    // Thin line (1mm above the thick line)
-    doc.setLineWidth(0.3);
-    const thinLineY = lineY - 1.2;
+    // Thin line (below)
+    doc.setLineWidth(0.2);
+    const thinLineY = lineY + 0.4;
     doc.line(pageWidth - 14, thinLineY, diagonalStart, thinLineY);
     doc.line(diagonalStart, thinLineY, diagonalEnd, thinLineY + lineDrop);
     doc.line(diagonalEnd, thinLineY + lineDrop, 14, thinLineY + lineDrop);
