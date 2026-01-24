@@ -169,17 +169,17 @@ export const generatePdf = async (meetings: Meeting[]) => {
             const meetingsForType = groupedMeetings[type];
 
             const tableData = meetingsForType.map((meeting, index) => {
-                const attendees = Array.isArray(meeting.attendees) ? meeting.attendees.map((a, i) => `${i + 1}. ${a.name}`).join('\n') : '';
+                const attendees = Array.isArray(meeting.attendees) ? meeting.attendees.map((a, i) => `${'${i + 1}.'} ${a.name}`).join('\n') : '';
                 const durationInMinutes = differenceInMinutes(new Date(meeting.endTime), new Date(meeting.startTime));
                 let durationText = '';
                 const hours = Math.floor(durationInMinutes / 60);
                 const minutes = durationInMinutes % 60;
                 
                 if (hours > 0) {
-                    durationText += `${hours} ຊົ່ວໂມງ`;
-                    if (minutes > 0) durationText += ` ${minutes} ນາທີ`;
+                    durationText += `${'${hours}'} ຊົ່ວໂມງ`;
+                    if (minutes > 0) durationText += ` ${'${minutes}'} ນາທີ`;
                 } else {
-                    durationText = `${minutes} ນາທີ`;
+                    durationText = `${'${minutes}'} ນາທີ`;
                 }
 
                 const presenterNames = getNames(meeting.presenter);
@@ -239,14 +239,14 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontSize: 12,
                 },
                 columnStyles: {
-                    0: { cellWidth: 15, halign: 'center', valign: 'middle' },
-                    1: { cellWidth: 25, halign: 'center', valign: 'middle' },
-                    2: { cellWidth: 25, halign: 'center', valign: 'middle' },
-                    3: { cellWidth: 50, valign: 'middle' },
-                    4: { cellWidth: 55, valign: 'middle' },
-                    5: { cellWidth: 30, halign: 'center', valign: 'middle' },
-                    6: { cellWidth: 30, halign: 'center', valign: 'middle' },
-                    7: { cellWidth: 30, halign: 'center', valign: 'middle' },
+                    0: { cellWidth: 17, halign: 'center', valign: 'middle' }, // ລ/ດ
+                    1: { cellWidth: 27, halign: 'center', valign: 'middle' }, // ເວລາ
+                    2: { cellWidth: 25, halign: 'center', valign: 'middle' }, // ກຳນົດເວລາ
+                    3: { cellWidth: 63, valign: 'middle' },                   // ບົດລາຍງານ
+                    4: { cellWidth: 40, valign: 'middle' },                   // ຜູ້ເຂົ້າຮ່ວມ
+                    5: { cellWidth: 30, halign: 'center', valign: 'middle' }, // ຜູ້ຮັບຜິດຊອບ/ນຳສະເໜີ
+                    6: { cellWidth: 30, halign: 'center', valign: 'middle' }, // ສະຖານທີ່/ຫ້ອງປະຊຸມ
+                    7: { cellWidth: 30, halign: 'center', valign: 'middle' }, // ຮັບຜິດຊອບ/ປະສານງານ
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {
