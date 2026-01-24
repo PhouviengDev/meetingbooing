@@ -129,9 +129,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
     try {
       if (notoSansLaoBase64 && notoSansLaoBase64.trim() !== '') {
         const base64String = notoSansLaoBase64.split(',')[1] || notoSansLaoBase64;
-        doc.addFileToVFS('NotoSansLao-Regular.ttf', base64String);
-        doc.addFont('NotoSansLao-Regular.ttf', 'NotoSansLao', 'normal');
-        fontName = 'NotoSansLao'; // Use the custom font if loading is successful
+        doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
+        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
+        fontName = 'Phetsarath-OT'; // Use the custom font if loading is successful
       }
     } catch (e) {
       console.error(
