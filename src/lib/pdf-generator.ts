@@ -238,8 +238,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 columnStyles: {
                     0: { halign: 'center', cellWidth: 10 },
                     1: { halign: 'center', cellWidth: 20 },
-                    2: { halign: 'center', cellWidth: 13 },
-                    3: { cellWidth: 48 },
+                    2: { halign: 'center', cellWidth: 18 },
+                    3: { cellWidth: 43 },
                     4: { cellWidth: 32 },
                     5: { halign: 'left', cellWidth: 15 },
                     6: { halign: 'center', cellWidth: 15 },
