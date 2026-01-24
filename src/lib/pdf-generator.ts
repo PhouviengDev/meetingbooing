@@ -50,8 +50,8 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
-    const logoWidth = 35;
-    const logoHeight = 26.25;
+    const logoWidth = 40;
+    const logoHeight = 30;
     const logoX = 15;
     const logoY = 8;
 
@@ -80,30 +80,29 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
 
     const lineY = 28;
     const lineDrop = 4;
-    const diagonalStartX = 55;
-    const diagonalEndX = 65;
+    const diagonalStartX = 60;
+    const diagonalEndX = 70;
 
     doc.setDrawColor(26, 115, 232);
     
-    // Thin line (top)
-    doc.setLineWidth(0.6);
-    doc.line(14, lineY, diagonalStartX, lineY); // Left part is lower
-    doc.line(diagonalStartX, lineY, diagonalEndX, lineY - lineDrop); // Slant up
-    doc.line(diagonalEndX, lineY - lineDrop, pageWidth - 14, lineY - lineDrop); // Right part is higher
+    const thinLineY = lineY - 2;
+    doc.setLineWidth(0.8);
+    doc.line(14, thinLineY, diagonalStartX, thinLineY); 
+    doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY - lineDrop);
+    doc.line(diagonalEndX, thinLineY - lineDrop, pageWidth - 14, thinLineY - lineDrop);
 
-    // Thick line (bottom)
-    const thickLineYOffset = 1.5;
-    doc.setLineWidth(1.2);
-    doc.line(14, lineY + thickLineYOffset, diagonalStartX, lineY + thickLineYOffset);
-    doc.line(diagonalStartX, lineY + thickLineYOffset, diagonalEndX, lineY + thickLineYOffset - lineDrop);
-    doc.line(diagonalEndX, lineY + thickLineYOffset - lineDrop, pageWidth - 14, lineY + thickLineYOffset - lineDrop);
+    const thickLineY = lineY;
+    doc.setLineWidth(1.5);
+    doc.line(14, thickLineY, diagonalStartX, thickLineY);
+    doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY - lineDrop);
+    doc.line(diagonalEndX, thickLineY - lineDrop, pageWidth - 14, thickLineY - lineDrop);
     
     doc.setDrawColor(0, 0, 0);
     
     doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
     
-    const titleY = lineY + 12;
+    const titleY = lineY + 14;
     const titleLine1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
     const titleLine2 = 'ຄະນະຜູ້ອຳນວຍການ ແລະ ຄະນະຝ່າຍ';
     doc.text(titleLine1, pageWidth / 2, titleY, { align: 'center' });
@@ -152,19 +151,18 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
         const diagonalEndX = pageWidth - 55;
 
         doc.setDrawColor(255, 255, 255);
+        
+        const thinLineY = lineY;
+        doc.setLineWidth(0.8);
+        doc.line(14, thinLineY, diagonalStartX, thinLineY);
+        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY + lineDrop);
+        doc.line(diagonalEndX, thinLineY + lineDrop, pageWidth - 14, thinLineY + lineDrop);
 
-        // Thin line (top)
-        doc.setLineWidth(0.6);
-        doc.line(14, lineY, diagonalStartX, lineY); // Left part
-        doc.line(diagonalStartX, lineY, diagonalEndX, lineY - lineDrop); // Slant up from right to left
-        doc.line(diagonalEndX, lineY - lineDrop, pageWidth - 14, lineY - lineDrop); // Right part
-
-        // Thick line (bottom)
-        const thickLineYOffset = 1.5;
-        doc.setLineWidth(1.2);
-        doc.line(14, lineY + thickLineYOffset, diagonalStartX, lineY + thickLineYOffset);
-        doc.line(diagonalStartX, lineY + thickLineYOffset, diagonalEndX, lineY - lineDrop + thickLineYOffset);
-        doc.line(diagonalEndX, lineY - lineDrop + thickLineYOffset, pageWidth - 14, lineY - lineDrop + thickLineYOffset);
+        const thickLineY = lineY + 2;
+        doc.setLineWidth(1.5);
+        doc.line(14, thickLineY, diagonalStartX, thickLineY);
+        doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY + lineDrop);
+        doc.line(diagonalEndX, thickLineY + lineDrop, pageWidth - 14, thickLineY + lineDrop);
         
         doc.setDrawColor(0, 0, 0);
         
