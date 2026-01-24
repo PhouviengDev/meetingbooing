@@ -218,7 +218,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
 
             autoTable(doc, {
                 startY: startY,
-                head: [['ລ/ດ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/ນຳສະເໜີ', 'ສະຖານທີ່/ຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/ປະສານງານ']],
+                head: [['ລ/ດ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\nນຳສະເໜີ', 'ສະຖານທີ່/\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
                 styles: {
@@ -239,11 +239,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     0: { halign: 'center', cellWidth: 10 },
                     1: { halign: 'center', cellWidth: 20 },
                     2: { halign: 'center', cellWidth: 20 },
-                    3: { cellWidth: 45 },
-                    4: { cellWidth: 45 },
-                    5: { halign: 'left' },
-                    6: { halign: 'center' },
-                    7: { halign: 'left' },
+                    3: { cellWidth: 30 },
+                    4: { cellWidth: 30 },
+                    5: { halign: 'left', cellWidth: 25 },
+                    6: { halign: 'center', cellWidth: 25 },
+                    7: { halign: 'left', cellWidth: 25 },
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {

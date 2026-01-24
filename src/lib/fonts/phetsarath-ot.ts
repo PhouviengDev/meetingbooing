@@ -1,2 +1,2 @@
-// This file is no longer in use. Font configuration has been moved to NotoSansLao-Regular.ts
+// This file is deprecated. Please use src/lib/fonts/NotoSansLao-Regular.ts for custom PDF fonts.
 export const phetsarathOTBase64 = ``;
