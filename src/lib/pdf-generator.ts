@@ -68,24 +68,24 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
-    const lineY = 28; // Starting Y of the straight part of the line
-    const lineDrop = 4; // How much the line drops
-    const diagonalStart = 60; // Where the diagonal part starts
-    const diagonalEnd = 50; // Where the diagonal part ends
+    const lineY = 28;
+    const lineDrop = 4;
+    const diagonalStart = 60;
+    const diagonalEnd = 50;
 
     doc.setDrawColor(26, 115, 232);
 
     // Thick line
     doc.setLineWidth(0.8);
-    doc.line(pageWidth - 14, lineY, diagonalStart, lineY); // Right straight part
-    doc.line(diagonalStart, lineY, diagonalEnd, lineY + lineDrop); // Diagonal part
-    doc.line(diagonalEnd, lineY + lineDrop, 14, lineY + lineDrop); // Left straight part
+    doc.line(pageWidth - 14, lineY, diagonalStart, lineY);
+    doc.line(diagonalStart, lineY, diagonalEnd, lineY + lineDrop);
+    doc.line(diagonalEnd, lineY + lineDrop, 14, lineY + lineDrop);
     
     // Thin line (1mm below the thick line)
     doc.setLineWidth(0.3);
-    doc.line(pageWidth - 14, lineY + 1, diagonalStart, lineY + 1); // Right straight part
-    doc.line(diagonalStart, lineY + 1, diagonalEnd, lineY + lineDrop + 1); // Diagonal part
-    doc.line(diagonalEnd, lineY + lineDrop + 1, 14, lineY + lineDrop + 1); // Left straight part
+    doc.line(pageWidth - 14, lineY + 1, diagonalStart, lineY + 1);
+    doc.line(diagonalStart, lineY + 1, diagonalEnd, lineY + lineDrop + 1);
+    doc.line(diagonalEnd, lineY + lineDrop + 1, 14, lineY + lineDrop + 1);
 
     doc.setDrawColor(0, 0, 0); // Reset draw color
     
@@ -133,25 +133,26 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         doc.rect(0, footerStartY, pageWidth, 25, 'F');
         
         // Decorative border lines on top of the blue box
-        const lineY1 = footerStartY;
-        const lineY2 = lineY1 + 1;
-        const angleX1 = pageWidth - 60;
-        const angleX2 = pageWidth - 50;
-        const angleYOffset = -4;
+        const thinLineY = footerStartY;
+        const thickLineY = thinLineY + 1;
         
+        const angleUp = -4; // How much the line goes up
+        const diagonalStartX = pageWidth - 60; // Where the diagonal part starts
+        const diagonalEndX = pageWidth - 50;   // Where the diagonal part ends
+
         doc.setDrawColor(255, 255, 255); // White for border
         
-        // Top line (thick)
-        doc.setLineWidth(0.8);
-        doc.line(14, lineY1, angleX1, lineY1);
-        doc.line(angleX1, lineY1, angleX2, lineY1 + angleYOffset);
-        doc.line(angleX2, lineY1 + angleYOffset, pageWidth - 14, lineY1 + angleYOffset);
-        
-        // Bottom line (thin)
+        // Top line (thin)
         doc.setLineWidth(0.3);
-        doc.line(14, lineY2, angleX1, lineY2);
-        doc.line(angleX1, lineY2, angleX2, lineY2 + angleYOffset);
-        doc.line(angleX2, lineY2 + angleYOffset, pageWidth - 14, lineY2 + angleYOffset);
+        doc.line(14, thinLineY, diagonalStartX, thinLineY); // Left straight part
+        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY + angleUp); // Diagonal part
+        doc.line(diagonalEndX, thinLineY + angleUp, pageWidth - 14, thinLineY + angleUp); // Right straight part
+        
+        // Bottom line (thick)
+        doc.setLineWidth(0.8);
+        doc.line(14, thickLineY, diagonalStartX, thickLineY); // Left straight part
+        doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY + angleUp); // Diagonal part
+        doc.line(diagonalEndX, thickLineY + angleUp, pageWidth - 14, thickLineY + angleUp); // Right straight part
         
         // Footer text
         doc.setFontSize(8);
