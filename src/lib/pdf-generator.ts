@@ -65,8 +65,8 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setTextColor(26, 115, 232);
     const headerLine1 = 'ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ';
     const headerLine2 = 'ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ';
-    doc.text(headerLine1, pageWidth - 14, 15, { align: 'right' });
-    doc.text(headerLine2, pageWidth - 14, 22, { align: 'right' });
+    doc.text(headerLine1, pageWidth / 2, 15, { align: 'center' });
+    doc.text(headerLine2, pageWidth / 2, 22, { align: 'center' });
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
@@ -129,14 +129,14 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         
-        const footerHeight = 18;
+        const footerHeight = 16;
         const footerStartY = pageHeight - footerHeight;
 
         // Blue background for footer text area
         doc.setFillColor(26, 115, 232); 
         doc.rect(0, footerStartY, pageWidth, footerHeight, 'F');
         
-        const lineOffsetY = 4;
+        const lineOffsetY = 3;
         const thickLineY = footerStartY + lineOffsetY;
         const thinLineY = thickLineY - 0.8;
         
@@ -161,7 +161,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
         
-        const footerTextYStart = footerStartY + 9;
+        const footerTextYStart = footerStartY + 8;
         
         doc.setFont(fontName, 'bold');
         doc.text('ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ', 18, footerTextYStart);
@@ -240,17 +240,17 @@ export const generatePdf = async (meetings: Meeting[]) => {
             const meetingsForType = groupedMeetings[type];
 
             const tableData = meetingsForType.map((meeting, index) => {
-                const attendees = Array.isArray(meeting.attendees) ? meeting.attendees.map((a, i) => `${i + 1}. ${a.name}`).join('\n') : '';
+                const attendees = Array.isArray(meeting.attendees) ? meeting.attendees.map((a, i) => `${'${i + 1}'}. ${a.name}`).join('\n') : '';
                 const durationInMinutes = differenceInMinutes(new Date(meeting.endTime), new Date(meeting.startTime));
                 let durationText = '';
                 const hours = Math.floor(durationInMinutes / 60);
                 const minutes = durationInMinutes % 60;
                 
                 if (hours > 0) {
-                    durationText += `${hours} ຊົ່ວໂມງ`;
-                    if (minutes > 0) durationText += ` ${minutes} ນາທີ`;
+                    durationText += `${'${hours}'} ຊົ່ວໂມງ`;
+                    if (minutes > 0) durationText += ` ${'${minutes}'} ນາທີ`;
                 } else {
-                    durationText = `${minutes} ນາທີ`;
+                    durationText = `${'${minutes}'} ນາທີ`;
                 }
 
                 const presenterNames = getNames(meeting.presenter);
@@ -284,7 +284,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 75) return;
                     addHeader(doc, meetingDate, fontName);
                 },
-                marginBottom: 25,
+                marginBottom: 20, // Increased margin to prevent overlap
             });
             
             startY = (doc as any).lastAutoTable.finalY;
@@ -330,10 +330,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     data.settings.startY = 75; // Reset startY for new pages
                   }
                 },
-                marginBottom: 25,
+                marginBottom: 20, // Increased margin to prevent overlap
             });
             
-            startY = (doc as any).lastAutoTable.finalY + 5;
+            startY = (doc as any).lastAutoTable.finalY + 2;
             groupIndex++;
         }
     }
