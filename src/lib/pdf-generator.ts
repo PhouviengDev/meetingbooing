@@ -94,12 +94,17 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
     
-    const title = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ ຄະນະຜູ້ອຳນວຍການ ແລະ ຄະນະຝ່າຍ';
-    const titleWidth = doc.getTextWidth(title);
+    const titleLines = ['ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ', 'ຄະນະຜູ້ອຳນວຍການ ແລະ ຄະນະຝ່າຍ'];
+    doc.text(titleLines, pageWidth / 2, 40, { align: 'center' });
 
-    doc.text(title, pageWidth / 2, 42, { align: 'center' });
+    const title1Width = doc.getTextWidth(titleLines[0]);
+    const title2Width = doc.getTextWidth(titleLines[1]);
+    const lineHeight = doc.getLineHeight() / doc.internal.scaleFactor;
+
     doc.setLineWidth(0.3);
-    doc.line((pageWidth - titleWidth) / 2, 43, (pageWidth + titleWidth) / 2, 43);
+    doc.line((pageWidth - title1Width) / 2, 41, (pageWidth + title1Width) / 2, 41);
+    doc.line((pageWidth - title2Width) / 2, 41 + lineHeight, (pageWidth + title2Width) / 2, 41 + lineHeight);
+
 
     doc.setFont(fontName, 'normal');
 
