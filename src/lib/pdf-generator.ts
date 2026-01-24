@@ -62,16 +62,36 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
+    doc.setTextColor(59, 130, 246); // Blue color for header text
     doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth / 2, 15, { align: 'center' });
     doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
     
-    doc.setDrawColor(0, 0, 0);
-    doc.line(14, 25, pageWidth - 28, 25);
+    doc.setTextColor(0, 0, 0); // Reset text color
+
+    // Decorative blue lines
+    doc.setDrawColor(59, 130, 246);
+    doc.setLineWidth(0.8);
+    doc.line(14, 28, pageWidth - 14, 28);
+    doc.setLineWidth(0.2);
+    doc.line(14, 29.2, pageWidth - 14, 29.2);
+
+    doc.setDrawColor(0, 0, 0); // Reset draw color
 
     doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
-    doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ', pageWidth / 2, 35, { align: 'center' });
-    doc.text('ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ', pageWidth / 2, 43, { align: 'center' });
+    
+    const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ';
+    const title2 = 'ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ';
+    const title1Width = doc.getTextWidth(title1);
+    const title2Width = doc.getTextWidth(title2);
+
+    doc.text(title1, pageWidth / 2, 35, { align: 'center' });
+    doc.setLineWidth(0.3);
+    doc.line((pageWidth - title1Width) / 2, 36, (pageWidth + title1Width) / 2, 36);
+
+    doc.text(title2, pageWidth / 2, 43, { align: 'center' });
+    doc.line((pageWidth - title2Width) / 2, 44, (pageWidth + title2Width) / 2, 44);
+
     doc.setFont(fontName, 'normal');
 
     doc.setFontSize(12);
@@ -219,9 +239,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontStyle: 'bold',
                     fontSize: 12,
                 },
-                didDrawPage: async (data) => {
+                didDrawPage: (data) => {
                     if (data.pageNumber > 1) {
-                       // await addHeader(doc, meetingDate, fontName);
+                       addHeader(doc, meetingDate, fontName);
                     }
                 }
             });
@@ -260,10 +280,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     6: { cellWidth: 30, halign: 'center' },
                     7: { cellWidth: 30, halign: 'center' },
                 },
-                didDrawPage: async (data) => {
+                didDrawPage: (data) => {
                     if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 70) return;
                     if (data.pageNumber > 1 || (data.pageNumber === 1 && !data.cursor?.y) || (data.cursor && data.cursor.y < startY)) {
-                       await addHeader(doc, meetingDate, fontName);
+                       addHeader(doc, meetingDate, fontName);
                     }
                 },
             });
