@@ -57,7 +57,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
     
     doc.setDrawColor(0, 0, 0);
-    doc.line(14, 25, pageWidth - 28, 25);
+    doc.line(14, 25, pageWidth - 14, 25);
 
     doc.setFontSize(18);
     doc.setFont(fontName, 'bold');
@@ -119,7 +119,7 @@ const getCoordinatorNames = (coordinator: Person | Person[] | undefined): string
 
 export const generatePdf = async (meetings: Meeting[]) => {
     const doc = new jsPDF({
-        orientation: 'l',
+        orientation: 'p',
         unit: 'mm',
         format: 'a4'
     }) as jsPDFWithAutoTable;
@@ -235,16 +235,15 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontStyle: 'bold',
                     font: fontName,
                     halign: 'center',
+                    valign: 'middle',
                 },
                 columnStyles: {
-                    0: { halign: 'center', cellWidth: 20 },
-                    1: { halign: 'center', cellWidth: 20 },
-                    2: { halign: 'center', cellWidth: 20 },
-                    3: { cellWidth: 77 },
-                    4: { cellWidth: 40 },
-                    5: { halign: 'center', cellWidth: 30 },
-                    6: { halign: 'center', cellWidth: 30 },
-                    7: { halign: 'center', cellWidth: 30 },
+                    0: { halign: 'center' },
+                    1: { halign: 'center' },
+                    2: { halign: 'center' },
+                    5: { halign: 'center' },
+                    6: { halign: 'center' },
+                    7: { halign: 'center' },
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {
