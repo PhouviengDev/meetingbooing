@@ -52,23 +52,23 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     }
     
     doc.setFont(fontName, 'normal');
-    doc.setFontSize(10);
+    doc.setFontSize(12);
     doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth / 2, 15, { align: 'center' });
     doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
     
     doc.setDrawColor(0, 0, 0);
     doc.line(14, 25, pageWidth - 28, 25);
 
-    doc.setFontSize(14);
+    doc.setFontSize(16);
     doc.setFont(fontName, 'bold');
     doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ', pageWidth / 2, 35, { align: 'center' });
     doc.text('ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ', pageWidth / 2, 43, { align: 'center' });
     doc.setFont(fontName, 'normal');
 
-    doc.setFontSize(12);
+    doc.setFontSize(14);
     doc.text(`ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 51, { align: 'center' });
 
-    doc.setFontSize(10);
+    doc.setFontSize(12);
     doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້', 14, 60);
 };
 
@@ -82,7 +82,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         doc.setFillColor(37, 99, 235);
         doc.rect(14, pageHeight - 25, pageWidth - 28, 12, 'F');
         
-        doc.setFontSize(8);
+        doc.setFontSize(10);
         doc.setTextColor(255, 255, 255);
         doc.setFont(fontName, 'normal');
         
@@ -205,7 +205,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 styles: {
                     font: fontName,
                     fontStyle: 'bold',
-                    fontSize: 12,
+                    fontSize: 14,
                 },
                 didDrawPage: async (data) => {
                     if (data.pageNumber > 1) {
@@ -223,7 +223,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 theme: 'grid',
                 styles: {
                     font: fontName,
-                    fontSize: 8,
+                    fontSize: 10,
                     cellPadding: 2,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -241,10 +241,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     1: { halign: 'center', cellWidth: 20 },
                     2: { halign: 'center', cellWidth: 20 },
                     3: { cellWidth: 87 },
-                    4: { cellWidth: 57 },
-                    5: { halign: 'left', cellWidth: 25 },
-                    6: { halign: 'center', cellWidth: 25 },
-                    7: { halign: 'left', cellWidth: 25 },
+                    4: { cellWidth: 30 },
+                    5: { halign: 'center', cellWidth: 35 },
+                    6: { halign: 'center', cellWidth: 35 },
+                    7: { halign: 'center', cellWidth: 30 },
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {
