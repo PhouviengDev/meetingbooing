@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const companyLogo = 'https://storage.googleapis.com/studioupldr-5c68f.appspot.com/user_image_uploads/01J3WJ6H7A8M9J1K3N7P5E8C9T/cse-blue-swirl-logo_1719888998499.png';
+const companyLogo = 'https://csenergy.la/wp-content/uploads/2023/12/logo-main-e1716353956271.png';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -69,36 +69,50 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setTextColor(0, 0, 0); // Reset text color
 
     // Decorative blue lines
+    const lineY1 = 28;
+    const lineY2 = 29.2;
+    const angleX1 = 55;
+    const angleX2 = 45;
+    const angleYOffset = 2;
+    
     doc.setDrawColor(59, 130, 246);
+    
+    // Top line (thick)
     doc.setLineWidth(0.8);
-    doc.line(14, 28, pageWidth - 14, 28);
+    doc.line(pageWidth - 14, lineY1, angleX1, lineY1); // main line
+    doc.line(angleX1, lineY1, angleX2, lineY1 + angleYOffset); // diagonal
+    doc.line(angleX2, lineY1 + angleYOffset, 14, lineY1 + angleYOffset); // under logo
+    
+    // Bottom line (thin)
     doc.setLineWidth(0.2);
-    doc.line(14, 29.2, pageWidth - 14, 29.2);
+    doc.line(pageWidth - 14, lineY2, angleX1, lineY2); // main line
+    doc.line(angleX1, lineY2, angleX2, lineY2 + angleYOffset); // diagonal
+    doc.line(angleX2, lineY2 + angleYOffset, 14, lineY2 + angleYOffset); // under logo
 
     doc.setDrawColor(0, 0, 0); // Reset draw color
 
     doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
     
-    const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ';
+    const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
     const title2 = 'ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ';
     const title1Width = doc.getTextWidth(title1);
     const title2Width = doc.getTextWidth(title2);
 
-    doc.text(title1, pageWidth / 2, 35, { align: 'center' });
+    doc.text(title1, pageWidth / 2, 38, { align: 'center' });
     doc.setLineWidth(0.3);
-    doc.line((pageWidth - title1Width) / 2, 36, (pageWidth + title1Width) / 2, 36);
+    doc.line((pageWidth - title1Width) / 2, 39, (pageWidth + title1Width) / 2, 39);
 
-    doc.text(title2, pageWidth / 2, 43, { align: 'center' });
-    doc.line((pageWidth - title2Width) / 2, 44, (pageWidth + title2Width) / 2, 44);
+    doc.text(title2, pageWidth / 2, 46, { align: 'center' });
+    doc.line((pageWidth - title2Width) / 2, 47, (pageWidth + title2Width) / 2, 47);
 
     doc.setFont(fontName, 'normal');
 
     doc.setFontSize(12);
-    doc.text(`ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 51, { align: 'center' });
+    doc.text(`ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 54, { align: 'center' });
 
     doc.setFontSize(10);
-    doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້', 14, 60);
+    doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້', 14, 63);
 };
 
 const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
@@ -227,10 +241,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
             });
             
             autoTable(doc, {
-                startY: startY + 10,
+                startY: startY,
                 head: [[{
                   content: `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`,
-                  styles: { halign: 'left' }
+                  styles: { halign: 'left', valign: 'top' }
                 }]],
                 body: [],
                 theme: 'plain',
@@ -286,6 +300,12 @@ export const generatePdf = async (meetings: Meeting[]) => {
                        addHeader(doc, meetingDate, fontName);
                     }
                 },
+                willDrawPage: (data) => {
+                  if (data.pageNumber > 1) {
+                    data.settings.startY = 70; // Reset startY for new pages
+                  }
+                },
+                
             });
             
             startY = (doc as any).lastAutoTable.finalY + 15;
