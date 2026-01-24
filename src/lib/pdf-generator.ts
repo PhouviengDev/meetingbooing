@@ -54,7 +54,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'PNG', 14, 8, 16, 17);
+            doc.addImage(logoBase64, 'PNG', 14, 8, 30, 16);
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
@@ -72,8 +72,8 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
 
     const lineY = 19;
     const lineDrop = 4;
-    const diagonalStart = 45; 
-    const diagonalEnd = 55; 
+    const diagonalStartX = 45;
+    const diagonalEndX = 55; 
 
     doc.setDrawColor(26, 115, 232);
     
