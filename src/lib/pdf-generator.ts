@@ -169,17 +169,17 @@ export const generatePdf = async (meetings: Meeting[]) => {
             const meetingsForType = groupedMeetings[type];
 
             const tableData = meetingsForType.map((meeting, index) => {
-                const attendees = Array.isArray(meeting.attendees) ? meeting.attendees.map((a, i) => `${'${i + 1}.'} ${a.name}`).join('\n') : '';
+                const attendees = Array.isArray(meeting.attendees) ? meeting.attendees.map((a, i) => `${i + 1}. ${a.name}`).join('\n') : '';
                 const durationInMinutes = differenceInMinutes(new Date(meeting.endTime), new Date(meeting.startTime));
                 let durationText = '';
                 const hours = Math.floor(durationInMinutes / 60);
                 const minutes = durationInMinutes % 60;
                 
                 if (hours > 0) {
-                    durationText += `${'${hours}'} ຊົ່ວໂມງ`;
-                    if (minutes > 0) durationText += ` ${'${minutes}'} ນາທີ`;
+                    durationText += `${hours} ຊົ່ວໂມງ`;
+                    if (minutes > 0) durationText += ` ${minutes} ນາທີ`;
                 } else {
-                    durationText = `${'${minutes}'} ນາທີ`;
+                    durationText = `${minutes} ນາທີ`;
                 }
 
                 const presenterNames = getNames(meeting.presenter);
