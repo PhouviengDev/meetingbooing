@@ -54,7 +54,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'PNG', 14, 8, 12, 16);
+            doc.addImage(logoBase64, 'PNG', 14, 8, 15, 16);
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
@@ -72,24 +72,24 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
 
     const lineY = 19;
     const lineDrop = 4;
-    const diagonalStart = 45; 
-    const diagonalEnd = 35; 
+    const diagonalStart = 35; 
+    const diagonalEnd = 30; 
 
     doc.setDrawColor(26, 115, 232);
     
-    // Thick line (on top)
-    doc.setLineWidth(0.8);
-    const thickLineY = lineY;
-    doc.line(pageWidth - 14, thickLineY, diagonalStart, thickLineY);
-    doc.line(diagonalStart, thickLineY, diagonalEnd, thickLineY + lineDrop);
-    doc.line(diagonalEnd, thickLineY + lineDrop, 14, thickLineY + lineDrop);
-
-    // Thin line (below)
+    // Thin line (on top)
     doc.setLineWidth(0.2);
-    const thinLineY = lineY + 1.2; // Spacing between lines
+    const thinLineY = lineY;
     doc.line(pageWidth - 14, thinLineY, diagonalStart, thinLineY);
     doc.line(diagonalStart, thinLineY, diagonalEnd, thinLineY + lineDrop);
     doc.line(diagonalEnd, thinLineY + lineDrop, 14, thinLineY + lineDrop);
+
+    // Thick line (below)
+    doc.setLineWidth(1.0);
+    const thickLineY = lineY + 1.2; // Spacing between lines
+    doc.line(pageWidth - 14, thickLineY, diagonalStart, thickLineY);
+    doc.line(diagonalStart, thickLineY, diagonalEnd, thickLineY + lineDrop);
+    doc.line(diagonalEnd, thickLineY + lineDrop, 14, thickLineY + lineDrop);
 
     doc.setDrawColor(0, 0, 0); // Reset draw color
     
