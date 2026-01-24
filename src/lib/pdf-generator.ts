@@ -23,7 +23,16 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
     try {
         const response = await fetch(`/api/image-proxy?url=${encodeURIComponent(url)}`);
         if (!response.ok) {
-            console.error(`Failed to fetch image via proxy: ${response.statusText}`);
+            let errorDetails = `Status: ${response.status}`;
+            try {
+                const text = await response.text();
+                if(text) {
+                  errorDetails += `, Body: ${text}`;
+                }
+            } catch (e) {
+                // Ignore if we can't read the body
+            }
+            console.error(`Failed to fetch image via proxy: ${errorDetails}`);
             return null;
         }
         const blob = await response.blob();
@@ -52,23 +61,23 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     }
     
     doc.setFont(fontName, 'normal');
-    doc.setFontSize(16);
+    doc.setFontSize(10);
     doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth / 2, 15, { align: 'center' });
     doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
     
     doc.setDrawColor(0, 0, 0);
     doc.line(14, 25, pageWidth - 28, 25);
 
-    doc.setFontSize(20);
+    doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
     doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ', pageWidth / 2, 35, { align: 'center' });
     doc.text('ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ', pageWidth / 2, 43, { align: 'center' });
     doc.setFont(fontName, 'normal');
 
-    doc.setFontSize(18);
+    doc.setFontSize(12);
     doc.text(`ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 51, { align: 'center' });
 
-    doc.setFontSize(16);
+    doc.setFontSize(10);
     doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້', 14, 60);
 };
 
@@ -82,7 +91,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         doc.setFillColor(37, 99, 235);
         doc.rect(14, pageHeight - 25, pageWidth - 28, 12, 'F');
         
-        doc.setFontSize(12);
+        doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
         doc.setFont(fontName, 'normal');
         
@@ -208,11 +217,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 styles: {
                     font: fontName,
                     fontStyle: 'bold',
-                    fontSize: 18,
+                    fontSize: 12,
                 },
                 didDrawPage: async (data) => {
                     if (data.pageNumber > 1) {
-                        await addHeader(doc, meetingDate, fontName);
+                       // await addHeader(doc, meetingDate, fontName);
                     }
                 }
             });
@@ -226,7 +235,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 theme: 'grid',
                 styles: {
                     font: fontName,
-                    fontSize: 10,
+                    fontSize: 9,
                     cellPadding: 2,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -239,7 +248,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     font: fontName,
                     halign: 'center',
                     valign: 'top',
-                    fontSize: 12,
+                    fontSize: 10,
                 },
                 columnStyles: {
                     0: { cellWidth: 17, halign: 'center' },
