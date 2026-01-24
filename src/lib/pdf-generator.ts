@@ -68,39 +68,40 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
-    const lineY1 = 30;
-    const lineY2 = lineY1 + 0.5;
-    const angleX1 = 60;
-    const angleX2 = 55;
-    const angleYOffset = 3;
+    const lineY = 28; // Starting Y of the straight part of the line
+    const lineDrop = 4; // How much the line drops
+    const diagonalStart = 60; // Where the diagonal part starts
+    const diagonalEnd = 50; // Where the diagonal part ends
 
-    doc.setDrawColor(26, 115, 232); // blue-500
+    doc.setDrawColor(26, 115, 232);
 
-    // Top line
-    doc.setLineWidth(0.6);
-    doc.line(pageWidth - 14, lineY1, angleX1, lineY1); // main line
-    doc.line(angleX1, lineY1, angleX2, lineY1 + angleYOffset); // diagonal
-    doc.line(angleX2, lineY1 + angleYOffset, 14, lineY1 + angleYOffset); // under logo
-
-    // Bottom line
-    doc.setLineWidth(0.2);
-    doc.line(pageWidth - 14, lineY2, angleX1, lineY2); // main line
-    doc.line(angleX1, lineY2, angleX2, lineY2 + angleYOffset); // diagonal
-    doc.line(angleX2, lineY2 + angleYOffset, 14, lineY2 + angleYOffset); // under logo
-
+    // Thick line
+    doc.setLineWidth(0.8);
+    doc.line(pageWidth - 14, lineY, diagonalStart, lineY); // Right straight part
+    doc.line(diagonalStart, lineY, diagonalEnd, lineY + lineDrop); // Diagonal part
+    doc.line(diagonalEnd, lineY + lineDrop, 14, lineY + lineDrop); // Left straight part
+    
+    // Thin line (1mm below the thick line)
+    doc.setLineWidth(0.3);
+    doc.line(pageWidth - 14, lineY + 1, diagonalStart, lineY + 1); // Right straight part
+    doc.line(diagonalStart, lineY + 1, diagonalEnd, lineY + lineDrop + 1); // Diagonal part
+    doc.line(diagonalEnd, lineY + lineDrop + 1, 14, lineY + lineDrop + 1); // Left straight part
 
     doc.setDrawColor(0, 0, 0); // Reset draw color
-
+    
     doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
     
-    const titleLine = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງຄະນະຜູ້ອຳນວຍການ ແລະ ຄະນະຝ່າຍ';
-    doc.text(titleLine, pageWidth / 2, 45, { align: 'center' });
+    const titleLine1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
+    const titleLine2 = 'ຄະນະຜູ້ອຳນວຍການ ແລະ ຄະນະຝ່າຍ';
+    doc.text(titleLine1, pageWidth / 2, 45, { align: 'center' });
+    doc.text(titleLine2, pageWidth / 2, 51, { align: 'center' });
 
-    const titleWidth = doc.getTextWidth(titleLine);
-
+    const titleWidth1 = doc.getTextWidth(titleLine1);
+    const titleWidth2 = doc.getTextWidth(titleLine2);
     doc.setLineWidth(0.3);
-    doc.line((pageWidth - titleWidth) / 2, 46, (pageWidth + titleWidth) / 2, 46);
+    doc.line((pageWidth - titleWidth1) / 2, 46, (pageWidth + titleWidth1) / 2, 46);
+    doc.line((pageWidth - titleWidth2) / 2, 52, (pageWidth + titleWidth2) / 2, 52);
 
 
     doc.setFont(fontName, 'normal');
@@ -108,13 +109,13 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFontSize(12);
     const dateText = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
     const dateTextWidth = doc.getTextWidth(dateText);
-    doc.text(dateText, pageWidth / 2, 58, { align: 'center' });
+    doc.text(dateText, pageWidth / 2, 62, { align: 'center' });
     doc.setLineWidth(0.3);
-    doc.line((pageWidth - dateTextWidth) / 2, 59, (pageWidth + dateTextWidth) / 2, 59);
+    doc.line((pageWidth - dateTextWidth) / 2, 63, (pageWidth + dateTextWidth) / 2, 63);
 
 
     doc.setFontSize(10);
-    doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້:', pageWidth / 2, 67, { align: 'center' });
+    doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້:', pageWidth / 2, 72, { align: 'center' });
 };
 
 const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
@@ -133,21 +134,21 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         
         // Decorative border lines on top of the blue box
         const lineY1 = footerStartY;
-        const lineY2 = lineY1 + 0.5;
+        const lineY2 = lineY1 + 1;
         const angleX1 = pageWidth - 60;
-        const angleX2 = pageWidth - 55;
-        const angleYOffset = -3;
+        const angleX2 = pageWidth - 50;
+        const angleYOffset = -4;
         
         doc.setDrawColor(255, 255, 255); // White for border
         
         // Top line (thick)
-        doc.setLineWidth(0.6);
+        doc.setLineWidth(0.8);
         doc.line(14, lineY1, angleX1, lineY1);
         doc.line(angleX1, lineY1, angleX2, lineY1 + angleYOffset);
         doc.line(angleX2, lineY1 + angleYOffset, pageWidth - 14, lineY1 + angleYOffset);
         
         // Bottom line (thin)
-        doc.setLineWidth(0.2);
+        doc.setLineWidth(0.3);
         doc.line(14, lineY2, angleX1, lineY2);
         doc.line(angleX1, lineY2, angleX2, lineY2 + angleYOffset);
         doc.line(angleX2, lineY2 + angleYOffset, pageWidth - 14, lineY2 + angleYOffset);
