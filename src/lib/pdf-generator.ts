@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const companyLogo = 'https://storage.googleapis.com/studioupldr-5c68f.appspot.com/user_image_uploads/01J3WCH391G1J8P0M4YQAQP7V8/cse-blue-swirl-logo_1720194883491.png';
+const companyLogo = 'https://storage.googleapis.com/studioupldr-5c68f.appspot.com/user_image_uploads/01J3Q5B5B5Y4420M25327S3AWT/cse-blue-swirl-logo_1719586358893.png';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
