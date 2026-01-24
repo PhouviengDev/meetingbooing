@@ -109,7 +109,12 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFont(fontName, 'normal');
 
     doc.setFontSize(12);
-    doc.text(`ປະຈຳວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 54, { align: 'center' });
+    const dateText = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
+    const dateTextWidth = doc.getTextWidth(dateText);
+    doc.text(dateText, pageWidth / 2, 54, { align: 'center' });
+    doc.setLineWidth(0.3);
+    doc.line((pageWidth - dateTextWidth) / 2, 55, (pageWidth + dateTextWidth) / 2, 55);
+
 
     doc.setFontSize(10);
     doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້:', pageWidth / 2, 63, { align: 'center' });
