@@ -65,15 +65,15 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setTextColor(26, 115, 232);
     const headerLine1 = 'ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ';
     const headerLine2 = 'ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ';
-    doc.text(headerLine1, pageWidth / 2, 15, { align: 'center' });
-    doc.text(headerLine2, pageWidth / 2, 22, { align: 'center' });
+    doc.text(headerLine1, pageWidth - 14, 15, { align: 'right' });
+    doc.text(headerLine2, pageWidth - 14, 22, { align: 'right' });
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
     const lineY = 28;
-    const lineDrop = 4;
-    const diagonalStart = 60;
-    const diagonalEnd = 50;
+    const lineDrop = 4; // How much the diagonal line drops
+    const diagonalStart = pageWidth - 70; // Where the diagonal starts from the right
+    const diagonalEnd = diagonalStart - 10; // Where the diagonal ends
 
     doc.setDrawColor(26, 115, 232);
 
@@ -83,11 +83,12 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.line(diagonalStart, lineY, diagonalEnd, lineY + lineDrop);
     doc.line(diagonalEnd, lineY + lineDrop, 14, lineY + lineDrop);
     
-    // Thin line (1mm below the thick line)
+    // Thin line (1mm above the thick line)
     doc.setLineWidth(0.3);
-    doc.line(pageWidth - 14, lineY + 1, diagonalStart, lineY + 1);
-    doc.line(diagonalStart, lineY + 1, diagonalEnd, lineY + lineDrop + 1);
-    doc.line(diagonalEnd, lineY + lineDrop + 1, 14, lineY + lineDrop + 1);
+    const thinLineY = lineY - 1.2;
+    doc.line(pageWidth - 14, thinLineY, diagonalStart, thinLineY);
+    doc.line(diagonalStart, thinLineY, diagonalEnd, thinLineY + lineDrop);
+    doc.line(diagonalEnd, thinLineY + lineDrop, 14, thinLineY + lineDrop);
 
     doc.setDrawColor(0, 0, 0); // Reset draw color
     
@@ -128,17 +129,16 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         
-        const footerHeight = 20;
+        const footerHeight = 18;
         const footerStartY = pageHeight - footerHeight;
 
         // Blue background for footer text area
         doc.setFillColor(26, 115, 232); 
         doc.rect(0, footerStartY, pageWidth, footerHeight, 'F');
         
-        // Decorative border lines on top of the blue box
-        const lineOffsetY = 4; // distance from top of footer box
-        const thinLineY = footerStartY + lineOffsetY;
-        const thickLineY = thinLineY + 0.8; // thick line is 0.8mm below thin line
+        const lineOffsetY = 4;
+        const thickLineY = footerStartY + lineOffsetY;
+        const thinLineY = thickLineY - 0.8;
         
         const angleUp = -3;
         const diagonalStartX = pageWidth - 70;
@@ -148,31 +148,26 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         
         // Top line (thin)
         doc.setLineWidth(0.2);
-        doc.line(14, thinLineY, diagonalStartX, thinLineY); // Left straight part
-        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY + angleUp); // Diagonal part
-        doc.line(diagonalEndX, thinLineY + angleUp, pageWidth - 14, thinLineY + angleUp); // Right straight part
+        doc.line(14, thinLineY, diagonalStartX, thinLineY);
+        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY + angleUp);
+        doc.line(diagonalEndX, thinLineY + angleUp, pageWidth - 14, thinLineY + angleUp);
         
         // Bottom line (thick)
         doc.setLineWidth(0.6);
-        doc.line(14, thickLineY, diagonalStartX, thickLineY); // Left straight part
-        doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY + angleUp); // Diagonal part
-        doc.line(diagonalEndX, thickLineY + angleUp, pageWidth - 14, thickLineY + angleUp); // Right straight part
+        doc.line(14, thickLineY, diagonalStartX, thickLineY);
+        doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY + angleUp);
+        doc.line(diagonalEndX, thickLineY + angleUp, pageWidth - 14, thickLineY + angleUp);
         
-        // Footer text
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
         
-        const footerTextYStart = footerStartY + 8;
+        const footerTextYStart = footerStartY + 9;
         
-        // Line 1: Company Name
         doc.setFont(fontName, 'bold');
         doc.text('ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ', 18, footerTextYStart);
         
-        // Subsequent lines
         doc.setFont(fontName, 'normal');
         doc.text('ຕັ້ງຢູ່ອາຄານ ຈະເລີນເຊກອງ ພະລັງງານ, ຖະໜົນ ໜອງບອນ, ໜ່ວຍ 8, ບ້ານ ໜອງບອນ, ເມືອງ ໄຊເສດຖາ, ນະຄອນຫຼວງວຽງຈັນ, ສປປ ລາວ', 18, footerTextYStart + 4);
-        doc.text('CSE Building, Nongbone Road, Unit 8, Nongbone Village, Saysettha District, Viane Capital, Lao PDR', 18, footerTextYStart + 7);
-        doc.text('Tel: (+856 021) 417788, 417789 Email: headoffice@csenergy.la', 18, footerTextYStart + 10);
     }
 };
 
@@ -289,7 +284,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 75) return;
                     addHeader(doc, meetingDate, fontName);
                 },
-                marginBottom: 35,
+                marginBottom: 25,
             });
             
             startY = (doc as any).lastAutoTable.finalY;
@@ -335,10 +330,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     data.settings.startY = 75; // Reset startY for new pages
                   }
                 },
-                marginBottom: 35,
+                marginBottom: 25,
             });
             
-            startY = (doc as any).lastAutoTable.finalY + 15;
+            startY = (doc as any).lastAutoTable.finalY + 5;
             groupIndex++;
         }
     }
