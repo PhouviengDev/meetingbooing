@@ -199,7 +199,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
             
             autoTable(doc, {
                 startY: startY + 10,
-                head: [[`${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`]],
+                head: [[{
+                  content: `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`,
+                  styles: { halign: 'left' }
+                }]],
                 body: [],
                 theme: 'plain',
                 styles: {
@@ -227,7 +230,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     cellPadding: 2,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
-                    valign: 'middle',
+                    valign: 'top',
                 },
                 headStyles: {
                     fillColor: [224, 224, 224],
@@ -235,18 +238,18 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontStyle: 'bold',
                     font: fontName,
                     halign: 'center',
-                    valign: 'middle',
+                    valign: 'top',
                     fontSize: 12,
                 },
                 columnStyles: {
-                    0: { cellWidth: 17, halign: 'center', valign: 'middle' }, // ລ/ດ
-                    1: { cellWidth: 27, halign: 'center', valign: 'middle' }, // ເວລາ
-                    2: { cellWidth: 25, halign: 'center', valign: 'middle' }, // ກຳນົດເວລາ
-                    3: { cellWidth: 63, valign: 'middle' },                   // ບົດລາຍງານ
-                    4: { cellWidth: 40, valign: 'middle' },                   // ຜູ້ເຂົ້າຮ່ວມ
-                    5: { cellWidth: 30, halign: 'center', valign: 'middle' }, // ຜູ້ຮັບຜິດຊອບ/ນຳສະເໜີ
-                    6: { cellWidth: 30, halign: 'center', valign: 'middle' }, // ສະຖານທີ່/ຫ້ອງປະຊຸມ
-                    7: { cellWidth: 30, halign: 'center', valign: 'middle' }, // ຮັບຜິດຊອບ/ປະສານງານ
+                    0: { cellWidth: 17, halign: 'center' },
+                    1: { cellWidth: 27, halign: 'center' },
+                    2: { cellWidth: 25, halign: 'center' },
+                    3: { cellWidth: 63 },
+                    4: { cellWidth: 40 },
+                    5: { cellWidth: 30, halign: 'center' },
+                    6: { cellWidth: 30, halign: 'center' },
+                    7: { cellWidth: 30, halign: 'center' },
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {
