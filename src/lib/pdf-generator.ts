@@ -68,26 +68,26 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
-    // Decorative blue lines
     const lineY1 = 28;
-    const lineY2 = 29.2;
-    const angleX1 = 55;
-    const angleX2 = 45;
-    const angleYOffset = 2;
-    
-    doc.setDrawColor(59, 130, 246);
-    
-    // Top line (thick)
-    doc.setLineWidth(0.8);
+    const lineY2 = lineY1 + 0.5;
+    const angleX1 = 60;
+    const angleX2 = 55;
+    const angleYOffset = 3;
+
+    doc.setDrawColor(59, 130, 246); // blue-500
+
+    // Top line
+    doc.setLineWidth(0.6);
     doc.line(pageWidth - 14, lineY1, angleX1, lineY1); // main line
     doc.line(angleX1, lineY1, angleX2, lineY1 + angleYOffset); // diagonal
     doc.line(angleX2, lineY1 + angleYOffset, 14, lineY1 + angleYOffset); // under logo
-    
-    // Bottom line (thin)
+
+    // Bottom line
     doc.setLineWidth(0.2);
     doc.line(pageWidth - 14, lineY2, angleX1, lineY2); // main line
     doc.line(angleX1, lineY2, angleX2, lineY2 + angleYOffset); // diagonal
     doc.line(angleX2, lineY2 + angleYOffset, 14, lineY2 + angleYOffset); // under logo
+
 
     doc.setDrawColor(0, 0, 0); // Reset draw color
 
@@ -127,25 +127,49 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
     
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
-        doc.setFillColor(37, 99, 235);
-        doc.rect(14, pageHeight - 25, pageWidth - 28, 12, 'F');
         
+        const footerStartY = pageHeight - 25;
+
+        // Blue background for footer text area
+        doc.setFillColor(0, 51, 153); // Dark blue
+        doc.rect(0, footerStartY, pageWidth, 25, 'F');
+        
+        // Decorative border lines on top of the blue box
+        const lineY1 = footerStartY;
+        const lineY2 = lineY1 + 0.5;
+        const angleX1 = pageWidth - 60;
+        const angleX2 = pageWidth - 55;
+        const angleYOffset = -3;
+        
+        doc.setDrawColor(0, 122, 255); // Lighter blue for border
+        
+        // Top line (thick)
+        doc.setLineWidth(0.6);
+        doc.line(14, lineY1, angleX1, lineY1);
+        doc.line(angleX1, lineY1, angleX2, lineY1 + angleYOffset);
+        doc.line(angleX2, lineY1 + angleYOffset, pageWidth - 14, lineY1 + angleYOffset);
+        
+        // Bottom line (thin)
+        doc.setLineWidth(0.2);
+        doc.line(14, lineY2, angleX1, lineY2);
+        doc.line(angleX1, lineY2, angleX2, lineY2 + angleYOffset);
+        doc.line(angleX2, lineY2 + angleYOffset, pageWidth - 14, lineY2 + angleYOffset);
+        
+        // Footer text
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
+        
+        const footerTextYStart = footerStartY + 8;
+        
+        // Line 1: Company Name
+        doc.setFont(fontName, 'bold');
+        doc.text('ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ', 18, footerTextYStart);
+        
+        // Subsequent lines
         doc.setFont(fontName, 'normal');
-        
-        const footerText = [
-            'ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ',
-            'ຕຶກຫ້ອງການ ຈະເລີນເຊກອງ ພະລັງງານ, ຖະໜົນ ໜອງບອນ, ໜ່ວຍ 8, ບ້ານ ໜອງບອນ, ເມືອງ ໄຊເສດຖາ, ນະຄອນຫຼວງວຽງຈັນ, ສປປ ລາວ',
-            'CSE Building, Nongbone Road, Unit 8, Nongbone Village, Saysettha District, Vientiane Capital, Lao PDR',
-            'Tel: (+856 21) 417786, 417789 Email: headoffice@csenergy.la'
-        ];
-        
-        const footerYStart = pageHeight - 22;
-        doc.text(footerText[0], pageWidth / 2, footerYStart, { align: 'center' });
-        doc.text(footerText[1], pageWidth / 2, footerYStart + 3, { align: 'center' });
-        doc.text(footerText[2], pageWidth / 2, footerYStart + 6, { align: 'center' });
-        doc.text(footerText[3], pageWidth / 2, footerYStart + 9, { align: 'center' });
+        doc.text('ຕັ້ງຢູ່ອາຄານ ຈະເລີນເຊກອງ ພະລັງງານ, ຖະໜົນ ໜອງບອນ, ໜ່ວຍ 8, ບ້ານ ໜອງບອນ, ເມືອງ ໄຊເສດຖາ, ນະຄອນຫຼວງວຽງຈັນ, ສປປ ລາວ', 18, footerTextYStart + 4);
+        doc.text('CSE Building, Nongbone Road, Unit 8, Nongbone Village, Saysettha District, Vientiane Capital, Lao PDR', 18, footerTextYStart + 7);
+        doc.text('Tel: (+856 021) 417788, 417789 Email: headoffice@csenergy.la', 18, footerTextYStart + 10);
     }
 };
 
