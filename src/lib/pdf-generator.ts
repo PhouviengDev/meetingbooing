@@ -119,7 +119,7 @@ const getCoordinatorNames = (coordinator: Person | Person[] | undefined): string
 
 export const generatePdf = async (meetings: Meeting[]) => {
     const doc = new jsPDF({
-        orientation: 'l',
+        orientation: 'p',
         unit: 'mm',
         format: 'a4'
     }) as jsPDFWithAutoTable;
@@ -223,7 +223,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 theme: 'grid',
                 styles: {
                     font: fontName,
-                    fontSize: 14,
+                    fontSize: 12,
                     cellPadding: 2,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -236,16 +236,17 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
+                    fontSize: 14,
                 },
                 columnStyles: {
-                    0: { cellWidth: 10, halign: 'center', valign: 'middle' },
-                    1: { cellWidth: 25, halign: 'center', valign: 'middle' },
-                    2: { cellWidth: 25, halign: 'center', valign: 'middle' },
-                    3: { cellWidth: 60, valign: 'middle' },
-                    4: { cellWidth: 59, valign: 'middle' },
-                    5: { cellWidth: 30, halign: 'center', valign: 'middle' },
-                    6: { cellWidth: 30, halign: 'center', valign: 'middle' },
-                    7: { cellWidth: 30, halign: 'center', valign: 'middle' },
+                    0: { cellWidth: 10, halign: 'center' },
+                    1: { cellWidth: 20, halign: 'center' },
+                    2: { cellWidth: 20, halign: 'center' },
+                    3: { cellWidth: 40 },
+                    4: { cellWidth: 35 },
+                    5: { cellWidth: 25, halign: 'center' },
+                    6: { cellWidth: 25, halign: 'center' },
+                    7: { cellWidth: 25, halign: 'center' },
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {
