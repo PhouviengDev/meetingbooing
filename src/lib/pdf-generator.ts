@@ -107,7 +107,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.text(`ປະຈຳວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 54, { align: 'center' });
 
     doc.setFontSize(10);
-    doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້', pageWidth / 2, 63, { align: 'center' });
+    doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້:', pageWidth / 2, 63, { align: 'center' });
 };
 
 const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
@@ -170,6 +170,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         const base64String = phetsarathOTBase64.split(',')[1] || phetsarathOTBase64;
         doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
         doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
+        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'bold');
         fontName = 'Phetsarath-OT'; // Use the custom font if loading is successful
       }
     } catch (e) {
