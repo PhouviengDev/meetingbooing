@@ -54,7 +54,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'PNG', 14, 8, 15, 20);
+            doc.addImage(logoBase64, 'PNG', 14, 8, 17, 20);
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
@@ -65,8 +65,8 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setTextColor(26, 115, 232);
     const headerLine1 = 'ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ';
     const headerLine2 = 'ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ';
-    doc.text(headerLine1, pageWidth / 2, 10, { align: 'center' });
-    doc.text(headerLine2, pageWidth / 2, 15, { align: 'center' });
+    doc.text(headerLine1, pageWidth / 2, 12, { align: 'center' });
+    doc.text(headerLine2, pageWidth / 2, 17, { align: 'center' });
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
@@ -86,7 +86,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     // Thin line (below)
     doc.setLineWidth(0.2);
-    const thinLineY = lineY + 0.4;
+    const thinLineY = lineY + 0.8; // Increased spacing
     doc.line(pageWidth - 14, thinLineY, diagonalStart, thinLineY);
     doc.line(diagonalStart, thinLineY, diagonalEnd, thinLineY + lineDrop);
     doc.line(diagonalEnd, thinLineY + lineDrop, 14, thinLineY + lineDrop);
@@ -138,8 +138,8 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         doc.rect(0, footerStartY, pageWidth, footerHeight, 'F');
         
         const lineOffsetY = 2.5; // Adjusted offset
-        const thickLineY = footerStartY + lineOffsetY;
-        const thinLineY = thickLineY - 0.8;
+        const thinLineY = footerStartY + lineOffsetY;
+        const thickLineY = thinLineY + 0.8;
         
         const angleUp = -3;
         const diagonalStartX = pageWidth - 70;
@@ -334,7 +334,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 marginBottom: 20,
             });
             
-            startY = (doc as any).lastAutoTable.finalY;
+            startY = (doc as any).lastAutoTable.finalY + 2; // Keep space between tables
             groupIndex++;
         }
     }
