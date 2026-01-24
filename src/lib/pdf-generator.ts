@@ -239,14 +239,14 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontSize: 12,
                 },
                 columnStyles: {
-                    0: { cellWidth: 12, halign: 'center' },
-                    1: { cellWidth: 20, halign: 'center' },
-                    2: { cellWidth: 25, halign: 'center' },
-                    3: { cellWidth: 68 },
-                    4: { cellWidth: 45 },
-                    5: { cellWidth: 30, halign: 'center' },
-                    6: { cellWidth: 30, halign: 'center' },
-                    7: { cellWidth: 30, halign: 'center' },
+                    0: { cellWidth: 15, halign: 'center', valign: 'middle' },
+                    1: { cellWidth: 25, halign: 'center', valign: 'middle' },
+                    2: { cellWidth: 25, halign: 'center', valign: 'middle' },
+                    3: { cellWidth: 50, valign: 'middle' },
+                    4: { cellWidth: 55, valign: 'middle' },
+                    5: { cellWidth: 30, halign: 'center', valign: 'middle' },
+                    6: { cellWidth: 30, halign: 'center', valign: 'middle' },
+                    7: { cellWidth: 30, halign: 'center', valign: 'middle' },
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {
