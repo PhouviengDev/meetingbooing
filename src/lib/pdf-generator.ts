@@ -119,7 +119,7 @@ const getCoordinatorNames = (coordinator: Person | Person[] | undefined): string
 
 export const generatePdf = async (meetings: Meeting[]) => {
     const doc = new jsPDF({
-        orientation: 'p',
+        orientation: 'l',
         unit: 'mm',
         format: 'a4'
     }) as jsPDFWithAutoTable;
@@ -238,12 +238,14 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     valign: 'middle',
                 },
                 columnStyles: {
-                    0: { halign: 'center' },
-                    1: { halign: 'center' },
-                    2: { halign: 'center' },
-                    5: { halign: 'center' },
-                    6: { halign: 'center' },
-                    7: { halign: 'center' },
+                    0: { cellWidth: 10, halign: 'center' },
+                    1: { cellWidth: 25, halign: 'center' },
+                    2: { cellWidth: 25, halign: 'center' },
+                    3: { cellWidth: 60 },
+                    4: { cellWidth: 50 },
+                    5: { cellWidth: 33, halign: 'center' },
+                    6: { cellWidth: 33, halign: 'center' },
+                    7: { cellWidth: 33, halign: 'center' },
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {
