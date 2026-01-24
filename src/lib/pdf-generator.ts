@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const companyLogo = 'https://csenergy.la/wp-content/uploads/2023/12/logo-main-e1716353956271.png';
+const companyLogo = 'https://csenergy.la/share.jpg';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -94,7 +94,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
     
-    const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
+    const title1 = 'ແຈ້ງການກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
     const title2 = 'ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ';
     const title1Width = doc.getTextWidth(title1);
     const title2Width = doc.getTextWidth(title2);
@@ -109,7 +109,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFont(fontName, 'normal');
 
     doc.setFontSize(12);
-    doc.text(`ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 54, { align: 'center' });
+    doc.text(`ປະຈຳວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 54, { align: 'center' });
 
     doc.setFontSize(10);
     doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້', 14, 63);
@@ -254,9 +254,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontSize: 12,
                 },
                 didDrawPage: (data) => {
-                    if (data.pageNumber > 1) {
-                       addHeader(doc, meetingDate, fontName);
-                    }
+                    if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 70) return;
+                    addHeader(doc, meetingDate, fontName);
                 }
             });
             
@@ -296,9 +295,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
                 didDrawPage: (data) => {
                     if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 70) return;
-                    if (data.pageNumber > 1 || (data.pageNumber === 1 && !data.cursor?.y) || (data.cursor && data.cursor.y < startY)) {
-                       addHeader(doc, meetingDate, fontName);
-                    }
+                     addHeader(doc, meetingDate, fontName);
                 },
                 willDrawPage: (data) => {
                   if (data.pageNumber > 1) {
