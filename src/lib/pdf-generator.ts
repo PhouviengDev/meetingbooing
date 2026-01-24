@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const companyLogo = 'https://csenergy.la/share.jpg';
+const companyLogo = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769248221/CSE_Logo-removebg-preview_h0x0bs.png';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -126,30 +126,32 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         
-        const footerStartY = pageHeight - 25;
+        const footerHeight = 25;
+        const footerStartY = pageHeight - footerHeight;
 
         // Blue background for footer text area
         doc.setFillColor(26, 115, 232); 
-        doc.rect(0, footerStartY, pageWidth, 25, 'F');
+        doc.rect(0, footerStartY, pageWidth, footerHeight, 'F');
         
         // Decorative border lines on top of the blue box
-        const thinLineY = footerStartY;
-        const thickLineY = thinLineY + 1;
+        const lineOffsetY = 4; // distance from top of footer box
+        const thinLineY = footerStartY + lineOffsetY;
+        const thickLineY = thinLineY + 0.8; // thick line is 0.8mm below thin line
         
-        const angleUp = -4; // How much the line goes up
-        const diagonalStartX = pageWidth - 60; // Where the diagonal part starts
-        const diagonalEndX = pageWidth - 50;   // Where the diagonal part ends
+        const angleUp = -3;
+        const diagonalStartX = pageWidth - 70;
+        const diagonalEndX = pageWidth - 60;
 
         doc.setDrawColor(255, 255, 255); // White for border
         
         // Top line (thin)
-        doc.setLineWidth(0.3);
+        doc.setLineWidth(0.2);
         doc.line(14, thinLineY, diagonalStartX, thinLineY); // Left straight part
         doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY + angleUp); // Diagonal part
         doc.line(diagonalEndX, thinLineY + angleUp, pageWidth - 14, thinLineY + angleUp); // Right straight part
         
         // Bottom line (thick)
-        doc.setLineWidth(0.8);
+        doc.setLineWidth(0.6);
         doc.line(14, thickLineY, diagonalStartX, thickLineY); // Left straight part
         doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY + angleUp); // Diagonal part
         doc.line(diagonalEndX, thickLineY + angleUp, pageWidth - 14, thickLineY + angleUp); // Right straight part
@@ -158,7 +160,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
         
-        const footerTextYStart = footerStartY + 8;
+        const footerTextYStart = footerStartY + 12;
         
         // Line 1: Company Name
         doc.setFont(fontName, 'bold');
@@ -275,7 +277,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
                   content: `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`,
                   styles: { halign: 'left', valign: 'top' }
                 }]],
-                body: [],
                 theme: 'plain',
                 styles: {
                     font: fontName,
@@ -331,7 +332,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     data.settings.startY = 75; // Reset startY for new pages
                   }
                 },
-                
+                marginBottom: 30,
             });
             
             startY = (doc as any).lastAutoTable.finalY + 15;

@@ -96,7 +96,7 @@ function AppSidebar({
         <Link href="/" className={cn("flex items-center gap-4", state === "collapsed" && "gap-0")}>
             <Avatar className={cn("transition-all duration-300", state === "collapsed" ? "h-8 w-8" : "h-12 w-12")}>
             <AvatarImage
-              src="https://csenergy.la/share.jpg"
+              src="https://res.cloudinary.com/dde9imf5w/image/upload/v1769248221/CSE_Logo-removebg-preview_h0x0bs.png"
               alt="Logo"
             />
             <AvatarFallback>C</AvatarFallback>
