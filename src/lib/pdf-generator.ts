@@ -63,8 +63,8 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
     doc.setTextColor(26, 115, 232);
-    doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth - 14, 15, { align: 'right' });
-    doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth - 14, 22, { align: 'right' });
+    doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth / 2, 15, { align: 'center' });
+    doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
@@ -169,7 +169,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         // Subsequent lines
         doc.setFont(fontName, 'normal');
         doc.text('ຕັ້ງຢູ່ອາຄານ ຈະເລີນເຊກອງ ພະລັງງານ, ຖະໜົນ ໜອງບອນ, ໜ່ວຍ 8, ບ້ານ ໜອງບອນ, ເມືອງ ໄຊເສດຖາ, ນະຄອນຫຼວງວຽງຈັນ, ສປປ ລາວ', 18, footerTextYStart + 4);
-        doc.text('CSE Building, Nongbone Road, Unit 8, Nongbone Village, Saysettha District, Vientiane Capital, Lao PDR', 18, footerTextYStart + 7);
+        doc.text('CSE Building, Nongbone Road, Unit 8, Nongbone Village, Saysettha District, Viane Capital, Lao PDR', 18, footerTextYStart + 7);
         doc.text('Tel: (+856 021) 417788, 417789 Email: headoffice@csenergy.la', 18, footerTextYStart + 10);
     }
 };
