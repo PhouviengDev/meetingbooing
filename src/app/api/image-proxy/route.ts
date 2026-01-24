@@ -1,8 +1,7 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const imageUrl = searchParams.get('url');
+export async function GET(request: NextRequest) {
+  const imageUrl = request.nextUrl.searchParams.get('url');
 
   if (!imageUrl) {
     return new NextResponse('Image URL is required', { status: 400 });
