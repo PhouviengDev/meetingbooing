@@ -57,7 +57,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
     
     doc.setDrawColor(0, 0, 0);
-    doc.line(14, 25, pageWidth - 14, 25);
+    doc.line(14, 25, pageWidth - 28, 25);
 
     doc.setFontSize(20);
     doc.setFont(fontName, 'bold');
@@ -242,8 +242,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     0: { cellWidth: 10, halign: 'center' },
                     1: { cellWidth: 20, halign: 'center' },
                     2: { cellWidth: 25, halign: 'center' },
-                    3: { cellWidth: 60 },
-                    4: { cellWidth: 55 },
+                    3: { cellWidth: 75 },
+                    4: { cellWidth: 40 },
                     5: { cellWidth: 30, halign: 'center' },
                     6: { cellWidth: 30, halign: 'center' },
                     7: { cellWidth: 30, halign: 'center' },
