@@ -50,8 +50,8 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
-    const logoWidth = 40;
-    const logoHeight = 30;
+    const logoWidth = 20;
+    const logoHeight = 25;
     const logoX = 15;
     const logoY = 8;
 
@@ -80,8 +80,9 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
 
     const lineY = 28;
     const lineDrop = 4;
-    const diagonalStartX = 60;
     const diagonalEndX = 70;
+    const diagonalStartX = logoX + logoWidth + 2;
+
 
     doc.setDrawColor(26, 115, 232);
     
@@ -147,22 +148,22 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
         
         const lineY = footerStartY + 5;
         const lineDrop = 4;
-        const diagonalStartX = pageWidth - 65;
-        const diagonalEndX = pageWidth - 55;
+        const diagonalEndX = pageWidth - 65;
+        const diagonalStartX = pageWidth - 55;
 
         doc.setDrawColor(255, 255, 255);
         
         const thinLineY = lineY;
         doc.setLineWidth(0.8);
         doc.line(14, thinLineY, diagonalStartX, thinLineY);
-        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY + lineDrop);
-        doc.line(diagonalEndX, thinLineY + lineDrop, pageWidth - 14, thinLineY + lineDrop);
+        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY - lineDrop);
+        doc.line(diagonalEndX, thinLineY - lineDrop, pageWidth - 14, thinLineY - lineDrop);
 
         const thickLineY = lineY + 2;
         doc.setLineWidth(1.5);
         doc.line(14, thickLineY, diagonalStartX, thickLineY);
-        doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY + lineDrop);
-        doc.line(diagonalEndX, thickLineY + lineDrop, pageWidth - 14, thickLineY + lineDrop);
+        doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY - lineDrop);
+        doc.line(diagonalEndX, thickLineY - lineDrop, pageWidth - 14, thickLineY - lineDrop);
         
         doc.setDrawColor(0, 0, 0);
         
