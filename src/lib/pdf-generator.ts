@@ -22,10 +22,10 @@ const meetingTypeTranslations: { [key: string]: string } = {
 };
 
 const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
+    if (url === 'YOUR_HEADER_IMAGE_URL_HERE' || url === 'YOUR_FOOTER_IMAGE_URL_HERE') {
+        return null;
+    }
     try {
-        if (url === 'YOUR_HEADER_IMAGE_URL_HERE' || url === 'YOUR_FOOTER_IMAGE_URL_HERE') {
-            return null;
-        }
         const response = await fetch(`/api/image-proxy?url=${encodeURIComponent(url)}`);
         if (!response.ok) {
             let errorDetails = `Status: ${response.status}`;
@@ -55,9 +55,16 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
-    const headerHeight = 80; // Adjust this value based on your header image aspect ratio
+    const headerHeight = 30; // Adjust this value based on your header image aspect ratio
 
     try {
+        if (headerImageUrl === 'YOUR_HEADER_IMAGE_URL_HERE') {
+            doc.setFontSize(10);
+            doc.setTextColor(150);
+            doc.text("Please replace 'YOUR_HEADER_IMAGE_URL_HERE' in pdf-generator.ts", pageWidth / 2, 20, { align: 'center' });
+            return;
+        }
+
         const headerImageBase64 = await fetchImageAsBase64(headerImageUrl);
         if (headerImageBase64) {
             doc.addImage(headerImageBase64, 'PNG', 0, 0, pageWidth, headerHeight);
@@ -65,7 +72,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
             // Fallback text if image fails to load
             doc.setFontSize(10);
             doc.setTextColor(150);
-            doc.text("Please replace 'YOUR_HEADER_IMAGE_URL_HERE' in pdf-generator.ts", pageWidth / 2, 40, { align: 'center' });
+            doc.text("Header image failed to load. Please check the URL in pdf-generator.ts", pageWidth / 2, 20, { align: 'center' });
         }
     } catch (error) {
         console.error("Error adding header image to PDF:", error);
@@ -81,19 +88,15 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
     const footerY = pageHeight - footerHeight;
 
     try {
+        if (footerImageUrl === 'YOUR_FOOTER_IMAGE_URL_HERE') {
+            // Optional: add fallback text if you want to indicate footer is missing
+            return;
+        }
         const footerImageBase64 = await fetchImageAsBase64(footerImageUrl);
         if (footerImageBase64) {
             for (let i = 1; i <= pageCount; i++) {
                 doc.setPage(i);
                 doc.addImage(footerImageBase64, 'PNG', 0, footerY, pageWidth, footerHeight);
-            }
-        } else {
-             // Fallback text if image fails to load
-             for (let i = 1; i <= pageCount; i++) {
-                doc.setPage(i);
-                doc.setFontSize(10);
-                doc.setTextColor(150);
-                doc.text("Please replace 'YOUR_FOOTER_IMAGE_URL_HERE' in pdf-generator.ts", pageWidth / 2, pageHeight - 15, { align: 'center' });
             }
         }
     } catch (error) {
@@ -161,7 +164,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         "Department and Section Committee"
     ];
 
-    let startY = 80;
+    let startY = 35; // Adjusted for header
 
     await addHeader(doc, meetingDate, fontName);
 
@@ -211,10 +214,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontStyle: 'bold',
                     fontSize: 12,
                 },
-                didDrawPage: (data) => {
-                    if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > startY) return;
-                    addHeader(doc, meetingDate, fontName);
-                },
                 marginBottom: 25,
             });
             
@@ -252,13 +251,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     6: { cellWidth: 30, halign: 'center' },
                     7: { cellWidth: 30, halign: 'center' },
                 },
-                didDrawPage: (data) => {
-                    if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > startY) return;
-                     addHeader(doc, meetingDate, fontName);
-                },
                 willDrawPage: (data) => {
                   if (data.pageNumber > 1) {
-                    data.settings.startY = 80;
+                    data.settings.startY = 15;
                   }
                 },
                 marginBottom: 25,
