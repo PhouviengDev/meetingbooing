@@ -50,7 +50,7 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
 
 const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
-    const logoWidth = 20;
+    const logoWidth = 25;
     const logoHeight = 25;
     const logoX = 15;
     const logoY = 8;
@@ -59,18 +59,19 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
             doc.addImage(logoBase64, 'PNG', logoX, logoY, logoWidth, logoHeight);
-            doc.setFont(fontName, 'bold');
-            doc.setFontSize(7);
-            doc.setTextColor(0, 0, 0);
-            doc.text('CS ENERGY CO.,LTD', logoX + logoWidth / 2, logoY + logoHeight + 4, { align: 'center' });
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
     }
     
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(0, 0, 0);
+    doc.text('CS ENERGY CO.,LTD', logoX + logoWidth / 2, logoY + logoHeight - 2, { align: 'center' });
+    
     doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
-    doc.setTextColor(26, 115, 232);
+    doc.setTextColor(26, 115, 232); // Blue color
     const headerLine1 = 'ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ';
     const headerLine2 = 'ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ';
     doc.text(headerLine1, pageWidth - 14, 12, { align: 'right' });
@@ -78,32 +79,38 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     doc.setTextColor(0, 0, 0);
 
-    const lineY = 28;
+    const lineY = 30;
     const lineDrop = 4;
-    const diagonalEndX = 70;
-    const diagonalStartX = logoX + logoWidth + 2;
+    const slantStartOffset = 45;
+    const slantWidth = 15;
+    const leftMargin = 14;
+    const rightMargin = 14;
 
+    const diagonalStartX = leftMargin + slantStartOffset;
+    const diagonalEndX = diagonalStartX + slantWidth;
 
     doc.setDrawColor(26, 115, 232);
-    
-    const thinLineY = lineY - 2;
-    doc.setLineWidth(0.8);
-    doc.line(14, thinLineY, diagonalStartX, thinLineY); 
-    doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY - lineDrop);
-    doc.line(diagonalEndX, thinLineY - lineDrop, pageWidth - 14, thinLineY - lineDrop);
 
-    const thickLineY = lineY;
+    // Thin Line
+    const thinLineY = lineY;
+    doc.setLineWidth(0.6);
+    doc.line(leftMargin, thinLineY, diagonalStartX, thinLineY);
+    doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY + lineDrop);
+    doc.line(diagonalEndX, thinLineY + lineDrop, pageWidth - rightMargin, thinLineY + lineDrop);
+
+    // Thick Line
+    const thickLineY = lineY + 2;
     doc.setLineWidth(1.5);
-    doc.line(14, thickLineY, diagonalStartX, thickLineY);
-    doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY - lineDrop);
-    doc.line(diagonalEndX, thickLineY - lineDrop, pageWidth - 14, thickLineY - lineDrop);
+    doc.line(leftMargin, thickLineY, diagonalStartX, thickLineY);
+    doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY + lineDrop);
+    doc.line(diagonalEndX, thickLineY + lineDrop, pageWidth - rightMargin, thickLineY + lineDrop);
     
     doc.setDrawColor(0, 0, 0);
     
+    const titleY = lineY + 14;
     doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
     
-    const titleY = lineY + 14;
     const titleLine1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
     const titleLine2 = 'ຄະນະຜູ້ອຳນວຍການ ແລະ ຄະນະຝ່າຍ';
     doc.text(titleLine1, pageWidth / 2, titleY, { align: 'center' });
@@ -142,34 +149,41 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
         const footerHeight = 22; 
         const footerStartY = pageHeight - footerHeight;
 
-        // Blue background for footer text area
+        // Blue background for footer
         doc.setFillColor(26, 115, 232); 
         doc.rect(0, footerStartY, pageWidth, footerHeight, 'F');
         
-        const lineY = footerStartY + 5;
-        const lineDrop = 4;
-        const diagonalEndX = pageWidth - 65;
-        const diagonalStartX = pageWidth - 55;
-
+        // Double white lines
         doc.setDrawColor(255, 255, 255);
         
-        const thinLineY = lineY;
-        doc.setLineWidth(0.8);
-        doc.line(14, thinLineY, diagonalStartX, thinLineY);
-        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY - lineDrop);
-        doc.line(diagonalEndX, thinLineY - lineDrop, pageWidth - 14, thinLineY - lineDrop);
+        const lineY = footerStartY + 8;
+        const slantHeight = 4;
+        const rightMargin = 14;
+        const leftMargin = 14;
+        
+        const x3 = pageWidth - rightMargin;
+        const x2 = x3 - 40;
+        const x1 = x2 - 15;
 
-        const thickLineY = lineY + 2;
+        // Thin line
+        doc.setLineWidth(0.6);
+        const thinLineY = lineY;
+        doc.line(leftMargin, thinLineY, x1, thinLineY);
+        doc.line(x1, thinLineY, x2, thinLineY - slantHeight);
+        doc.line(x2, thinLineY - slantHeight, x3, thinLineY);
+
+        // Thick line
         doc.setLineWidth(1.5);
-        doc.line(14, thickLineY, diagonalStartX, thickLineY);
-        doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY - lineDrop);
-        doc.line(diagonalEndX, thickLineY - lineDrop, pageWidth - 14, thickLineY - lineDrop);
+        const thickLineY = lineY + 2.5;
+        doc.line(leftMargin, thickLineY, x1, thickLineY);
+        doc.line(x1, thickLineY, x2, thickLineY - slantHeight);
+        doc.line(x2, thickLineY - slantHeight, x3, thickLineY);
         
         doc.setDrawColor(0, 0, 0);
         
         doc.setTextColor(255, 255, 255);
         
-        const footerTextYStart = footerStartY + 10;
+        const footerTextYStart = footerStartY + 12;
         
         doc.setFontSize(8);
         doc.setFont(fontName, 'bold');
