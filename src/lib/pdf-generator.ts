@@ -54,7 +54,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'PNG', 14, 8, 15, 16);
+            doc.addImage(logoBase64, 'PNG', 14, 8, 16, 17);
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
@@ -72,25 +72,25 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
 
     const lineY = 19;
     const lineDrop = 4;
-    const diagonalStart = 35; 
-    const diagonalEnd = 30; 
+    const diagonalStart = 45; 
+    const diagonalEnd = 55; 
 
     doc.setDrawColor(26, 115, 232);
     
-    // Thin line (on top)
+    // Thick line (on top)
+    doc.setLineWidth(1.2);
+    const thickLineY = lineY;
+    doc.line(diagonalStartX, thickLineY - lineDrop, 14, thickLineY - lineDrop);
+    doc.line(diagonalStartX, thickLineY - lineDrop, diagonalEndX, thickLineY);
+    doc.line(diagonalEndX, thickLineY, pageWidth - 14, thickLineY);
+
+    // Thin line (below)
     doc.setLineWidth(0.2);
-    const thinLineY = lineY;
-    doc.line(pageWidth - 14, thinLineY, diagonalStart, thinLineY);
-    doc.line(diagonalStart, thinLineY, diagonalEnd, thinLineY + lineDrop);
-    doc.line(diagonalEnd, thinLineY + lineDrop, 14, thinLineY + lineDrop);
-
-    // Thick line (below)
-    doc.setLineWidth(1.0);
-    const thickLineY = lineY + 1.2; // Spacing between lines
-    doc.line(pageWidth - 14, thickLineY, diagonalStart, thickLineY);
-    doc.line(diagonalStart, thickLineY, diagonalEnd, thickLineY + lineDrop);
-    doc.line(diagonalEnd, thickLineY + lineDrop, 14, thickLineY + lineDrop);
-
+    const thinLineY = thickLineY + 1; // Spacing between lines
+    doc.line(diagonalStartX, thinLineY - lineDrop, 14, thinLineY - lineDrop);
+    doc.line(diagonalStartX, thinLineY - lineDrop, diagonalEndX, thinLineY);
+    doc.line(diagonalEndX, thinLineY, pageWidth - 14, thinLineY);
+    
     doc.setDrawColor(0, 0, 0); // Reset draw color
     
     doc.setFontSize(14);
@@ -122,55 +122,78 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້:', pageWidth / 2, 52, { align: 'center' });
 };
 
-const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
+const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
     const pageCount = doc.getNumberOfPages();
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
     
+    const footerBgUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1720684886/footer-bg_v4fhad.png';
+    let footerBgBase64: string | null = null;
+    try {
+        footerBgBase64 = await fetchImageAsBase64(footerBgUrl);
+    } catch(e) {
+        console.error("Could not fetch footer background image");
+    }
+
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         
-        const footerHeight = 12; // Made footer narrower
+        const footerHeight = 22; 
         const footerStartY = pageHeight - footerHeight;
 
         // Blue background for footer text area
         doc.setFillColor(26, 115, 232); 
         doc.rect(0, footerStartY, pageWidth, footerHeight, 'F');
         
-        const lineOffsetY = 2.5; // Adjusted offset
+        if (footerBgBase64) {
+            try {
+                // Add the swirl image, stretched to fit the blue background
+                doc.addImage(footerBgBase64, 'PNG', 0, footerStartY, pageWidth, footerHeight, undefined, 'FAST');
+            } catch (e) {
+                console.error("Error adding footer background image to PDF:", e);
+            }
+        }
+
+        const lineOffsetY = 3; 
         const thinLineY = footerStartY + lineOffsetY;
-        const thickLineY = thinLineY + 0.8;
+        const thickLineY = thinLineY + 1.2;
         
-        const angleUp = -3;
-        const diagonalStartX = pageWidth - 70;
-        const diagonalEndX = pageWidth - 60;
+        const angleUp = 3;
+        const diagonalStartX = pageWidth - 60;
+        const diagonalEndX = pageWidth - 50;
 
         doc.setDrawColor(255, 255, 255); // White for border
         
-        // Top line (thin)
-        doc.setLineWidth(0.2);
+        // Thin line (top)
+        doc.setLineWidth(0.3);
         doc.line(14, thinLineY, diagonalStartX, thinLineY);
-        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY + angleUp);
-        doc.line(diagonalEndX, thinLineY + angleUp, pageWidth - 14, thinLineY + angleUp);
-        
-        // Bottom line (thick)
-        doc.setLineWidth(0.6);
+        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY - angleUp);
+        doc.line(diagonalEndX, thinLineY - angleUp, pageWidth - 14, thinLineY - angleUp);
+
+        // Thick line (bottom)
+        doc.setLineWidth(1.0);
         doc.line(14, thickLineY, diagonalStartX, thickLineY);
-        doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY + angleUp);
-        doc.line(diagonalEndX, thickLineY + angleUp, pageWidth - 14, thickLineY + angleUp);
+        doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY - angleUp);
+        doc.line(diagonalEndX, thickLineY - angleUp, pageWidth - 14, thickLineY - angleUp);
         
-        doc.setFontSize(8);
+        doc.setDrawColor(0, 0, 0); // Reset draw color
+        
         doc.setTextColor(255, 255, 255);
         
-        const footerTextYStart = footerStartY + 7; // Adjusted text position
+        const footerTextYStart = footerStartY + 9;
         
+        doc.setFontSize(8);
         doc.setFont(fontName, 'bold');
         doc.text('ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ', 18, footerTextYStart);
         
         doc.setFont(fontName, 'normal');
+        doc.setFontSize(7);
         doc.text('ຕັ້ງຢູ່ອາຄານ ຈະເລີນເຊກອງ ພະລັງງານ, ຖະໜົນ ໜອງບອນ, ໜ່ວຍ 8, ບ້ານ ໜອງບອນ, ເມືອງ ໄຊເສດຖາ, ນະຄອນຫຼວງວຽງຈັນ, ສປປ ລາວ', 18, footerTextYStart + 3);
+        doc.text('CSE Building, Nongbone Road, Unit 8, Nongbone Village, Saysettha District, Vientiane Capital, Lao PDR', 18, footerTextYStart + 6);
+        doc.text('Tel: (+856 021) 417788, 417789 Email: headoffice@csenergy.la', 18, footerTextYStart + 9);
     }
 };
+
 
 const romanNumerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
@@ -334,12 +357,12 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 marginBottom: 20,
             });
             
-            startY = (doc as any).lastAutoTable.finalY + 2; // Keep space between tables
+            startY = (doc as any).lastAutoTable.finalY + 1; // Keep space between tables
             groupIndex++;
         }
     }
     
-    addFooter(doc, fontName);
+    await addFooter(doc, fontName);
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
