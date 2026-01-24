@@ -2,7 +2,9 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
-import { phetsarathOTBase64 } from './fonts/NotoSansLao-Regular';
+// The custom font file is currently empty. To use a custom Lao font,
+// you must provide a valid Base64-encoded TTF file in the specified file.
+import { phetsarathOTBase64 } from '@/lib/fonts/phetsarath-ot';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -123,22 +125,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
         format: 'a4'
     }) as jsPDFWithAutoTable;
 
-    let fontName = 'Helvetica'; // Default font
-
-    // Try to add the custom Lao font
-    try {
-      if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
-        const base64String = phetsarathOTBase64;
-        doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
-        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
-        fontName = 'Phetsarath-OT'; // Use the custom font if loading is successful
-      }
-    } catch (e) {
-      console.error(
-        "Failed to load custom Lao font. PDF will be generated with a standard font, and Lao characters may not display correctly.",
-        e
-      );
-    }
+    // Use a standard font to prevent crashes. Lao characters will not render correctly.
+    // To use a custom Lao font, you must provide a valid Base64-encoded
+    // TTF file in 'src/lib/fonts/phetsarath-ot.ts'.
+    const fontName = 'Helvetica';
     
     doc.setFont(fontName);
     
@@ -234,7 +224,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fillColor: [224, 224, 224],
                     textColor: 0,
                     fontStyle: 'bold',
-                    halign: 'center',
                     font: fontName,
                 },
                 columnStyles: {
