@@ -2,7 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
-import { notoSansLaoBase64 } from '@/lib/fonts/NotoSansLao-Regular';
+import { phetsarathOTBase64 } from '@/lib/fonts/phetsarath-ot';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -127,12 +127,12 @@ export const generatePdf = async (meetings: Meeting[]) => {
 
     // Try to add and use the custom Lao font
     try {
-      if (notoSansLaoBase64 && notoSansLaoBase64.trim() !== '') {
+      if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
         // The string from the file might include a data URI prefix, which we need to remove.
-        const base64String = notoSansLaoBase64.split(',')[1] || notoSansLaoBase64;
-        doc.addFileToVFS('NotoSansLao-Regular.ttf', base64String);
-        doc.addFont('NotoSansLao-Regular.ttf', 'NotoSansLao', 'normal');
-        fontName = 'NotoSansLao'; // Use the custom font if loading is successful
+        const base64String = phetsarathOTBase64.split(',')[1] || phetsarathOTBase64;
+        doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
+        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
+        fontName = 'Phetsarath-OT'; // Use the custom font if loading is successful
       }
     } catch (e) {
       console.error("Failed to load custom Lao font. Falling back to default. Error:", e);
