@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Download,
   Loader2,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -32,6 +33,7 @@ import type { User as FirebaseUser } from 'firebase/auth';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
 import { generatePdf } from '@/lib/pdf-generator';
+import { generateExcel } from '@/lib/excel-generator';
 import { useToast } from '@/hooks/use-toast';
 
 type StatFilterType = 'today' | 'this_week' | 'upcoming' | 'in_progress' | 'all';
@@ -106,6 +108,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [statFilter, setStatFilter] = useState<StatFilterType>('all');
   const [isDownloading, setIsDownloading] = useState(false);
+  const [isExcelDownloading, setIsExcelDownloading] = useState(false);
   const { toast } = useToast();
 
 
@@ -251,6 +254,77 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     }
   };
 
+  const handleDownloadExcel = async () => {
+    setIsExcelDownloading(true);
+    try {
+      const start = startOfDay(selectedDate);
+      const end = endOfDay(selectedDate);
+
+      const q = query(
+        collection(db, "meetings"),
+        where("startTime", ">=", Timestamp.fromDate(start)),
+        where("startTime", "<=", Timestamp.fromDate(end)),
+        orderBy("startTime", "asc")
+      );
+
+      const querySnapshot = await getDocs(q);
+      const meetingsForExcel: Meeting[] = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        if (data.status === 'scheduled') {
+          meetingsForExcel.push({
+            id: doc.id,
+            ...data,
+            startTime: data.startTime.toDate().toISOString(),
+            endTime: data.endTime.toDate().toISOString(),
+          } as Meeting);
+        }
+      });
+
+      if (meetingsForExcel.length === 0) {
+        toast({
+          variant: "default",
+          title: "No Meetings",
+          description: "There are no meetings scheduled for the selected date to generate an Excel file.",
+        });
+        return;
+      }
+
+      const committeeOrder = [
+        "Chairman Committee",
+        "Vice Chairman Committee",
+        "Director Committee",
+        "Department and Section Committee"
+      ];
+
+      meetingsForExcel.sort((a, b) => {
+        const aRank = committeeOrder.indexOf(a.title);
+        const bRank = committeeOrder.indexOf(b.title);
+
+        if (aRank !== bRank) {
+          const finalARank = aRank === -1 ? committeeOrder.length : aRank;
+          const finalBRank = bRank === -1 ? committeeOrder.length : bRank;
+          return finalARank - finalBRank;
+        }
+
+        const aTime = new Date(a.startTime).getTime();
+        const bTime = new Date(b.startTime).getTime();
+        return aTime - bTime;
+      });
+
+      generateExcel(meetingsForExcel);
+    } catch (error) {
+      console.error("Error generating Excel:", error);
+      toast({
+        variant: "destructive",
+        title: "Excel Generation Failed",
+        description: "There was an error while generating the Excel file. Please try again.",
+      });
+    } finally {
+      setIsExcelDownloading(false);
+    }
+  };
+
 
   const handleStatFilterClick = (filter: StatFilterType) => {
     setStatFilter(currentFilter => {
@@ -319,13 +393,21 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
               <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
                   ລາຍການວາລະກອງປະຊຸມ
               </h2>
-               <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading}>
+               <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading || isExcelDownloading}>
                   {isDownloading ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
                       <Download className="mr-2 h-4 w-4" />
                   )}
                   ດາວໂຫຼດ PDF
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleDownloadExcel} disabled={isExcelDownloading || isDownloading}>
+                  {isExcelDownloading ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                      <FileSpreadsheet className="mr-2 h-4 w-4" />
+                  )}
+                  ດາວໂຫຼດ Excel
               </Button>
             </div>
             <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[400px]">
