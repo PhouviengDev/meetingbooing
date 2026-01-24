@@ -52,23 +52,23 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     }
     
     doc.setFont(fontName, 'normal');
-    doc.setFontSize(14);
+    doc.setFontSize(16);
     doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth / 2, 15, { align: 'center' });
     doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
     
     doc.setDrawColor(0, 0, 0);
     doc.line(14, 25, pageWidth - 14, 25);
 
-    doc.setFontSize(18);
+    doc.setFontSize(20);
     doc.setFont(fontName, 'bold');
     doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ', pageWidth / 2, 35, { align: 'center' });
     doc.text('ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ', pageWidth / 2, 43, { align: 'center' });
     doc.setFont(fontName, 'normal');
 
-    doc.setFontSize(16);
+    doc.setFontSize(18);
     doc.text(`ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`, pageWidth / 2, 51, { align: 'center' });
 
-    doc.setFontSize(14);
+    doc.setFontSize(16);
     doc.text('ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈຳສຳນັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈຳກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ້', 14, 60);
 };
 
@@ -205,7 +205,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 styles: {
                     font: fontName,
                     fontStyle: 'bold',
-                    fontSize: 16,
+                    fontSize: 18,
                 },
                 didDrawPage: async (data) => {
                     if (data.pageNumber > 1) {
@@ -223,7 +223,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 theme: 'grid',
                 styles: {
                     font: fontName,
-                    fontSize: 12,
+                    fontSize: 14,
                     cellPadding: 2,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -238,14 +238,14 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     valign: 'middle',
                 },
                 columnStyles: {
-                    0: { cellWidth: 10, halign: 'center' },
-                    1: { cellWidth: 25, halign: 'center' },
-                    2: { cellWidth: 25, halign: 'center' },
-                    3: { cellWidth: 60 },
-                    4: { cellWidth: 50 },
-                    5: { cellWidth: 33, halign: 'center' },
-                    6: { cellWidth: 33, halign: 'center' },
-                    7: { cellWidth: 33, halign: 'center' },
+                    0: { cellWidth: 10, halign: 'center', valign: 'middle' },
+                    1: { cellWidth: 25, halign: 'center', valign: 'middle' },
+                    2: { cellWidth: 25, halign: 'center', valign: 'middle' },
+                    3: { cellWidth: 60, valign: 'middle' },
+                    4: { cellWidth: 59, valign: 'middle' },
+                    5: { cellWidth: 30, halign: 'center', valign: 'middle' },
+                    6: { cellWidth: 30, halign: 'center', valign: 'middle' },
+                    7: { cellWidth: 30, halign: 'center', valign: 'middle' },
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {
