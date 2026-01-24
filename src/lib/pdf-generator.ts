@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const companyLogo = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg';
+const companyLogo = 'https://storage.googleapis.com/studioupldr-5c68f.appspot.com/user_image_uploads/01J3Q5B5B5Y4420M25327S3AWT/cse-blue-swirl-logo_1719586358893.png';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -45,7 +45,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'JPEG', 14, 10, 40, 15);
+            doc.addImage(logoBase64, 'PNG', 14, 10, 40, 15);
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
