@@ -1,8 +1,9 @@
+
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
-import { phetsarathOTBase64 } from '@/lib/fonts/phetsarath-ot';
+import { phetsarathOTBase64 } from '@/lib/fonts/phetsarath-OT';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -128,7 +129,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
     // Try to add and use the custom Lao font
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
-        // The string from the file might include a data URI prefix, which we need to remove.
         const base64String = phetsarathOTBase64.split(',')[1] || phetsarathOTBase64;
         doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
         doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
@@ -239,11 +239,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     0: { halign: 'center', cellWidth: 10 },
                     1: { halign: 'center', cellWidth: 20 },
                     2: { halign: 'center', cellWidth: 20 },
-                    3: { cellWidth: 30 },
-                    4: { cellWidth: 30 },
-                    5: { halign: 'left', cellWidth: 25 },
-                    6: { halign: 'center', cellWidth: 25 },
-                    7: { halign: 'left', cellWidth: 25 },
+                    3: { cellWidth: 50 },
+                    4: { cellWidth: 25 },
+                    5: { halign: 'left', cellWidth: 20 },
+                    6: { halign: 'center', cellWidth: 20 },
+                    7: { halign: 'left', cellWidth: 20 },
                 },
                 didDrawPage: async (data) => {
                      if (data.pageNumber > 1) {
