@@ -54,7 +54,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'PNG', 14, 10, 40, 15);
+            doc.addImage(logoBase64, 'JPEG', 14, 10, 40, 12.5); // Oval logo
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
@@ -63,8 +63,8 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
     doc.setTextColor(59, 130, 246); // Blue color for header text
-    doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth / 2, 15, { align: 'center' });
-    doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
+    doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth - 14, 15, { align: 'right' });
+    doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth - 14, 22, { align: 'right' });
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
