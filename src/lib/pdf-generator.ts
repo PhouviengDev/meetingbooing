@@ -2,7 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
-import { notoSansLaoBase64 } from './fonts/NotoSansLao-Regular';
+import { phetsarathOTBase64 } from './fonts/NotoSansLao-Regular';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -127,8 +127,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
 
     // Try to add the custom Lao font
     try {
-      if (notoSansLaoBase64 && notoSansLaoBase64.trim() !== '') {
-        const base64String = notoSansLaoBase64.split(',')[1] || notoSansLaoBase64;
+      if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
+        const base64String = phetsarathOTBase64;
         doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
         doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
         fontName = 'Phetsarath-OT'; // Use the custom font if loading is successful
