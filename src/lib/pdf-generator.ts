@@ -234,6 +234,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     textColor: 0,
                     fontStyle: 'bold',
                     font: fontName,
+                    halign: 'center',
                 },
                 columnStyles: {
                     0: { halign: 'center', cellWidth: 10 },
