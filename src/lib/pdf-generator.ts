@@ -2,9 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, differenceInMinutes } from 'date-fns';
 import type { Meeting, Person } from './types';
-// The custom font file is currently empty. To use a custom Lao font,
-// you must provide a valid Base64-encoded TTF file in the specified file.
-import { phetsarathOTBase64 } from '@/lib/fonts/phetsarath-ot';
+import { notoSansLaoBase64 } from '@/lib/fonts/NotoSansLao-Regular';
 
 // Extend jsPDF with autoTable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -125,10 +123,21 @@ export const generatePdf = async (meetings: Meeting[]) => {
         format: 'a4'
     }) as jsPDFWithAutoTable;
 
-    // Use a standard font to prevent crashes. Lao characters will not render correctly.
-    // To use a custom Lao font, you must provide a valid Base64-encoded
-    // TTF file in 'src/lib/fonts/phetsarath-ot.ts'.
-    const fontName = 'Helvetica';
+    let fontName = 'Helvetica'; // Default font
+
+    // Try to add and use the custom Lao font
+    try {
+      if (notoSansLaoBase64 && notoSansLaoBase64.trim() !== '') {
+        // The string from the file might include a data URI prefix, which we need to remove.
+        const base64String = notoSansLaoBase64.split(',')[1] || notoSansLaoBase64;
+        doc.addFileToVFS('NotoSansLao-Regular.ttf', base64String);
+        doc.addFont('NotoSansLao-Regular.ttf', 'NotoSansLao', 'normal');
+        fontName = 'NotoSansLao'; // Use the custom font if loading is successful
+      }
+    } catch (e) {
+      console.error("Failed to load custom Lao font. Falling back to default. Error:", e);
+      // fontName remains 'Helvetica'
+    }
     
     doc.setFont(fontName);
     
@@ -237,7 +246,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     7: { halign: 'left' },
                 },
                 didDrawPage: async (data) => {
-                    if (data.pageNumber > 1) {
+                     if (data.pageNumber > 1) {
                        await addHeader(doc, meetingDate, fontName);
                     }
                 },
