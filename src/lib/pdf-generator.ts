@@ -63,8 +63,8 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
     doc.setTextColor(26, 115, 232);
-    doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth / 2, 15, { align: 'center' });
-    doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth / 2, 22, { align: 'center' });
+    doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth - 14, 15, { align: 'right' });
+    doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth - 14, 22, { align: 'right' });
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
@@ -286,7 +286,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 didDrawPage: (data) => {
                     if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 75) return;
                     addHeader(doc, meetingDate, fontName);
-                }
+                },
+                marginBottom: 35,
             });
             
             startY = (doc as any).lastAutoTable.finalY;
@@ -332,7 +333,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     data.settings.startY = 75; // Reset startY for new pages
                   }
                 },
-                marginBottom: 30,
+                marginBottom: 35,
             });
             
             startY = (doc as any).lastAutoTable.finalY + 15;
