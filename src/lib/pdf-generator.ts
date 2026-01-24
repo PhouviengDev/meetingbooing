@@ -54,7 +54,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'PNG', 14, 8, 40, 15);
+            doc.addImage(logoBase64, 'PNG', 14, 8, 15, 20);
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
