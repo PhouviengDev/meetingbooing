@@ -54,7 +54,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'PNG', 14, 8, 30, 16);
+            doc.addImage(logoBase64, 'PNG', 15, 6, 26, 18);
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
@@ -73,7 +73,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     const lineY = 19;
     const lineDrop = 4;
     const diagonalStartX = 45;
-    const diagonalEndX = 55; 
+    const diagonalEndX = 55;
 
     doc.setDrawColor(26, 115, 232);
     
@@ -86,7 +86,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
 
     // Thin line (below)
     doc.setLineWidth(0.2);
-    const thinLineY = thickLineY + 1; // Spacing between lines
+    const thinLineY = thickLineY + 1.2;
     doc.line(diagonalStartX, thinLineY - lineDrop, 14, thinLineY - lineDrop);
     doc.line(diagonalStartX, thinLineY - lineDrop, diagonalEndX, thinLineY);
     doc.line(diagonalEndX, thinLineY, pageWidth - 14, thinLineY);
@@ -127,14 +127,6 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
     
-    const footerBgUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1720684886/footer-bg_v4fhad.png';
-    let footerBgBase64: string | null = null;
-    try {
-        footerBgBase64 = await fetchImageAsBase64(footerBgUrl);
-    } catch(e) {
-        console.error("Could not fetch footer background image");
-    }
-
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         
@@ -145,15 +137,6 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
         doc.setFillColor(26, 115, 232); 
         doc.rect(0, footerStartY, pageWidth, footerHeight, 'F');
         
-        if (footerBgBase64) {
-            try {
-                // Add the swirl image, stretched to fit the blue background
-                doc.addImage(footerBgBase64, 'PNG', 0, footerStartY, pageWidth, footerHeight, undefined, 'FAST');
-            } catch (e) {
-                console.error("Error adding footer background image to PDF:", e);
-            }
-        }
-
         const lineOffsetY = 3; 
         const thinLineY = footerStartY + lineOffsetY;
         const thickLineY = thinLineY + 1.2;
@@ -164,17 +147,17 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
 
         doc.setDrawColor(255, 255, 255); // White for border
         
-        // Thin line (top)
-        doc.setLineWidth(0.3);
-        doc.line(14, thinLineY, diagonalStartX, thinLineY);
-        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY - angleUp);
-        doc.line(diagonalEndX, thinLineY - angleUp, pageWidth - 14, thinLineY - angleUp);
-
         // Thick line (bottom)
         doc.setLineWidth(1.0);
         doc.line(14, thickLineY, diagonalStartX, thickLineY);
         doc.line(diagonalStartX, thickLineY, diagonalEndX, thickLineY - angleUp);
         doc.line(diagonalEndX, thickLineY - angleUp, pageWidth - 14, thickLineY - angleUp);
+
+        // Thin line (top)
+        doc.setLineWidth(0.3);
+        doc.line(14, thinLineY, diagonalStartX, thinLineY);
+        doc.line(diagonalStartX, thinLineY, diagonalEndX, thinLineY - angleUp);
+        doc.line(diagonalEndX, thinLineY - angleUp, pageWidth - 14, thinLineY - angleUp);
         
         doc.setDrawColor(0, 0, 0); // Reset draw color
         
