@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const companyLogo = 'https://storage.googleapis.com/studioupldr-5c68f.appspot.com/user_image_uploads/01J3Q5B5B5Y4420M25327S3AWT/cse-blue-swirl-logo_1719586358893.png';
+const companyLogo = 'https://storage.googleapis.com/studioupldr-5c68f.appspot.com/user_image_uploads/01J3WCH391G1J8P0M4YQAQP7V8/cse-blue-swirl-logo_1720194883491.png';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -21,9 +21,9 @@ const meetingTypeTranslations: { [key: string]: string } = {
 
 const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
     try {
-        const response = await fetch(url);
+        const response = await fetch(`/api/image-proxy?url=${encodeURIComponent(url)}`);
         if (!response.ok) {
-            console.error(`Failed to fetch image: ${response.statusText}`);
+            console.error(`Failed to fetch image via proxy: ${response.statusText}`);
             return null;
         }
         const blob = await response.blob();
@@ -34,7 +34,7 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
             reader.readAsDataURL(blob);
         });
     } catch (error) {
-        console.error("Error fetching image:", error);
+        console.error("Error fetching image via proxy:", error);
         return null;
     }
 };
@@ -252,7 +252,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     7: { cellWidth: 30, halign: 'center' },
                 },
                 didDrawPage: async (data) => {
-                     if (data.pageNumber > 1) {
+                    if (data.pageNumber === 1 && data.cursor?.y && data.cursor.y > 70) return;
+                    if (data.pageNumber > 1 || (data.pageNumber === 1 && !data.cursor?.y) || (data.cursor && data.cursor.y < startY)) {
                        await addHeader(doc, meetingDate, fontName);
                     }
                 },
