@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const companyLogo = 'https://csenergy.la/wp-content/uploads/2021/11/logo_cse.png';
+const companyLogo = 'https://csenergy.la/wp-content/uploads/2024/05/logo_cse.png';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -54,7 +54,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     try {
         const logoBase64 = await fetchImageAsBase64(companyLogo);
         if (logoBase64) {
-            doc.addImage(logoBase64, 'JPEG', 14, 10, 40, 12.5);
+            doc.addImage(logoBase64, 'PNG', 14, 10, 40, 15);
         }
     } catch (error) {
         console.error("Error adding logo to PDF:", error);
@@ -62,7 +62,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     
     doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
-    doc.setTextColor(59, 130, 246); // Blue color for header text
+    doc.setTextColor(26, 115, 232);
     doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth - 14, 15, { align: 'right' });
     doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth - 14, 22, { align: 'right' });
     
@@ -74,7 +74,7 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     const angleX2 = 55;
     const angleYOffset = 3;
 
-    doc.setDrawColor(59, 130, 246); // blue-500
+    doc.setDrawColor(26, 115, 232); // blue-500
 
     // Top line
     doc.setLineWidth(0.6);
@@ -94,16 +94,13 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFontSize(14);
     doc.setFont(fontName, 'bold');
     
-    const titleLines = ['ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ', 'ຄະນະຜູ້ອຳນວຍການ ແລະ ຄະນະຝ່າຍ'];
-    doc.text(titleLines, pageWidth / 2, 45, { align: 'center' });
+    const titleLine = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງຄະນະຜູ້ອຳນວຍການ ແລະ ຄະນະຝ່າຍ';
+    doc.text(titleLine, pageWidth / 2, 45, { align: 'center' });
 
-    const title1Width = doc.getTextWidth(titleLines[0]);
-    const title2Width = doc.getTextWidth(titleLines[1]);
-    const lineHeight = doc.getLineHeight() / doc.internal.scaleFactor;
+    const titleWidth = doc.getTextWidth(titleLine);
 
     doc.setLineWidth(0.3);
-    doc.line((pageWidth - title1Width) / 2, 46, (pageWidth + title1Width) / 2, 46);
-    doc.line((pageWidth - title2Width) / 2, 46 + lineHeight, (pageWidth + title2Width) / 2, 46 + lineHeight);
+    doc.line((pageWidth - titleWidth) / 2, 46, (pageWidth + titleWidth) / 2, 46);
 
 
     doc.setFont(fontName, 'normal');
