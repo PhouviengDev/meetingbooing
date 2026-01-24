@@ -63,8 +63,10 @@ const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: s
     doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
     doc.setTextColor(26, 115, 232);
-    doc.text('ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ', pageWidth - 14, 15, { align: 'right' });
-    doc.text('ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ', pageWidth - 14, 22, { align: 'right' });
+    const headerLine1 = 'ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ';
+    const headerLine2 = 'ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນະຖາວອນ';
+    doc.text(headerLine1, pageWidth / 2, 15, { align: 'center' });
+    doc.text(headerLine2, pageWidth / 2, 22, { align: 'center' });
     
     doc.setTextColor(0, 0, 0); // Reset text color
 
@@ -126,7 +128,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
     for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         
-        const footerHeight = 25;
+        const footerHeight = 20;
         const footerStartY = pageHeight - footerHeight;
 
         // Blue background for footer text area
@@ -160,7 +162,7 @@ const addFooter = (doc: jsPDFWithAutoTable, fontName: string) => {
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
         
-        const footerTextYStart = footerStartY + 12;
+        const footerTextYStart = footerStartY + 8;
         
         // Line 1: Company Name
         doc.setFont(fontName, 'bold');
