@@ -29,7 +29,7 @@ const escapeCsvField = (field: string | number | undefined): string => {
 
 export const generateExcel = (meetings: Meeting[]): void => {
     const headers = [
-        'ລ/ດ', // No.
+        'ລຳດັບ', // No.
         'ເວລາ', // Time
         'ກຳນົດເວລາ', // Duration
         'ບົດລາຍງານ', // Description
