@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769306558/e0d2df96-1e52-46bd-b03f-43458a257a70.png';
+const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769248221/CSE_Logo-removebg-preview_h0x0bs.png';
 const footerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769307570/e7326686-33a0-4e27-97df-2ee561960adc.png'; // Please replace with your footer image URL
 
 const meetingTypeTranslations: { [key: string]: string } = {
@@ -95,7 +95,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const headerImageBase64 = await fetchImageAsBase64(headerImageUrl);
     const footerImageBase64 = await fetchImageAsBase64(footerImageUrl);
 
-    const addHeaderAndFooter = () => {
+    const addHeaderAndFooter = (doc: jsPDFWithAutoTable) => {
         const pageCount = doc.getNumberOfPages();
         const pageWidth = doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
@@ -114,12 +114,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 doc.setFontSize(10);
                 doc.setTextColor(26, 76, 149);
                 const textRightX = pageWidth - margin;
-
-                doc.setDrawColor(26, 76, 149);
-                doc.setLineWidth(0.5);
-                doc.line(margin, 25, pageWidth - margin, 25);
-                doc.setLineWidth(0.2);
-                doc.line(margin, 26, pageWidth - margin, 26);
             }
 
             // Footer on all pages
@@ -251,7 +245,13 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\nນຳສະເໜີ', 'ສະຖານທີ່/\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
-                showHead: isFirstTable ? 'firstPage' : 'never',
+                showHead: 'firstPage',
+                didDrawPage: (data) => {
+                    // Reset startY for new pages
+                    if (data.pageNumber > 1) {
+                        startY = headerHeight;
+                    }
+                },
                 styles: {
                     font: fontName,
                     fontSize: 9,
@@ -283,11 +283,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
             });
             
             startY = (doc as any).lastAutoTable.finalY + 10;
-            isFirstTable = false;
         }
     }
     
-    addHeaderAndFooter();
+    addHeaderAndFooter(doc);
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
