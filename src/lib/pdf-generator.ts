@@ -136,17 +136,20 @@ export const generatePdf = async (meetings: Meeting[]) => {
         }
     };
     
+    let currentY = 5;
+
     // Draw header on page 1
     if (headerImageBase64) {
         try {
             const imgWidth = pageWidth - margin * 2;
-            doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, headerHeight);
+            doc.addImage(headerImageBase64, 'PNG', margin, currentY, imgWidth, headerHeight);
+            currentY += headerHeight + 5;
         } catch (e) {
             console.error("Error adding header image:", e);
+            currentY += 5; // Add some space even if image fails
         }
     }
 
-    let currentY = headerHeight + 10;
 
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
 
@@ -168,16 +171,17 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     doc.setFont(fontName, 'bold');
     doc.setFontSize(14);
-    const title1 = "ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ";
-    doc.text(title1, pageWidth / 2, currentY, { align: 'center' });
+    doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ', pageWidth / 2, currentY, { align: 'center', styles: { textDecoration: 'underline' } });
+    doc.line(pageWidth / 2 - 40, currentY + 1, pageWidth / 2 + 40, currentY + 1);
     currentY += 7;
     
-    const title2 = "ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ";
-    doc.text(title2, pageWidth / 2, currentY, { align: 'center' });
+    doc.text('ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ', pageWidth / 2, currentY, { align: 'center' });
+    doc.line(pageWidth / 2 - 40, currentY + 1, pageWidth / 2 + 40, currentY + 1);
     currentY += 7;
     
-    const title3 = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
-    doc.text(title3, pageWidth / 2, currentY, { align: 'center' });
+    const dateText = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
+    doc.text(dateText, pageWidth / 2, currentY, { align: 'center' });
+    doc.line(pageWidth / 2 - (doc.getTextWidth(dateText) / 2), currentY + 1, pageWidth / 2 + (doc.getTextWidth(dateText) / 2), currentY + 1);
     currentY += 10;
 
     doc.setFont(fontName, 'normal');
@@ -231,8 +235,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
             }
 
             doc.setFont(fontName, 'bold');
-            doc.setFontSize(11);
+            doc.setFontSize(12);
             doc.text(groupTitle, margin, currentY);
+            doc.line(margin, currentY + 1, margin + doc.getTextWidth(groupTitle), currentY + 1);
             currentY += 7;
 
             autoTable(doc, {
@@ -244,6 +249,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 showHead: 'firstPage',
                 margin: { top: margin, right: margin, bottom: footerHeight + 5, left: margin },
                 didParseCell: (data) => {
+                    if (data.pageNumber > 1) {
+                        data.cell.styles.startY = margin;
+                    }
                     doc.setFont(fontName, data.section === 'head' ? 'bold' : 'normal');
                 },
                 didDrawCell: (data) => {
@@ -251,8 +259,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
                 styles: {
                     font: fontName,
-                    fontSize: 12,
-                    cellPadding: 2,
+                    fontSize: 14,
+                    cellPadding: 3,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
                     valign: 'top',
