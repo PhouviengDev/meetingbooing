@@ -171,17 +171,21 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     doc.setFont(fontName, 'normal');
     doc.setFontSize(14);
-    doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ', pageWidth / 2, currentY, { align: 'center' });
-    doc.line(pageWidth / 2 - 40, currentY + 1, pageWidth / 2 + 40, currentY + 1);
+    
+    const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
+    const title1Width = doc.getTextWidth(title1);
+    doc.text(title1, pageWidth / 2, currentY, { align: 'center' });
+    doc.line(pageWidth / 2 - title1Width / 2, currentY + 1, pageWidth / 2 + title1Width / 2, currentY + 1);
     currentY += 7;
     
-    doc.text('ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ', pageWidth / 2, currentY, { align: 'center' });
-    doc.line(pageWidth / 2 - 40, currentY + 1, pageWidth / 2 + 40, currentY + 1);
+    const title2 = 'ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ';
+    const title2Width = doc.getTextWidth(title2);
+    doc.text(title2, pageWidth / 2, currentY, { align: 'center' });
+    doc.line(pageWidth / 2 - title2Width / 2, currentY + 1, pageWidth / 2 + title2Width / 2, currentY + 1);
     currentY += 7;
     
     const dateText = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
     doc.text(dateText, pageWidth / 2, currentY, { align: 'center' });
-    doc.line(pageWidth / 2 - (doc.getTextWidth(dateText) / 2), currentY + 1, pageWidth / 2 + (doc.getTextWidth(dateText) / 2), currentY + 1);
     currentY += 10;
 
     doc.setFont(fontName, 'normal');
@@ -234,10 +238,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 currentY = margin; // Y position on new pages
             }
 
-            doc.setFont(fontName, 'normal');
+            doc.setFont(fontName, 'bold');
             doc.setFontSize(12);
             doc.text(groupTitle, margin, currentY);
-            doc.line(margin, currentY + 1, margin + doc.getTextWidth(groupTitle), currentY + 1);
             currentY += 7;
 
             autoTable(doc, {
@@ -246,21 +249,24 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 body: tableData,
                 theme: 'grid',
                 didDrawPage: addHeaderAndFooter,
-                showHead: 'firstPage',
+                showHead: 'everyPage',
                 margin: { top: margin, right: margin, bottom: footerHeight + 5, left: margin },
                 didParseCell: (data) => {
                     if (data.pageNumber > 1) {
-                        data.cell.styles.startY = margin;
+                       // The startY for subsequent pages is handled by autoTable's margin.
+                       // No need to manually set startY here.
                     }
-                    doc.setFont(fontName, 'normal');
+                    // Apply font for all cells
+                    doc.setFont(fontName, data.row.section === 'head' ? 'bold' : 'normal');
                 },
                 didDrawCell: (data) => {
-                    doc.setFont(fontName, 'normal');
+                    // This is just to be safe, but didParseCell should be sufficient.
+                    doc.setFont(fontName, data.row.section === 'head' ? 'bold' : 'normal');
                 },
                 styles: {
                     font: fontName,
                     fontSize: 9,
-                    cellPadding: 3,
+                    cellPadding: 4,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
                     valign: 'top',
@@ -268,11 +274,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 headStyles: {
                     fillColor: [224, 224, 224],
                     textColor: 0,
-                    fontStyle: 'normal',
+                    fontStyle: 'bold',
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
-                    fontSize: 9,
+                    fontSize: 10,
                 },
                 columnStyles: {
                     0: { cellWidth: 15, halign: 'center' },
