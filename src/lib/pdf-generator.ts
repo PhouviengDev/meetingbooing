@@ -103,10 +103,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
         try {
             const imgWidth = pageWidth - margin * 2;
             const imgProps = doc.getImageProperties(headerImageBase64);
-            headerHeight = (imgProps.height * imgWidth) / imgProps.width + 5;
+            headerHeight = (imgProps.height * imgWidth) / imgProps.width + 10;
         } catch(e) {
             console.error("Error calculating header image height:", e);
-            headerHeight = 25; // fallback
+            headerHeight = 30; // fallback
         }
     }
 
@@ -122,19 +122,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         }
     }
     
-    const addPageFurniture = (data: any) => {
-        // Header
-        if (headerImageBase64) {
-             try {
-                const imgWidth = pageWidth - margin * 2;
-                const imgProps = doc.getImageProperties(headerImageBase64);
-                const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
-                doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
-             } catch (e) {
-                 console.error("Error adding header image:", e);
-             }
-        }
-
+    const addFooter = (data: any) => {
         // Footer
         if (footerImageBase64) {
              try {
@@ -149,8 +137,17 @@ export const generatePdf = async (meetings: Meeting[]) => {
         }
     };
     
-    // Add header/footer to the first page manually before adding any content
-    addPageFurniture({ pageNumber: 1 });
+    // Draw header on page 1
+    if (headerImageBase64) {
+        try {
+            const imgWidth = pageWidth - margin * 2;
+            const imgProps = doc.getImageProperties(headerImageBase64);
+            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+            doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
+        } catch (e) {
+            console.error("Error adding header image:", e);
+        }
+    }
 
     let currentY = headerHeight;
 
@@ -228,12 +225,12 @@ export const generatePdf = async (meetings: Meeting[]) => {
             
             const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
             
-            // Check for page break before drawing group title and table
-            if (currentY + 20 > pageHeight - footerHeight) { // 20 is arbitrary, for title + one row
+            if (currentY + 20 > pageHeight - footerHeight) {
+                addFooter({ pageNumber: doc.internal.pages.length });
                 doc.addPage();
-                currentY = headerHeight; 
+                currentY = margin;
             } else {
-                currentY += 5; // space between tables
+                currentY += 5; 
             }
             
             doc.setFont(fontName, 'bold');
@@ -246,7 +243,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\\nນຳສະເໜີ', 'ສະຖານທີ່/\\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
-                showHead: 'firstPage', // Only show head on the first page of this table
+                showHead: 'firstPage',
+                didDrawPage: addFooter,
+                margin: { top: margin, right: margin, bottom: footerHeight, left: margin },
                 styles: {
                     font: fontName,
                     fontSize: 9,
@@ -274,14 +273,14 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     6: { cellWidth: 30, halign: 'center' },
                     7: { cellWidth: 30, halign: 'center' },
                 },
-                didDrawPage: addPageFurniture,
-                margin: { top: headerHeight, right: margin, bottom: footerHeight, left: margin },
             });
             
             currentY = (doc as any).lastAutoTable.finalY;
             groupIndex++;
         }
     }
+
+    addFooter({ pageNumber: doc.internal.pages.length });
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
