@@ -259,7 +259,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
                 styles: {
                     font: fontName,
-                    fontSize: 10,
+                    fontSize: 11,
                     cellPadding: 3,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -272,7 +272,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
-                    fontSize: 10,
+                    fontSize: 11,
                 },
                 columnStyles: {
                     0: { cellWidth: 15, halign: 'center' },
@@ -294,4 +294,5 @@ export const generatePdf = async (meetings: Meeting[]) => {
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
 
+    
     
