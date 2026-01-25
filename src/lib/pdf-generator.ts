@@ -77,7 +77,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }) as jsPDFWithAutoTable;
 
     let fontName = 'Helvetica';
-    const uniformFontSize = 14;
+    const uniformFontSize = 13;
 
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
@@ -171,8 +171,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     doc.setFont(fontName, 'normal');
     
+    doc.setFontSize(14);
     const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
-    doc.setFontSize(uniformFontSize);
     const title1Width = doc.getTextWidth(title1);
     doc.text(title1, pageWidth / 2, currentY, { align: 'center' });
     doc.line(pageWidth / 2 - title1Width / 2, currentY + 1, pageWidth / 2 + title1Width / 2, currentY + 1);
@@ -190,6 +190,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     doc.line(pageWidth / 2 - dateTextWidth / 2, currentY + 1, pageWidth / 2 + dateTextWidth / 2, currentY + 1);
     currentY += 10;
 
+    doc.setFontSize(uniformFontSize);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
     doc.text(introText, pageWidth / 2, currentY, { align: 'center' });
     currentY += 10;
@@ -246,7 +247,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 currentY = headerHeight + 10;
             }
 
-            doc.setFontSize(uniformFontSize);
+            doc.setFontSize(14);
             const groupTitleWidth = doc.getTextWidth(groupTitle);
             doc.text(groupTitle, margin, currentY);
             doc.line(margin, currentY + 1, margin + groupTitleWidth, currentY + 1);
