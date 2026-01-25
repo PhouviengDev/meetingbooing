@@ -35,6 +35,16 @@ import { Button } from './ui/button';
 import { generatePdf } from '@/lib/pdf-generator';
 import { generateExcel } from '@/lib/excel-generator';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type StatFilterType = 'today' | 'this_week' | 'upcoming' | 'in_progress' | 'all';
 
@@ -108,6 +118,8 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [statFilter, setStatFilter] = useState<StatFilterType>('all');
   const [isDownloading, setIsDownloading] = useState(false);
+  const [isDownloadPdfDialogOpen, setIsDownloadPdfDialogOpen] = useState(false);
+  const [department, setDepartment] = useState('');
   const [isExcelDownloading, setIsExcelDownloading] = useState(false);
   const { toast } = useToast();
 
@@ -183,6 +195,14 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   }, [selectedDate]);
 
   const handleDownloadPdf = async () => {
+    if (!department.trim()) {
+      toast({
+          variant: "destructive",
+          title: "Department Required",
+          description: "Please enter the department name.",
+      });
+      return;
+    }
     setIsDownloading(true);
     try {
       const start = startOfDay(selectedDate);
@@ -241,7 +261,9 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
         return aTime - bTime;
       });
 
-      await generatePdf(meetingsForPdf);
+      await generatePdf(meetingsForPdf, department);
+      setIsDownloadPdfDialogOpen(false);
+      setDepartment('');
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast({
@@ -351,113 +373,142 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const statCardTitle = isToday(selectedDate) ? "ກອງປະຊຸມມື້ນີ້" : `ປະຊຸມວັນທີ ${format(selectedDate, 'dd/MM')}`;
   
   return (
-    <div className="grid grid-cols-1 gap-1 lg:grid-cols-3">
-      <div className="col-span-1 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
-        <StatCard
-          title={statCardTitle}
-          value={todaysMeetingsCount}
-          icon={<CalendarCheck2 />}
-          color="#4f46e5"
-          onClick={() => handleStatFilterClick('today')}
-          isActive={statFilter === 'today'}
-        />
-        <StatCard
-          title="ກອງປະຊຸມອາທິດນີ້"
-          value={thisWeekMeetingsCount}
-          icon={<CalendarClock />}
-          color="#d946ef"
-          onClick={() => handleStatFilterClick('this_week')}
-          isActive={statFilter === 'this_week'}
-        />
-        <StatCard
-          title="ກອງປະຊຸມໃນອີກ 1 ຊົ່ວໂມງຖັດໄປ"
-          value={upcomingMeetingsCount}
-          icon={<AlarmClock />}
-          color="#22c55e"
-          onClick={() => handleStatFilterClick('upcoming')}
-          isActive={statFilter === 'upcoming'}
-        />
-        <StatCard
-          title="ກຳລັງປະຊຸມ"
-          value={inProgressMeetingsCount}
-          icon={<User />}
-          color="#f97316"
-          onClick={() => handleStatFilterClick('in_progress')}
-          isActive={statFilter === 'in_progress'}
-        />
-      </div>
-
-      <div className="lg:col-span-3">
-        <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-4">
-            <div className='flex items-center gap-2'>
-              <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
-                  ລາຍການວາລະກອງປະຊຸມ
-              </h2>
-               <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isDownloading || isExcelDownloading}>
-                  {isDownloading ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                      <Download className="mr-2 h-4 w-4" />
-                  )}
-                  ດາວໂຫຼດ PDF
-              </Button>
-              <Button variant="outline" size="sm" onClick={handleDownloadExcel} disabled={isExcelDownloading || isDownloading}>
-                  {isExcelDownloading ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                      <FileSpreadsheet className="mr-2 h-4 w-4" />
-                  )}
-                  ດາວໂຫຼດ Excel
-              </Button>
-            </div>
-            <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[400px]">
-                <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Filter by type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {meetingTypes.map(type => (
-                             <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                <Select value={timeOfDayFilter} onValueChange={setTimeOfDayFilter}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Filter by time" />
-                    </SelectTrigger>
-                    <SelectContent>
-                       {timeOfDayOptions.map(option => (
-                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
-                       ))}
-                    </SelectContent>
-                </Select>
-            </div>
+    <>
+      <div className="grid grid-cols-1 gap-1 lg:grid-cols-3">
+        <div className="col-span-1 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
+          <StatCard
+            title={statCardTitle}
+            value={todaysMeetingsCount}
+            icon={<CalendarCheck2 />}
+            color="#4f46e5"
+            onClick={() => handleStatFilterClick('today')}
+            isActive={statFilter === 'today'}
+          />
+          <StatCard
+            title="ກອງປະຊຸມອາທິດນີ້"
+            value={thisWeekMeetingsCount}
+            icon={<CalendarClock />}
+            color="#d946ef"
+            onClick={() => handleStatFilterClick('this_week')}
+            isActive={statFilter === 'this_week'}
+          />
+          <StatCard
+            title="ກອງປະຊຸມໃນອີກ 1 ຊົ່ວໂມງຖັດໄປ"
+            value={upcomingMeetingsCount}
+            icon={<AlarmClock />}
+            color="#22c55e"
+            onClick={() => handleStatFilterClick('upcoming')}
+            isActive={statFilter === 'upcoming'}
+          />
+          <StatCard
+            title="ກຳລັງປະຊຸມ"
+            value={inProgressMeetingsCount}
+            icon={<User />}
+            color="#f97316"
+            onClick={() => handleStatFilterClick('in_progress')}
+            isActive={statFilter === 'in_progress'}
+          />
         </div>
-        <div className="border-b">
-          <div className="flex items-center justify-center p-2 gap-2">
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={handlePrevDay}>
-                <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" className="h-8" onClick={handleSetToday}>
-                {format(selectedDate, 'dd/MM/yyyy')}
-            </Button>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={handleNextDay}>
-                <ChevronRight className="h-4 w-4" />
-            </Button>
+
+        <div className="lg:col-span-3">
+          <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-4">
+              <div className='flex items-center gap-2'>
+                <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
+                    ລາຍການວາລະກອງປະຊຸມ
+                </h2>
+                <Button variant="outline" size="sm" onClick={() => setIsDownloadPdfDialogOpen(true)} disabled={isExcelDownloading}>
+                    <Download className="mr-2 h-4 w-4" />
+                    ດາວໂຫຼດ PDF
+                </Button>
+                <Button variant="outline" size="sm" onClick={handleDownloadExcel} disabled={isExcelDownloading || isDownloading}>
+                    {isExcelDownloading ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                        <FileSpreadsheet className="mr-2 h-4 w-4" />
+                    )}
+                    ດາວໂຫຼດ Excel
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[400px]">
+                  <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
+                      <SelectTrigger>
+                          <SelectValue placeholder="Filter by type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          {meetingTypes.map(type => (
+                              <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                          ))}
+                      </SelectContent>
+                  </Select>
+                  <Select value={timeOfDayFilter} onValueChange={setTimeOfDayFilter}>
+                      <SelectTrigger>
+                          <SelectValue placeholder="Filter by time" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {timeOfDayOptions.map(option => (
+                              <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                  </Select>
+              </div>
+          </div>
+          <div className="border-b">
+            <div className="flex items-center justify-center p-2 gap-2">
+              <Button variant="outline" size="icon" className="h-8 w-8" onClick={handlePrevDay}>
+                  <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" className="h-8" onClick={handleSetToday}>
+                  {format(selectedDate, 'dd/MM/yyyy')}
+              </Button>
+              <Button variant="outline" size="icon" className="h-8 w-8" onClick={handleNextDay}>
+                  <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+          <div>
+              <MeetingList 
+                  selectedDate={selectedDate} 
+                  meetingTypeFilter={meetingTypeFilter} 
+                  timeOfDayFilter={timeOfDayFilter} 
+                  statFilter={statFilter} 
+                  onEdit={onEditMeeting} 
+                  userRole={userRole} 
+                  user={user} 
+              />
           </div>
         </div>
-        <div>
-            <MeetingList 
-                selectedDate={selectedDate} 
-                meetingTypeFilter={meetingTypeFilter} 
-                timeOfDayFilter={timeOfDayFilter} 
-                statFilter={statFilter} 
-                onEdit={onEditMeeting} 
-                userRole={userRole} 
-                user={user} 
-            />
-        </div>
       </div>
-    </div>
+      <Dialog open={isDownloadPdfDialogOpen} onOpenChange={(isOpen) => {
+        setIsDownloadPdfDialogOpen(isOpen);
+        if (!isOpen) {
+          setDepartment('');
+        }
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Download PDF Report</DialogTitle>
+            <DialogDescription>
+             ກະລຸນາໃສ່ຊື່ພະແນກເພື່ອລວມເອົາໃນບົດສະຫຼຸບລາຍງານ.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 grid gap-4">
+            <Label htmlFor="department">ພະແນກ</Label>
+            <Input 
+              id="department"
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+              placeholder="e.g., Human Resources" 
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setIsDownloadPdfDialogOpen(false); setDepartment(''); }}>ຍົກເລີກ</Button>
+            <Button onClick={handleDownloadPdf} disabled={isDownloading}>
+              {isDownloading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              ຢືນຢັນ ແລະ ດາວໂຫຼດ
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

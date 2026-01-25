@@ -69,7 +69,7 @@ const getCoordinatorNames = (coordinator: Person | Person[] | undefined): string
     return '';
 };
 
-export const generatePdf = async (meetings: Meeting[]) => {
+export const generatePdf = async (meetings: Meeting[], department: string) => {
     const doc = new jsPDF({
         orientation: 'landscape',
         unit: 'mm',
@@ -77,7 +77,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }) as jsPDFWithAutoTable;
 
     let fontName = 'Helvetica';
-    const uniformFontSize = 11;
+    const uniformFontSize = 9;
 
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
@@ -96,7 +96,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const footerImageBase64 = await fetchImageAsBase64(footerImageUrl);
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 5;
+    const margin = 10;
     
     let headerHeight = 0;
     if (headerImageBase64) {
@@ -122,8 +122,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
         }
     }
     
-    const addHeaderAndFooter = (data: any) => {
-        // Footer
+    const addPageContent = (isFirstPage: boolean) => {
+        // Footer on all pages
         if (footerImageBase64) {
              try {
                 const imgWidth = pageWidth - margin * 2;
@@ -134,22 +134,22 @@ export const generatePdf = async (meetings: Meeting[]) => {
                  console.error("Error adding footer image:", e);
              }
         }
+        
+        // Header only on the first page
+        if (isFirstPage && headerImageBase64) {
+            try {
+                const imgWidth = pageWidth - margin * 2;
+                doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, headerHeight);
+            } catch (e) {
+                console.error("Error adding header image:", e);
+            }
+        }
     };
     
-    let currentY = 5;
+    // Add content for the first page
+    addPageContent(true);
 
-    // Draw header on page 1
-    if (headerImageBase64) {
-        try {
-            const imgWidth = pageWidth - margin * 2;
-            doc.addImage(headerImageBase64, 'PNG', margin, currentY, imgWidth, headerHeight);
-            currentY += headerHeight + 5;
-        } catch (e) {
-            console.error("Error adding header image:", e);
-            currentY += 5; // Add some space even if image fails
-        }
-    }
-
+    let currentY = headerHeight > 0 ? headerHeight + 10 : 10;
 
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
 
@@ -190,7 +190,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     doc.line(pageWidth / 2 - dateTextWidth / 2, currentY + 1, pageWidth / 2 + dateTextWidth / 2, currentY + 1);
     currentY += 10;
 
-    doc.setFontSize(uniformFontSize + 1);
+    doc.setFontSize(uniformFontSize + 2);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
     doc.text(introText, pageWidth / 2, currentY, { align: 'center' });
     currentY += 10;
@@ -232,9 +232,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
             
             const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
             
-            if (doc.internal.pageSize.height - (doc as any).lastAutoTable.finalY < 40) {
+            if (doc.internal.pageSize.height - currentY < 40) {
               doc.addPage();
               currentY = margin;
+              addPageContent(false); // Add only footer on new pages
             }
 
             doc.setFontSize(14);
@@ -250,8 +251,13 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 body: tableData,
                 theme: 'grid',
                 showHead: 'firstPage',
-                didDrawPage: addHeaderAndFooter,
-                margin: { top: margin, right: margin, bottom: footerHeight + 5, left: margin },
+                didDrawPage: (data) => {
+                    // Don't add header to subsequent pages of the same table
+                    if (data.pageNumber > 1) {
+                         addPageContent(false);
+                    }
+                },
+                margin: { top: margin + 5, right: margin, bottom: footerHeight + 5, left: margin },
                 didParseCell: (data) => {
                     doc.setFont(fontName, 'normal');
                 },
@@ -261,7 +267,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 styles: {
                     font: fontName,
                     fontSize: uniformFontSize,
-                    cellPadding: 4,
+                    cellPadding: 2,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
                     valign: 'top',
@@ -276,14 +282,14 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontSize: uniformFontSize,
                 },
                 columnStyles: {
-                    0: { cellWidth: 20, halign: 'center' },
-                    1: { cellWidth: 30, halign: 'center' },
-                    2: { cellWidth: 25, halign: 'center' },
-                    3: { cellWidth: 85 },
-                    4: { cellWidth: 41 },
-                    5: { cellWidth: 35, halign: 'center' },
-                    6: { cellWidth: 25, halign: 'center' },
-                    7: { cellWidth: 26, halign: 'center' },
+                    0: { cellWidth: 15, halign: 'center' }, // No.
+                    1: { cellWidth: 25, halign: 'center' }, // Time
+                    2: { cellWidth: 25, halign: 'center' }, // Duration
+                    3: { cellWidth: 100 },                    // Description
+                    4: { cellWidth: 32 },                     // Attendees
+                    5: { cellWidth: 25, halign: 'center' }, // Presenter
+                    6: { cellWidth: 25, halign: 'center' }, // Location
+                    7: { cellWidth: 25, halign: 'center' }, // Coordinator
                 },
             });
             
@@ -292,5 +298,28 @@ export const generatePdf = async (meetings: Meeting[]) => {
         }
     }
     
+    let finalY = (doc as any).lastAutoTable.finalY || currentY;
+    
+    if (pageHeight - finalY < 40) {
+      doc.addPage();
+      addPageContent(false);
+      finalY = margin;
+    } else {
+       finalY += 15;
+    }
+
+    doc.setFontSize(uniformFontSize + 2);
+    doc.setFont(fontName, 'normal');
+
+    const conclusion1 = `ໝາຍເຫດ: ສໍາລັບ ${department} ແມ່ນບໍ່ມີວາລະໃນການປະຊຸມກຽມພ້ອມເຂົ້າຮ່ວມກອງປະຊຸມ ຕາມຄໍາເຊີນຂອງແຕ່ລະຝ່າຍ.`;
+    const conclusion2 = 'ດັ່ງນັ້ນ, ຈຶ່ງຮຽນສະເໜີມາຍັງທ່ານ ເພື່ອຮັບຊາບ ແລະ ກະກຽມເຂົ້າຮ່ວມກອງປະຊຸມຕາມວັນເວລາຂ້າງເທິງດ້ວຍ.';
+    const conclusion3 = 'ດ້ວຍຄວາມເຄົາລົບ ແລະ ນັບຖືເປັນຢ່າງສູງ.';
+
+    doc.text(conclusion1, margin, finalY);
+    finalY += 7;
+    doc.text(conclusion2, margin, finalY);
+    finalY += 20;
+    doc.text(conclusion3, pageWidth - margin, finalY, { align: 'right' });
+
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
