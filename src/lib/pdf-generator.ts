@@ -227,7 +227,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
             const MIN_TABLE_SPACE = 40; // Estimated space for title + header + one row
             if (currentY + MIN_TABLE_SPACE > pageHeight - footerHeight) {
                 doc.addPage();
-                currentY = headerHeight + 5; // Y position on new pages
+                currentY = margin; // Y position on new pages
             }
 
             doc.setFont(fontName, 'bold');
@@ -242,7 +242,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 theme: 'grid',
                 didDrawPage: addHeaderAndFooter,
                 showHead: 'firstPage',
-                margin: { top: headerHeight + 5, right: margin, bottom: footerHeight + 5, left: margin },
+                margin: { top: margin, right: margin, bottom: footerHeight + 5, left: margin },
                 didParseCell: (data) => {
                     doc.setFont(fontName, data.section === 'head' ? 'bold' : 'normal');
                 },
@@ -251,7 +251,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
                 styles: {
                     font: fontName,
-                    fontSize: 9,
+                    fontSize: 10,
                     cellPadding: 2,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -264,7 +264,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
-                    fontSize: 10,
+                    fontSize: 11,
                 },
                 columnStyles: {
                     0: { cellWidth: 15, halign: 'center' },
