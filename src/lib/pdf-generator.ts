@@ -77,13 +77,13 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }) as jsPDFWithAutoTable;
 
     let fontName = 'Helvetica';
+    const uniformFontSize = 11; // Increased font size
 
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
         const base64String = phetsarathOTBase64.split(',')[1] || phetsarathOTBase64;
         doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
         doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
-        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'bold');
         fontName = 'Phetsarath-OT';
       }
     } catch (e) {
@@ -170,7 +170,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     ];
     
     doc.setFont(fontName, 'normal');
-    doc.setFontSize(10);
+    doc.setFontSize(uniformFontSize);
     
     const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
     const title1Width = doc.getTextWidth(title1);
@@ -188,8 +188,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     doc.text(dateText, pageWidth / 2, currentY, { align: 'center' });
     currentY += 10;
 
-    doc.setFont(fontName, 'normal');
-    doc.setFontSize(10);
+    doc.setFontSize(uniformFontSize);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
     doc.text(introText, pageWidth / 2, currentY, { align: 'center' });
     currentY += 10;
@@ -238,8 +237,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 currentY = margin; // Y position on new pages
             }
 
-            doc.setFont(fontName, 'normal');
-            doc.setFontSize(10);
+            doc.setFontSize(uniformFontSize);
             doc.text(groupTitle, margin, currentY);
             currentY += 7;
 
@@ -265,7 +263,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
                 styles: {
                     font: fontName,
-                    fontSize: 10,
+                    fontSize: uniformFontSize,
                     cellPadding: 4,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -278,7 +276,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
-                    fontSize: 10,
+                    fontSize: uniformFontSize,
                 },
                 columnStyles: {
                     0: { cellWidth: 15, halign: 'center' },
