@@ -98,12 +98,12 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 10;
     
-    let headerHeight = 10;
+    let headerHeight = 0;
     if (headerImageBase64) {
         try {
             const imgWidth = pageWidth - margin * 2;
             const imgProps = doc.getImageProperties(headerImageBase64);
-            headerHeight = (imgProps.height * imgWidth) / imgProps.width + 10;
+            headerHeight = (imgProps.height * imgWidth) / imgProps.width;
         } catch(e) {
             console.error("Error calculating header image height:", e);
             headerHeight = 30; // fallback
@@ -115,14 +115,26 @@ export const generatePdf = async (meetings: Meeting[]) => {
         try {
             const imgWidth = pageWidth - margin * 2;
             const imgProps = doc.getImageProperties(footerImageBase64);
-            footerHeight = (imgProps.height * imgWidth) / imgProps.width + 2;
+            footerHeight = (imgProps.height * imgWidth) / imgProps.width;
         } catch(e) {
             console.error("Error calculating footer image height", e);
             footerHeight = 10;
         }
     }
     
-    const addFooter = (data: any) => {
+    const addHeaderAndFooter = (data: any) => {
+        // Header
+        if (data.pageNumber > 1 && headerImageBase64) {
+            try {
+                const imgWidth = pageWidth - margin * 2;
+                const imgProps = doc.getImageProperties(headerImageBase64);
+                const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
+            } catch (e) {
+                console.error("Error adding header image to subsequent page:", e);
+            }
+        }
+        
         // Footer
         if (footerImageBase64) {
              try {
@@ -149,7 +161,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         }
     }
 
-    let currentY = headerHeight;
+    let currentY = headerHeight + 5;
 
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
 
@@ -172,30 +184,22 @@ export const generatePdf = async (meetings: Meeting[]) => {
     doc.setFont(fontName, 'bold');
     doc.setFontSize(14);
     const title1 = "ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ";
-    const title2 = "ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ";
-    const title3 = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
-    
-    const title1Width = doc.getTextWidth(title1);
     doc.text(title1, pageWidth / 2, currentY, { align: 'center' });
-    doc.setLineWidth(0.5);
-    doc.line(pageWidth / 2 - title1Width / 2, currentY + 1, pageWidth / 2 + title1Width / 2, currentY + 1);
     currentY += 7;
     
-    const title2Width = doc.getTextWidth(title2);
+    const title2 = "ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ";
     doc.text(title2, pageWidth / 2, currentY, { align: 'center' });
-    doc.line(pageWidth / 2 - title2Width / 2, currentY + 1, pageWidth / 2 + title2Width / 2, currentY + 1);
     currentY += 7;
     
-    const title3Width = doc.getTextWidth(title3);
+    const title3 = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
     doc.text(title3, pageWidth / 2, currentY, { align: 'center' });
-    doc.line(pageWidth / 2 - title3Width / 2, currentY + 1, pageWidth / 2 + title3Width / 2, currentY + 1);
-    currentY += 7;
+    currentY += 10;
 
     doc.setFont(fontName, 'normal');
     doc.setFontSize(11);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
-    doc.text(introText, margin, currentY);
-    currentY += 5;
+    doc.text(introText, pageWidth / 2, currentY, { align: 'center' });
+    currentY += 10;
     
     let groupIndex = 0;
     
@@ -234,30 +238,29 @@ export const generatePdf = async (meetings: Meeting[]) => {
             
             const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
             
-            if (currentY + 20 > pageHeight - footerHeight) {
-                addFooter({ pageNumber: doc.internal.pages.length });
-                doc.addPage();
-                currentY = margin;
-            } else {
-                currentY += 5; 
-            }
-            
-            doc.setFont(fontName, 'bold');
-            doc.setFontSize(11);
-            const groupTitleWidth = doc.getTextWidth(groupTitle);
-            doc.text(groupTitle, margin, currentY);
-            doc.setLineWidth(0.5);
-            doc.line(margin, currentY + 1, margin + groupTitleWidth, currentY + 1);
-            currentY += 5;
-
             autoTable(doc, {
                 startY: currentY,
                 head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\\nນຳສະເໜີ', 'ສະຖານທີ່/\\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
-                showHead: 'firstPage',
-                didDrawPage: addFooter,
-                margin: { top: margin, right: margin, bottom: footerHeight, left: margin },
+                didDrawPage: addHeaderAndFooter,
+                margin: { top: headerHeight, right: margin, bottom: footerHeight, left: margin },
+                didParseCell: (data) => {
+                    if (data.section === 'head') {
+                        doc.setFont(fontName, 'bold');
+                    }
+                },
+                didDrawCell: (data) => {
+                    if (data.section === 'body') {
+                        doc.setFont(fontName, 'normal');
+                    }
+                },
+                beforePageContent: () => {
+                    doc.setFont(fontName, 'bold');
+                    doc.setFontSize(11);
+                    doc.text(groupTitle, margin, currentY);
+                    currentY += 5;
+                },
                 styles: {
                     font: fontName,
                     fontSize: 9,
@@ -287,12 +290,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
             });
             
-            currentY = (doc as any).lastAutoTable.finalY;
+            currentY = (doc as any).lastAutoTable.finalY + 10;
             groupIndex++;
         }
     }
-
-    addFooter({ pageNumber: doc.internal.pages.length });
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
