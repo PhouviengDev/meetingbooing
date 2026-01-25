@@ -169,7 +169,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         "Department and Section Committee"
     ];
     
-    doc.setFont(fontName, 'bold');
+    doc.setFont(fontName, 'normal');
     doc.setFontSize(14);
     doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ', pageWidth / 2, currentY, { align: 'center' });
     doc.line(pageWidth / 2 - 40, currentY + 1, pageWidth / 2 + 40, currentY + 1);
@@ -234,7 +234,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 currentY = margin; // Y position on new pages
             }
 
-            doc.setFont(fontName, 'bold');
+            doc.setFont(fontName, 'normal');
             doc.setFontSize(12);
             doc.text(groupTitle, margin, currentY);
             doc.line(margin, currentY + 1, margin + doc.getTextWidth(groupTitle), currentY + 1);
@@ -252,14 +252,14 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     if (data.pageNumber > 1) {
                         data.cell.styles.startY = margin;
                     }
-                    doc.setFont(fontName, data.section === 'head' ? 'bold' : 'normal');
+                    doc.setFont(fontName, 'normal');
                 },
                 didDrawCell: (data) => {
                     doc.setFont(fontName, 'normal');
                 },
                 styles: {
                     font: fontName,
-                    fontSize: 11,
+                    fontSize: 9,
                     cellPadding: 3,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -268,11 +268,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 headStyles: {
                     fillColor: [224, 224, 224],
                     textColor: 0,
-                    fontStyle: 'bold',
+                    fontStyle: 'normal',
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
-                    fontSize: 11,
+                    fontSize: 9,
                 },
                 columnStyles: {
                     0: { cellWidth: 15, halign: 'center' },
