@@ -77,7 +77,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }) as jsPDFWithAutoTable;
 
     let fontName = 'Helvetica';
-    const uniformFontSize = 10;
+    const uniformFontSize = 11;
 
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
@@ -277,7 +277,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     2: { cellWidth: 25, halign: 'center' },
                     3: { cellWidth: 'auto' },
                     4: { cellWidth: 40 },
-                    5: { cellWidth: 30, halign: 'center' },
+                    5: { cellWidth: 35, halign: 'center' },
                     6: { cellWidth: 25, halign: 'center' },
                     7: { cellWidth: 25, halign: 'center' },
                 },
@@ -290,4 +290,3 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
-
