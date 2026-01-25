@@ -11,6 +11,7 @@ interface jsPDFWithAutoTable extends jsPDF {
 }
 
 const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769248221/CSE_Logo-removebg-preview_h0x0bs.png';
+const footerImageUrl = 'https://placehold.co/200x50.png?text=Your+Footer+Logo'; // Please replace with your footer image URL
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -21,6 +22,7 @@ const meetingTypeTranslations: { [key: string]: string } = {
 
 const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
     if (!url || url.startsWith('YOUR_')) {
+        console.error("Invalid image URL provided:", url);
         return null;
     }
     try {
@@ -49,40 +51,6 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
         console.error("Error fetching image via proxy:", error);
         return null;
     }
-};
-
-const addHeader = async (doc: jsPDFWithAutoTable, fontName: string) => {
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const margin = 10;
-
-    // CS Energy Logo on the left
-    try {
-        const headerImageBase64 = await fetchImageAsBase64(headerImageUrl);
-        if (headerImageBase64) {
-            doc.addImage(headerImageBase64, 'PNG', margin, 5, 40, 15);
-        }
-    } catch (error) {
-        console.error("Error adding header image to PDF:", error);
-    }
-    
-    // National motto on the right
-    doc.setFont(fontName, 'normal');
-    doc.setFontSize(10);
-    doc.setTextColor(26, 76, 149); // Blue color
-    const textRightX = pageWidth - margin;
-    doc.text("ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ", textRightX, 10, { align: 'right' });
-    doc.text("ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນາຖາວອນ", textRightX, 15, { align: 'right' });
-
-    // Line separator
-    doc.setDrawColor(26, 76, 149); // Blue color
-    doc.setLineWidth(0.5);
-    doc.line(margin, 25, pageWidth - margin, 25);
-    doc.setLineWidth(0.2);
-    doc.line(margin, 26, pageWidth - margin, 26);
-};
-
-const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
-    // This function can be used to add a footer to each page if needed in the future.
 };
 
 const romanNumerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
@@ -124,9 +92,53 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     doc.setFont(fontName);
     
+    const headerImageBase64 = await fetchImageAsBase64(headerImageUrl);
+    const footerImageBase64 = await fetchImageAsBase64(footerImageUrl);
+
+    const addHeader = () => {
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const margin = 10;
+
+        if (headerImageBase64) {
+            doc.addImage(headerImageBase64, 'PNG', margin, 5, 40, 15);
+        }
+        
+        doc.setFont(fontName, 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(26, 76, 149);
+        const textRightX = pageWidth - margin;
+        doc.text("ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ", textRightX, 10, { align: 'right' });
+        doc.text("ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນາຖາວອນ", textRightX, 15, { align: 'right' });
+
+        doc.setDrawColor(26, 76, 149);
+        doc.setLineWidth(0.5);
+        doc.line(margin, 25, pageWidth - margin, 25);
+        doc.setLineWidth(0.2);
+        doc.line(margin, 26, pageWidth - margin, 26);
+    };
+
+    const addFooter = () => {
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        if (footerImageBase64) {
+             try {
+                const imgProps = doc.getImageProperties(footerImageBase64);
+                const imgHeight = 15;
+                const imgWidth = (imgProps.width * imgHeight) / imgProps.height;
+                const imgY = pageHeight - imgHeight - 2;
+                const imgX = (pageWidth - imgWidth) / 2;
+                doc.addImage(footerImageBase64, 'PNG', imgX, imgY, imgWidth, imgHeight);
+             } catch (e) {
+                 console.error("Error adding footer image:", e);
+             }
+        }
+    };
+    
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
     const pageWidth = doc.internal.pageSize.getWidth();
     const margin = 10;
+    const headerHeight = 30;
+    const footerHeight = 20;
 
     const groupedMeetings = meetings.reduce((acc, meeting) => {
         const type = meeting.title || 'Uncategorized';
@@ -144,11 +156,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
         "Department and Section Committee"
     ];
 
-    let startY = 32;
+    let startY = headerHeight + 2;
 
-    await addHeader(doc, fontName);
-
-    // Main Title
     doc.setFont(fontName, 'bold');
     doc.setFontSize(14);
     const title1 = "ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ";
@@ -173,15 +182,13 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     startY += 10;
 
-    // Introductory paragraph
     doc.setFont(fontName, 'normal');
     doc.setFontSize(11);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
     doc.text(introText, margin + 5, startY);
 
     startY += 10;
-
-
+    
     let groupIndex = 0;
     for (const type of meetingTypesOrder) {
         if (groupedMeetings[type]) {
@@ -216,13 +223,22 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 ];
             });
             
-            // Add the group title just before the table
             const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
+            
+            const tableHeaderHeight = 10;
+            const tableMinRowHeight = 10;
+            const groupHeaderHeight = 7;
+            const contentHeight = groupHeaderHeight + tableHeaderHeight + tableMinRowHeight;
+            if (startY + contentHeight > doc.internal.pageSize.getHeight() - footerHeight) {
+                doc.addPage();
+                startY = headerHeight;
+            }
+
             doc.setFont(fontName, 'bold');
             doc.setFontSize(11);
             doc.text(groupTitle, margin + 5, startY - 2);
             doc.setLineWidth(0.5);
-            doc.line(margin + 5, startY -1, margin + 5 + doc.getTextWidth(groupTitle), startY - 1);
+            doc.line(margin + 5, startY - 1, margin + 5 + doc.getTextWidth(groupTitle), startY - 1);
             startY += 2;
 
             autoTable(doc, {
@@ -245,7 +261,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontStyle: 'bold',
                     font: fontName,
                     halign: 'center',
-                    valign: 'top',
+                    valign: 'middle',
                     fontSize: 10,
                 },
                 columnStyles: {
@@ -258,21 +274,24 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     6: { cellWidth: 30, halign: 'center' },
                     7: { cellWidth: 30, halign: 'center' },
                 },
-                didDrawPage: (data) => {
-                    if (data.pageNumber > 1) {
-                       addHeader(doc, fontName);
-                       data.settings.startY = 35; // Reset startY for new pages after header
-                    }
-                },
-                margin: { top: 30, right: margin, bottom: 10, left: margin },
+                margin: { top: headerHeight, right: margin, bottom: footerHeight, left: margin },
             });
             
-            startY = (doc as any).lastAutoTable.finalY + 5;
+            startY = (doc as any).lastAutoTable.finalY + 10;
             groupIndex++;
         }
     }
     
-    await addFooter(doc, fontName);
+    // Add header and footer to all pages
+    const pageCount = doc.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        // Add header only to the first page
+        if (i === 1) {
+            addHeader();
+        }
+        addFooter();
+    }
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
