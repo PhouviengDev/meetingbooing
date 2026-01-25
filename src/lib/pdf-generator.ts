@@ -313,13 +313,20 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
     }
 
     doc.setFontSize(uniformFontSize + 2);
-    doc.setFont(fontName, 'normal');
-
-    const conclusion1 = `ໝາຍເຫດ: ສໍາລັບ ${department} ແມ່ນບໍ່ມີວາລະໃນການປະຊຸມກຽມພ້ອມເຂົ້າຮ່ວມກອງປະຊຸມ ຕາມຄໍາເຊີນຂອງແຕ່ລະຝ່າຍ.`;
+    
+    const noteLabel = 'ໝາຍເຫດ:';
+    const conclusionText1 = ` ສໍາລັບ ${department} ແມ່ນບໍ່ມີວາລະໃນການປະຊຸມກຽມພ້ອມເຂົ້າຮ່ວມກອງປະຊຸມ ຕາມຄໍາເຊີນຂອງແຕ່ລະຝ່າຍ.`;
     const conclusion2 = 'ດັ່ງນັ້ນ, ຈຶ່ງຮຽນສະເໜີມາຍັງທ່ານ ເພື່ອຮັບຊາບ ແລະ ກະກຽມເຂົ້າຮ່ວມກອງປະຊຸມຕາມວັນເວລາຂ້າງເທິງດ້ວຍ.';
     const conclusion3 = 'ດ້ວຍຄວາມເຄົາລົບ ແລະ ນັບຖືເປັນຢ່າງສູງ.';
 
-    doc.text(conclusion1, margin, finalY);
+    doc.setFont(fontName, 'bold');
+    const noteLabelWidth = doc.getTextWidth(noteLabel);
+    doc.text(noteLabel, margin, finalY);
+    doc.line(margin, finalY + 1, margin + noteLabelWidth, finalY + 1);
+
+    doc.setFont(fontName, 'normal');
+    doc.text(conclusionText1, margin + noteLabelWidth, finalY);
+    
     finalY += 7;
     doc.text(conclusion2, pageWidth - margin, finalY, { align: 'right' });
     finalY += 7;
