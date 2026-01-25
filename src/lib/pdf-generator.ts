@@ -317,7 +317,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
 
     doc.text(conclusion1, margin, finalY);
     finalY += 7;
-    doc.text(conclusion2, margin, finalY);
+    doc.text(conclusion2, pageWidth - margin, finalY, { align: 'right' });
     finalY += 20;
     doc.text(conclusion3, pageWidth - margin, finalY, { align: 'right' });
 
