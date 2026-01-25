@@ -10,8 +10,8 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769248221/CSE_Logo-removebg-preview_h0x0bs.png';
-const footerImageUrl = 'https://placehold.co/200x50.png?text=Your+Footer+Logo'; // Please replace with your footer image URL
+const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769306558/e0d2df96-1e52-46bd-b03f-43458a257a70.png';
+const footerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769307570/e7326686-33a0-4e27-97df-2ee561960adc.png'; // Please replace with your footer image URL
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -95,42 +95,46 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const headerImageBase64 = await fetchImageAsBase64(headerImageUrl);
     const footerImageBase64 = await fetchImageAsBase64(footerImageUrl);
 
-    const addHeader = () => {
-        const pageWidth = doc.internal.pageSize.getWidth();
-        const margin = 10;
-
-        if (headerImageBase64) {
-            doc.addImage(headerImageBase64, 'PNG', margin, 5, 40, 15);
-        }
-        
-        doc.setFont(fontName, 'normal');
-        doc.setFontSize(10);
-        doc.setTextColor(26, 76, 149);
-        const textRightX = pageWidth - margin;
-        doc.text("ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ", textRightX, 10, { align: 'right' });
-        doc.text("ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນາຖາວອນ", textRightX, 15, { align: 'right' });
-
-        doc.setDrawColor(26, 76, 149);
-        doc.setLineWidth(0.5);
-        doc.line(margin, 25, pageWidth - margin, 25);
-        doc.setLineWidth(0.2);
-        doc.line(margin, 26, pageWidth - margin, 26);
-    };
-
-    const addFooter = () => {
+    const addHeaderAndFooter = () => {
+        const pageCount = doc.getNumberOfPages();
         const pageWidth = doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
-        if (footerImageBase64) {
-             try {
-                const imgProps = doc.getImageProperties(footerImageBase64);
-                const imgHeight = 15;
-                const imgWidth = (imgProps.width * imgHeight) / imgProps.height;
-                const imgY = pageHeight - imgHeight - 2;
-                const imgX = (pageWidth - imgWidth) / 2;
-                doc.addImage(footerImageBase64, 'PNG', imgX, imgY, imgWidth, imgHeight);
-             } catch (e) {
-                 console.error("Error adding footer image:", e);
-             }
+        const margin = 10;
+
+        for (let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            
+            // Header on first page
+            if (i === 1) {
+                if (headerImageBase64) {
+                    doc.addImage(headerImageBase64, 'PNG', margin, 5, 40, 15);
+                }
+                
+                doc.setFont(fontName, 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(26, 76, 149);
+                const textRightX = pageWidth - margin;
+
+                doc.setDrawColor(26, 76, 149);
+                doc.setLineWidth(0.5);
+                doc.line(margin, 25, pageWidth - margin, 25);
+                doc.setLineWidth(0.2);
+                doc.line(margin, 26, pageWidth - margin, 26);
+            }
+
+            // Footer on all pages
+            if (footerImageBase64) {
+                 try {
+                    const imgProps = doc.getImageProperties(footerImageBase64);
+                    const imgHeight = 15;
+                    const imgWidth = (imgProps.width * imgHeight) / imgProps.height;
+                    const imgY = pageHeight - imgHeight - 2;
+                    const imgX = (pageWidth - imgWidth) / 2;
+                    doc.addImage(footerImageBase64, 'PNG', imgX, imgY, imgWidth, imgHeight);
+                 } catch (e) {
+                     console.error("Error adding footer image:", e);
+                 }
+            }
         }
     };
     
@@ -189,7 +193,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
 
     startY += 10;
     
-    let groupIndex = 0;
+    let isFirstTable = true;
     for (const type of meetingTypesOrder) {
         if (groupedMeetings[type]) {
             const meetingsForType = groupedMeetings[type];
@@ -223,30 +227,31 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 ];
             });
             
-            const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
+            const groupTitle = `${romanNumerals[Object.keys(groupedMeetings).indexOf(type)] || ''}. ${meetingTypeTranslations[type] || type}`;
+
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(11);
+            const titleWidth = doc.getTextWidth(groupTitle);
             
-            const tableHeaderHeight = 10;
-            const tableMinRowHeight = 10;
-            const groupHeaderHeight = 7;
-            const contentHeight = groupHeaderHeight + tableHeaderHeight + tableMinRowHeight;
-            if (startY + contentHeight > doc.internal.pageSize.getHeight() - footerHeight) {
+            // Check if we need to add a page
+            const tableHeaderHeight = 10; // estimate
+            const groupTitleHeight = 10; // estimate
+            if (startY + groupTitleHeight + tableHeaderHeight > doc.internal.pageSize.getHeight() - footerHeight) {
                 doc.addPage();
                 startY = headerHeight;
             }
 
-            doc.setFont(fontName, 'bold');
-            doc.setFontSize(11);
-            doc.text(groupTitle, margin + 5, startY - 2);
+            doc.text(groupTitle, margin + 5, startY);
             doc.setLineWidth(0.5);
-            doc.line(margin + 5, startY - 1, margin + 5 + doc.getTextWidth(groupTitle), startY - 1);
-            startY += 2;
+            doc.line(margin + 5, startY + 1, margin + 5 + titleWidth, startY + 1);
+            startY += 5;
 
             autoTable(doc, {
                 startY: startY,
                 head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\nນຳສະເໜີ', 'ສະຖານທີ່/\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
-                showHead: 'firstPage',
+                showHead: isFirstTable ? 'firstPage' : 'never',
                 styles: {
                     font: fontName,
                     fontSize: 9,
@@ -278,20 +283,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
             });
             
             startY = (doc as any).lastAutoTable.finalY + 10;
-            groupIndex++;
+            isFirstTable = false;
         }
     }
     
-    // Add header and footer to all pages
-    const pageCount = doc.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
-        doc.setPage(i);
-        // Add header only to the first page
-        if (i === 1) {
-            addHeader();
-        }
-        addFooter();
-    }
+    addHeaderAndFooter();
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
