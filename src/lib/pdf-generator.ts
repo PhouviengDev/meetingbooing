@@ -220,11 +220,15 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
                 const presenterNames = getNames(meeting.presenter);
                 const coordinatorNames = getCoordinatorNames(meeting.coordinator);
                 
+                const description = meeting.description || '';
+                const lines = description.replace(/;/g, '\n').split('\n').map(line => line.trim()).filter(line => line.length > 0);
+                const formattedDescription = lines.join('\n');
+                
                 return [
                     index + 1,
                     `${format(new Date(meeting.startTime), 'HH:mm')}-${format(new Date(meeting.endTime), 'HH:mm')}`,
                     durationText,
-                    meeting.description || '',
+                    formattedDescription,
                     attendees,
                     presenterNames,
                     meeting.isOnlineMeeting ? 'Microsoft Teams' : `${meeting.room.name}`,
@@ -334,5 +338,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
 
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
+
+    
 
     
