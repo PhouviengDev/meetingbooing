@@ -110,7 +110,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         }
     }
 
-    let footerHeight = 10;
+    let footerHeight = 0;
     if (footerImageBase64) {
         try {
             const imgWidth = pageWidth - margin * 2;
@@ -122,7 +122,37 @@ export const generatePdf = async (meetings: Meeting[]) => {
         }
     }
     
-    let startY = headerHeight;
+    const addPageFurniture = (data: any) => {
+        // Header
+        if (headerImageBase64) {
+             try {
+                const imgWidth = pageWidth - margin * 2;
+                const imgProps = doc.getImageProperties(headerImageBase64);
+                const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
+             } catch (e) {
+                 console.error("Error adding header image:", e);
+             }
+        }
+
+        // Footer
+        if (footerImageBase64) {
+             try {
+                const imgWidth = pageWidth - margin * 2;
+                const imgProps = doc.getImageProperties(footerImageBase64);
+                const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                const imgY = pageHeight - imgHeight - 2;
+                doc.addImage(footerImageBase64, 'PNG', margin, imgY, imgWidth, imgHeight);
+             } catch (e) {
+                 console.error("Error adding footer image:", e);
+             }
+        }
+    };
+    
+    // Add header/footer to the first page manually before adding any content
+    addPageFurniture({ pageNumber: 1 });
+
+    let currentY = headerHeight;
 
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
 
@@ -141,10 +171,28 @@ export const generatePdf = async (meetings: Meeting[]) => {
         "Director Committee",
         "Department and Section Committee"
     ];
+    
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(14);
+    const title1 = "ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ";
+    const title2 = "ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ";
+    const title3 = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
+    
+    doc.text(title1, pageWidth / 2, currentY, { align: 'center' });
+    currentY += 7;
+    doc.text(title2, pageWidth / 2, currentY, { align: 'center' });
+    currentY += 7;
+    doc.text(title3, pageWidth / 2, currentY, { align: 'center' });
+    currentY += 7;
 
+    doc.setFont(fontName, 'normal');
+    doc.setFontSize(11);
+    const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
+    doc.text(introText, margin, currentY);
+    currentY += 5;
+    
     let groupIndex = 0;
-    let isFirstPage = true;
-
+    
     for (const type of meetingTypesOrder) {
         if (groupedMeetings[type]) {
             const meetingsForType = groupedMeetings[type];
@@ -180,47 +228,25 @@ export const generatePdf = async (meetings: Meeting[]) => {
             
             const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
             
-            let finalY = (doc as any).lastAutoTable.finalY || startY;
-
-            if (isFirstPage) {
-                doc.setFont(fontName, 'bold');
-                doc.setFontSize(14);
-                const title1 = "ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ";
-                const title2 = "ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ";
-                const title3 = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
-                
-                doc.text(title1, pageWidth / 2, startY - 5, { align: 'center' });
-                finalY = startY + 2;
-                doc.text(title2, pageWidth / 2, finalY, { align: 'center' });
-                finalY += 7;
-                doc.text(title3, pageWidth / 2, finalY, { align: 'center' });
-                finalY += 5;
-
-                doc.setFont(fontName, 'normal');
-                doc.setFontSize(11);
-                const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
-                doc.text(introText, margin, finalY);
-                finalY += 8;
-                isFirstPage = false; 
+            // Check for page break before drawing group title and table
+            if (currentY + 20 > pageHeight - footerHeight) { // 20 is arbitrary, for title + one row
+                doc.addPage();
+                currentY = headerHeight; 
+            } else {
+                currentY += 5; // space between tables
             }
-
+            
             doc.setFont(fontName, 'bold');
             doc.setFontSize(11);
-            
-            if (finalY + 20 > pageHeight - footerHeight) {
-                doc.addPage();
-                finalY = headerHeight; 
-            }
-            
-            doc.text(groupTitle, margin, finalY);
-            finalY += 5;
+            doc.text(groupTitle, margin, currentY);
+            currentY += 5;
 
             autoTable(doc, {
-                startY: finalY,
+                startY: currentY,
                 head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\\nນຳສະເໜີ', 'ສະຖານທີ່/\\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
-                showHead: 'firstPage',
+                showHead: 'firstPage', // Only show head on the first page of this table
                 styles: {
                     font: fontName,
                     fontSize: 9,
@@ -248,34 +274,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     6: { cellWidth: 30, halign: 'center' },
                     7: { cellWidth: 30, halign: 'center' },
                 },
-                didDrawPage: (data) => {
-                    if (headerImageBase64) {
-                         try {
-                            const imgWidth = pageWidth - margin * 2;
-                            const imgProps = doc.getImageProperties(headerImageBase64);
-                            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
-                            doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
-                         } catch (e) {
-                             console.error("Error adding header image:", e);
-                         }
-                    }
-
-                    if (footerImageBase64) {
-                         try {
-                            const imgWidth = pageWidth - margin * 2;
-                            const imgProps = doc.getImageProperties(footerImageBase64);
-                            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
-                            const imgY = pageHeight - imgHeight - 2;
-                            doc.addImage(footerImageBase64, 'PNG', margin, imgY, imgWidth, imgHeight);
-                         } catch (e) {
-                             console.error("Error adding footer image:", e);
-                         }
-                    }
-                },
+                didDrawPage: addPageFurniture,
                 margin: { top: headerHeight, right: margin, bottom: footerHeight, left: margin },
             });
             
-            startY = (doc as any).lastAutoTable.finalY + 10;
+            currentY = (doc as any).lastAutoTable.finalY;
             groupIndex++;
         }
     }
