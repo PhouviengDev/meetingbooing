@@ -221,7 +221,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
                 const coordinatorNames = getCoordinatorNames(meeting.coordinator);
                 
                 const description = meeting.description || '';
-                const lines = description.replace(/;/g, '\n').split('\n').map(line => line.trim()).filter(line => line.length > 0);
+                const lines = description.split(/[;\\r\\n]+/).map(s => s.trim()).filter(Boolean);
                 const formattedDescription = lines.join('\n');
                 
                 return [
