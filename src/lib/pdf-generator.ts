@@ -11,8 +11,8 @@ interface jsPDFWithAutoTable extends jsPDF {
 }
 
 // TODO: Replace these placeholder URLs with the actual links to your header and footer images.
-const headerImageUrl = 'YOUR_HEADER_IMAGE_URL_HERE';
-const footerImageUrl = 'YOUR_FOOTER_IMAGE_URL_HERE';
+const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769302992/adce107d-82ad-4943-a102-ffcda9db3f1b.png';
+const footerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769305764/a357cb87-00d7-47f7-879b-ba5e1a053251.png';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
@@ -84,7 +84,7 @@ const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
     
-    const footerHeight = 22; // Adjust this value based on your footer image aspect ratio
+    const footerHeight = 30; // Adjust this value based on your footer image aspect ratio
     const footerY = pageHeight - footerHeight;
 
     try {
@@ -214,7 +214,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     fontStyle: 'bold',
                     fontSize: 12,
                 },
-                marginBottom: 25,
+                marginBottom: 35,
             });
             
             startY = (doc as any).lastAutoTable.finalY;
@@ -256,7 +256,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     data.settings.startY = 15;
                   }
                 },
-                marginBottom: 25,
+                marginBottom: 35,
             });
             
             startY = (doc as any).lastAutoTable.finalY + 1;
