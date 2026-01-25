@@ -175,11 +175,20 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const title2 = "ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ";
     const title3 = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
     
+    const title1Width = doc.getTextWidth(title1);
     doc.text(title1, pageWidth / 2, currentY, { align: 'center' });
+    doc.setLineWidth(0.5);
+    doc.line(pageWidth / 2 - title1Width / 2, currentY + 1, pageWidth / 2 + title1Width / 2, currentY + 1);
     currentY += 7;
+    
+    const title2Width = doc.getTextWidth(title2);
     doc.text(title2, pageWidth / 2, currentY, { align: 'center' });
+    doc.line(pageWidth / 2 - title2Width / 2, currentY + 1, pageWidth / 2 + title2Width / 2, currentY + 1);
     currentY += 7;
+    
+    const title3Width = doc.getTextWidth(title3);
     doc.text(title3, pageWidth / 2, currentY, { align: 'center' });
+    doc.line(pageWidth / 2 - title3Width / 2, currentY + 1, pageWidth / 2 + title3Width / 2, currentY + 1);
     currentY += 7;
 
     doc.setFont(fontName, 'normal');
@@ -235,7 +244,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
             
             doc.setFont(fontName, 'bold');
             doc.setFontSize(11);
+            const groupTitleWidth = doc.getTextWidth(groupTitle);
             doc.text(groupTitle, margin, currentY);
+            doc.setLineWidth(0.5);
+            doc.line(margin, currentY + 1, margin + groupTitleWidth, currentY + 1);
             currentY += 5;
 
             autoTable(doc, {
