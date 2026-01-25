@@ -170,7 +170,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     ];
     
     doc.setFont(fontName, 'normal');
-    doc.setFontSize(14);
+    doc.setFontSize(10);
     
     const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
     const title1Width = doc.getTextWidth(title1);
@@ -189,7 +189,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     currentY += 10;
 
     doc.setFont(fontName, 'normal');
-    doc.setFontSize(11);
+    doc.setFontSize(10);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
     doc.text(introText, pageWidth / 2, currentY, { align: 'center' });
     currentY += 10;
@@ -238,8 +238,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 currentY = margin; // Y position on new pages
             }
 
-            doc.setFont(fontName, 'bold');
-            doc.setFontSize(12);
+            doc.setFont(fontName, 'normal');
+            doc.setFontSize(10);
             doc.text(groupTitle, margin, currentY);
             currentY += 7;
 
@@ -257,15 +257,15 @@ export const generatePdf = async (meetings: Meeting[]) => {
                        // No need to manually set startY here.
                     }
                     // Apply font for all cells
-                    doc.setFont(fontName, data.row.section === 'head' ? 'bold' : 'normal');
+                    doc.setFont(fontName, 'normal');
                 },
                 didDrawCell: (data) => {
                     // This is just to be safe, but didParseCell should be sufficient.
-                    doc.setFont(fontName, data.row.section === 'head' ? 'bold' : 'normal');
+                    doc.setFont(fontName, 'normal');
                 },
                 styles: {
                     font: fontName,
-                    fontSize: 9,
+                    fontSize: 10,
                     cellPadding: 4,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -274,7 +274,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 headStyles: {
                     fillColor: [224, 224, 224],
                     textColor: 0,
-                    fontStyle: 'bold',
+                    fontStyle: 'normal',
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
@@ -299,6 +299,3 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
-
-    
-    
