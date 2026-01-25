@@ -77,7 +77,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }) as jsPDFWithAutoTable;
 
     let fontName = 'Helvetica';
-    const uniformFontSize = 11;
+    const uniformFontSize = 14;
 
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
@@ -170,9 +170,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
     ];
     
     doc.setFont(fontName, 'normal');
-    doc.setFontSize(uniformFontSize);
     
     const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
+    doc.setFontSize(uniformFontSize);
     const title1Width = doc.getTextWidth(title1);
     doc.text(title1, pageWidth / 2, currentY, { align: 'center' });
     doc.line(pageWidth / 2 - title1Width / 2, currentY + 1, pageWidth / 2 + title1Width / 2, currentY + 1);
@@ -185,10 +185,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
     currentY += 7;
     
     const dateText = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
+    const dateTextWidth = doc.getTextWidth(dateText);
     doc.text(dateText, pageWidth / 2, currentY, { align: 'center' });
+    doc.line(pageWidth / 2 - dateTextWidth / 2, currentY + 1, pageWidth / 2 + dateTextWidth / 2, currentY + 1);
     currentY += 10;
 
-    doc.setFontSize(uniformFontSize);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
     doc.text(introText, pageWidth / 2, currentY, { align: 'center' });
     currentY += 10;
@@ -234,10 +235,22 @@ export const generatePdf = async (meetings: Meeting[]) => {
             if (currentY + MIN_TABLE_SPACE > pageHeight - footerHeight) {
                 doc.addPage();
                 currentY = margin;
+                 if (headerImageBase64) {
+                    try {
+                        const imgWidth = pageWidth - margin * 2;
+                        doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, headerHeight);
+                    } catch (e) {
+                        console.error("Error adding header image to new page:", e);
+                    }
+                }
+                currentY = headerHeight + 10;
             }
 
             doc.setFontSize(uniformFontSize);
+            const groupTitleWidth = doc.getTextWidth(groupTitle);
             doc.text(groupTitle, margin, currentY);
+            doc.line(margin, currentY + 1, margin + groupTitleWidth, currentY + 1);
+
             currentY += 7;
 
             autoTable(doc, {
@@ -246,7 +259,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 body: tableData,
                 theme: 'grid',
                 didDrawPage: addHeaderAndFooter,
-                showHead: 'everyPage',
+                showHead: 'firstPage',
                 margin: { top: margin, right: margin, bottom: footerHeight + 5, left: margin },
                 didParseCell: (data) => {
                     doc.setFont(fontName, 'normal');
@@ -275,9 +288,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     0: { cellWidth: 20, halign: 'center' },
                     1: { cellWidth: 30, halign: 'center' },
                     2: { cellWidth: 25, halign: 'center' },
-                    3: { cellWidth: 'auto' },
+                    3: { cellWidth: 50 },
                     4: { cellWidth: 40 },
-                    5: { cellWidth: 35, halign: 'center' },
+                    5: { cellWidth: 30, halign: 'center' },
                     6: { cellWidth: 25, halign: 'center' },
                     7: { cellWidth: 25, halign: 'center' },
                 },
