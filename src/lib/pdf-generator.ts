@@ -10,7 +10,7 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769248221/CSE_Logo-removebg-preview_h0x0bs.png';
+const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769306558/e0d2df96-1e52-46bd-b03f-43458a257a70.png';
 const footerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769307570/e7326686-33a0-4e27-97df-2ee561960adc.png'; // Please replace with your footer image URL
 
 const meetingTypeTranslations: { [key: string]: string } = {
@@ -94,37 +94,51 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     const headerImageBase64 = await fetchImageAsBase64(headerImageUrl);
     const footerImageBase64 = await fetchImageAsBase64(footerImageUrl);
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 10;
+    let headerHeight = 25; 
+    const footerHeight = 20;
+
+
+    if (headerImageBase64) {
+        try {
+            const imgWidth = pageWidth - margin * 2;
+            const imgProps = doc.getImageProperties(headerImageBase64);
+            const calculatedHeight = (imgProps.height * imgWidth) / imgProps.width;
+            headerHeight = calculatedHeight + 10;
+        } catch (e) {
+             console.error("Error calculating header image properties", e);
+        }
+    }
+
 
     const addHeaderAndFooter = (doc: jsPDFWithAutoTable) => {
         const pageCount = doc.getNumberOfPages();
-        const pageWidth = doc.internal.pageSize.getWidth();
-        const pageHeight = doc.internal.pageSize.getHeight();
-        const margin = 10;
 
         for (let i = 1; i <= pageCount; i++) {
             doc.setPage(i);
             
             // Header on first page
-            if (i === 1) {
-                if (headerImageBase64) {
-                    doc.addImage(headerImageBase64, 'PNG', margin, 5, 40, 15);
+            if (i === 1 && headerImageBase64) {
+                 try {
+                    const imgWidth = pageWidth - margin * 2;
+                    const imgProps = doc.getImageProperties(headerImageBase64);
+                    const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                    doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
+                } catch (e) {
+                    console.error("Error adding header image:", e);
                 }
-                
-                doc.setFont(fontName, 'normal');
-                doc.setFontSize(10);
-                doc.setTextColor(26, 76, 149);
-                const textRightX = pageWidth - margin;
             }
 
             // Footer on all pages
             if (footerImageBase64) {
                  try {
+                    const imgWidth = pageWidth - margin * 2;
                     const imgProps = doc.getImageProperties(footerImageBase64);
-                    const imgHeight = 15;
-                    const imgWidth = (imgProps.width * imgHeight) / imgProps.height;
+                    const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
                     const imgY = pageHeight - imgHeight - 2;
-                    const imgX = (pageWidth - imgWidth) / 2;
-                    doc.addImage(footerImageBase64, 'PNG', imgX, imgY, imgWidth, imgHeight);
+                    doc.addImage(footerImageBase64, 'PNG', margin, imgY, imgWidth, imgHeight);
                  } catch (e) {
                      console.error("Error adding footer image:", e);
                  }
@@ -133,10 +147,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
     };
     
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const margin = 10;
-    const headerHeight = 30;
-    const footerHeight = 20;
 
     const groupedMeetings = meetings.reduce((acc, meeting) => {
         const type = meeting.title || 'Uncategorized';
@@ -187,7 +197,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
 
     startY += 10;
     
-    let isFirstTable = true;
     for (const type of meetingTypesOrder) {
         if (groupedMeetings[type]) {
             const meetingsForType = groupedMeetings[type];
@@ -227,9 +236,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
             doc.setFontSize(11);
             const titleWidth = doc.getTextWidth(groupTitle);
             
-            // Check if we need to add a page
-            const tableHeaderHeight = 10; // estimate
-            const groupTitleHeight = 10; // estimate
+            const tableHeaderHeight = 10; 
+            const groupTitleHeight = 10; 
             if (startY + groupTitleHeight + tableHeaderHeight > doc.internal.pageSize.getHeight() - footerHeight) {
                 doc.addPage();
                 startY = headerHeight;
@@ -247,7 +255,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 theme: 'grid',
                 showHead: 'firstPage',
                 didDrawPage: (data) => {
-                    // Reset startY for new pages
                     if (data.pageNumber > 1) {
                         startY = headerHeight;
                     }
