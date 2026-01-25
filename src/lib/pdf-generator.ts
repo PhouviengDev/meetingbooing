@@ -98,7 +98,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 10;
     let headerHeight = 25; 
-    let footerHeight = 20;
+    let footerHeight = 10;
 
 
     if (headerImageBase64) {
@@ -175,7 +175,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
         "Department and Section Committee"
     ];
 
-    let startY = headerHeight + 2;
+    let startY = headerHeight;
 
     doc.setFont(fontName, 'bold');
     doc.setFontSize(14);
@@ -251,7 +251,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
             const groupTitleHeight = 10; 
             if (startY + groupTitleHeight + tableHeaderHeight > doc.internal.pageSize.getHeight() - footerHeight) {
                 doc.addPage();
-                startY = headerHeight;
+                startY = margin; // Use smaller margin for new page
             }
 
             doc.text(groupTitle, margin + 5, startY);
@@ -264,10 +264,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\nນຳສະເໜີ', 'ສະຖານທີ່/\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
-                showHead: 'firstPage',
+                showHead: 'everyPage',
                 didDrawPage: (data) => {
                     if (data.pageNumber > 1) {
-                        startY = headerHeight;
+                       // Reset startY for new pages created by autoTable
+                       startY = data.settings.margin.top;
                     }
                 },
                 styles: {
@@ -297,7 +298,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     6: { cellWidth: 30, halign: 'center' },
                     7: { cellWidth: 30, halign: 'center' },
                 },
-                margin: { top: headerHeight, right: margin, bottom: footerHeight, left: margin },
+                margin: { top: 15, right: margin, bottom: footerHeight, left: margin },
             });
             
             startY = (doc as any).lastAutoTable.finalY + 10;
