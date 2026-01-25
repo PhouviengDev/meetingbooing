@@ -190,7 +190,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     doc.line(pageWidth / 2 - dateTextWidth / 2, currentY + 1, pageWidth / 2 + dateTextWidth / 2, currentY + 1);
     currentY += 10;
 
-    doc.setFontSize(uniformFontSize);
+    doc.setFontSize(uniformFontSize + 1);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
     doc.text(introText, pageWidth / 2, currentY, { align: 'center' });
     currentY += 10;
@@ -232,10 +232,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
             
             const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
             
-            const MIN_TABLE_SPACE = 40;
-            if (currentY + MIN_TABLE_SPACE > pageHeight - footerHeight) {
-                doc.addPage();
-                currentY = margin;
+            if (doc.internal.pageSize.height - (doc as any).lastAutoTable.finalY < 40) {
+              doc.addPage();
+              currentY = margin;
             }
 
             doc.setFontSize(14);
@@ -250,8 +249,8 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\nນຳສະເໜີ', 'ສະຖານທີ່/\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
-                didDrawPage: addHeaderAndFooter,
                 showHead: 'firstPage',
+                didDrawPage: addHeaderAndFooter,
                 margin: { top: margin, right: margin, bottom: footerHeight + 5, left: margin },
                 didParseCell: (data) => {
                     doc.setFont(fontName, 'normal');
