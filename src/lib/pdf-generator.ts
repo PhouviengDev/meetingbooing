@@ -96,7 +96,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const footerImageBase64 = await fetchImageAsBase64(footerImageUrl);
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 10;
+    const margin = 5;
     let headerMargin = 10;
     let footerHeight = 10;
 
@@ -107,7 +107,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
             const imgProps = doc.getImageProperties(headerImageBase64);
             const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
             doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
-            headerMargin = imgHeight + 10; // Top margin for content starts below the image + padding
+            headerMargin = imgHeight + 5; // Top margin for content starts below the image + padding
         } catch (e) {
              console.error("Error adding header image:", e);
              headerMargin = 25; // fallback
@@ -118,10 +118,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
         try {
             const imgWidth = pageWidth - margin * 2;
             const imgProps = doc.getImageProperties(footerImageBase64);
-            footerHeight = (imgProps.height * imgWidth) / imgProps.width + 5;
+            footerHeight = (imgProps.height * imgWidth) / imgProps.width;
         } catch(e) {
             console.error("Error calculating footer image height", e);
-            footerHeight = 15;
+            footerHeight = 10;
         }
     }
     
@@ -156,26 +156,23 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const title3Width = doc.getTextWidth(title3);
     
     doc.text(title1, pageWidth / 2, startY, { align: 'center' });
-    doc.setLineWidth(0.5);
-    doc.line( (pageWidth - title1Width) / 2, startY + 1, (pageWidth + title1Width) / 2, startY + 1);
 
     startY += 7;
     doc.text(title2, pageWidth / 2, startY, { align: 'center' });
-    doc.line( (pageWidth - title2Width) / 2, startY + 1, (pageWidth + title2Width) / 2, startY + 1);
     
     startY += 7;
     doc.text(title3, pageWidth / 2, startY, { align: 'center' });
-    doc.line( (pageWidth - title3Width) / 2, startY + 1, (pageWidth + title3Width) / 2, startY + 1);
     
-    startY += 7;
+    startY += 5;
 
     doc.setFont(fontName, 'normal');
     doc.setFontSize(11);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
     doc.text(introText, margin + 5, startY);
 
-    startY += 10;
+    startY += 5;
     
+    let groupIndex = 0;
     for (const type of meetingTypesOrder) {
         if (groupedMeetings[type]) {
             const meetingsForType = groupedMeetings[type];
@@ -209,7 +206,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 ];
             });
             
-            const groupTitle = `${romanNumerals[meetingTypesOrder.indexOf(type)] || ''}. ${meetingTypeTranslations[type] || type}`;
+            const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
 
             doc.setFont(fontName, 'bold');
             doc.setFontSize(11);
@@ -259,6 +256,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     7: { cellWidth: 30, halign: 'center' },
                 },
                 didDrawPage: (data) => {
+                    if (data.pageNumber > 1) {
+                        startY = margin;
+                    }
                     // Footer on all pages
                     if (footerImageBase64) {
                          try {
@@ -272,10 +272,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
                          }
                     }
                 },
-                margin: { top: margin, right: margin, bottom: footerHeight, left: margin },
+                margin: { top: headerMargin, right: margin, bottom: footerHeight, left: margin },
             });
             
             startY = (doc as any).lastAutoTable.finalY + 10;
+            groupIndex++;
         }
     }
     
