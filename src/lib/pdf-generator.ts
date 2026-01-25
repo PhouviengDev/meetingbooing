@@ -77,7 +77,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }) as jsPDFWithAutoTable;
 
     let fontName = 'Helvetica';
-    const uniformFontSize = 11;
+    const uniformFontSize = 10;
 
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
@@ -230,11 +230,10 @@ export const generatePdf = async (meetings: Meeting[]) => {
             
             const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
             
-            // Check for space before drawing title and table
-            const MIN_TABLE_SPACE = 40; // Estimated space for title + header + one row
+            const MIN_TABLE_SPACE = 40;
             if (currentY + MIN_TABLE_SPACE > pageHeight - footerHeight) {
                 doc.addPage();
-                currentY = margin; // Y position on new pages
+                currentY = margin;
             }
 
             doc.setFontSize(uniformFontSize);
@@ -250,15 +249,9 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 showHead: 'everyPage',
                 margin: { top: margin, right: margin, bottom: footerHeight + 5, left: margin },
                 didParseCell: (data) => {
-                    if (data.pageNumber > 1) {
-                       // The startY for subsequent pages is handled by autoTable's margin.
-                       // No need to manually set startY here.
-                    }
-                    // Apply font for all cells
                     doc.setFont(fontName, 'normal');
                 },
                 didDrawCell: (data) => {
-                    // This is just to be safe, but didParseCell should be sufficient.
                     doc.setFont(fontName, 'normal');
                 },
                 styles: {
@@ -284,7 +277,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     2: { cellWidth: 25, halign: 'center' },
                     3: { cellWidth: 'auto' },
                     4: { cellWidth: 40 },
-                    5: { cellWidth: 25, halign: 'center' },
+                    5: { cellWidth: 30, halign: 'center' },
                     6: { cellWidth: 25, halign: 'center' },
                     7: { cellWidth: 25, halign: 'center' },
                 },
