@@ -77,7 +77,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }) as jsPDFWithAutoTable;
 
     let fontName = 'Helvetica';
-    const uniformFontSize = 12;
+    const uniformFontSize = 10;
 
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
@@ -96,7 +96,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const footerImageBase64 = await fetchImageAsBase64(footerImageUrl);
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 10;
+    const margin = 5;
     
     let headerHeight = 0;
     if (headerImageBase64) {
@@ -236,15 +236,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
             if (currentY + MIN_TABLE_SPACE > pageHeight - footerHeight) {
                 doc.addPage();
                 currentY = margin;
-                 if (headerImageBase64) {
-                    try {
-                        const imgWidth = pageWidth - margin * 2;
-                        doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, headerHeight);
-                    } catch (e) {
-                        console.error("Error adding header image to new page:", e);
-                    }
-                }
-                currentY = headerHeight + 10;
             }
 
             doc.setFontSize(14);
@@ -289,11 +280,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     0: { cellWidth: 20, halign: 'center' },
                     1: { cellWidth: 30, halign: 'center' },
                     2: { cellWidth: 25, halign: 'center' },
-                    3: { cellWidth: 66 },
+                    3: { cellWidth: 60 },
                     4: { cellWidth: 56 },
-                    5: { cellWidth: 30, halign: 'center' },
+                    5: { cellWidth: 35, halign: 'center' },
                     6: { cellWidth: 25, halign: 'center' },
-                    7: { cellWidth: 25, halign: 'center' },
+                    7: { cellWidth: 26, halign: 'center' },
                 },
             });
             
@@ -304,3 +295,5 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
+
+    
