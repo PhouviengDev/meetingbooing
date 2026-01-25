@@ -98,7 +98,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 10;
     let headerHeight = 25; 
-    const footerHeight = 20;
+    let footerHeight = 20;
 
 
     if (headerImageBase64) {
@@ -109,6 +109,17 @@ export const generatePdf = async (meetings: Meeting[]) => {
             headerHeight = calculatedHeight + 10;
         } catch (e) {
              console.error("Error calculating header image properties", e);
+        }
+    }
+
+    if (footerImageBase64) {
+        try {
+            const imgWidth = pageWidth - margin * 2;
+            const imgProps = doc.getImageProperties(footerImageBase64);
+            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+            footerHeight = imgHeight + 5;
+        } catch(e) {
+            console.error("Error calculating footer image height", e);
         }
     }
 
