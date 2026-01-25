@@ -221,8 +221,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
                 const coordinatorNames = getCoordinatorNames(meeting.coordinator);
                 
                 const description = meeting.description || '';
-                const lines = description.split(/[;\\r\\n]+/).map(s => s.trim()).filter(Boolean);
-                const formattedDescription = lines.join('\n');
+                const formattedDescription = description.replace(/;/g, '\n');
                 
                 return [
                     index + 1,
@@ -338,7 +337,3 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
 
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
-
-    
-
-    
