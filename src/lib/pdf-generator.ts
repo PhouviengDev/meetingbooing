@@ -259,7 +259,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
                 styles: {
                     font: fontName,
-                    fontSize: 14,
+                    fontSize: 13,
                     cellPadding: 3,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -272,7 +272,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
-                    fontSize: 13,
+                    fontSize: 12,
                 },
                 columnStyles: {
                     0: { cellWidth: 15, halign: 'center' },
