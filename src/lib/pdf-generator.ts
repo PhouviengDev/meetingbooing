@@ -209,6 +209,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                   styles: { halign: 'left', valign: 'top' }
                 }]],
                 theme: 'plain',
+                showHead: 'firstPage',
                 styles: {
                     font: fontName,
                     fontStyle: 'bold',
@@ -224,6 +225,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\nນຳສະເໜີ', 'ສະຖານທີ່/\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
+                showHead: 'firstPage',
                 styles: {
                     font: fontName,
                     fontSize: 9,
