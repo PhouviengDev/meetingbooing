@@ -97,18 +97,20 @@ export const generatePdf = async (meetings: Meeting[]) => {
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 10;
-    let headerHeight = 25; 
+    let headerMargin = 10;
     let footerHeight = 10;
 
-
+    // Draw header image first and determine its height
     if (headerImageBase64) {
         try {
             const imgWidth = pageWidth - margin * 2;
             const imgProps = doc.getImageProperties(headerImageBase64);
-            const calculatedHeight = (imgProps.height * imgWidth) / imgProps.width;
-            headerHeight = calculatedHeight + 5;
+            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+            doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
+            headerMargin = imgHeight + 10; // Top margin for content starts below the image + padding
         } catch (e) {
-             console.error("Error calculating header image properties", e);
+             console.error("Error adding header image:", e);
+             headerMargin = 25; // fallback
         }
     }
 
@@ -116,47 +118,15 @@ export const generatePdf = async (meetings: Meeting[]) => {
         try {
             const imgWidth = pageWidth - margin * 2;
             const imgProps = doc.getImageProperties(footerImageBase64);
-            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
-            footerHeight = imgHeight + 2;
+            footerHeight = (imgProps.height * imgWidth) / imgProps.width + 5;
         } catch(e) {
             console.error("Error calculating footer image height", e);
+            footerHeight = 15;
         }
     }
-
-
-    const addHeaderAndFooter = (doc: jsPDFWithAutoTable) => {
-        const pageCount = doc.getNumberOfPages();
-
-        for (let i = 1; i <= pageCount; i++) {
-            doc.setPage(i);
-            
-            // Header on first page
-            if (i === 1 && headerImageBase64) {
-                 try {
-                    const imgWidth = pageWidth - margin * 2;
-                    const imgProps = doc.getImageProperties(headerImageBase64);
-                    const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
-                    doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
-                } catch (e) {
-                    console.error("Error adding header image:", e);
-                }
-            }
-
-            // Footer on all pages
-            if (footerImageBase64) {
-                 try {
-                    const imgWidth = pageWidth - margin * 2;
-                    const imgProps = doc.getImageProperties(footerImageBase64);
-                    const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
-                    const imgY = pageHeight - imgHeight - 2;
-                    doc.addImage(footerImageBase64, 'PNG', margin, imgY, imgWidth, imgHeight);
-                 } catch (e) {
-                     console.error("Error adding footer image:", e);
-                 }
-            }
-        }
-    };
     
+    let startY = headerMargin;
+
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
 
     const groupedMeetings = meetings.reduce((acc, meeting) => {
@@ -174,8 +144,6 @@ export const generatePdf = async (meetings: Meeting[]) => {
         "Director Committee",
         "Department and Section Committee"
     ];
-
-    let startY = headerHeight;
 
     doc.setFont(fontName, 'bold');
     doc.setFontSize(14);
@@ -241,19 +209,17 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 ];
             });
             
-            const groupTitle = `${romanNumerals[Object.keys(groupedMeetings).indexOf(type)] || ''}. ${meetingTypeTranslations[type] || type}`;
+            const groupTitle = `${romanNumerals[meetingTypesOrder.indexOf(type)] || ''}. ${meetingTypeTranslations[type] || type}`;
 
             doc.setFont(fontName, 'bold');
             doc.setFontSize(11);
             const titleWidth = doc.getTextWidth(groupTitle);
             
-            const tableHeaderHeight = 10; 
-            const groupTitleHeight = 10; 
-            if (startY + groupTitleHeight + tableHeaderHeight > doc.internal.pageSize.getHeight() - footerHeight) {
+            if (startY + 20 > doc.internal.pageSize.getHeight() - footerHeight) {
                 doc.addPage();
-                startY = margin; // Use smaller margin for new page
+                startY = margin; 
             }
-
+            
             doc.text(groupTitle, margin + 5, startY);
             doc.setLineWidth(0.5);
             doc.line(margin + 5, startY + 1, margin + 5 + titleWidth, startY + 1);
@@ -292,14 +258,26 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     6: { cellWidth: 30, halign: 'center' },
                     7: { cellWidth: 30, halign: 'center' },
                 },
+                didDrawPage: (data) => {
+                    // Footer on all pages
+                    if (footerImageBase64) {
+                         try {
+                            const imgWidth = pageWidth - margin * 2;
+                            const imgProps = doc.getImageProperties(footerImageBase64);
+                            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                            const imgY = pageHeight - imgHeight - 2;
+                            doc.addImage(footerImageBase64, 'PNG', margin, imgY, imgWidth, imgHeight);
+                         } catch (e) {
+                             console.error("Error adding footer image:", e);
+                         }
+                    }
+                },
                 margin: { top: margin, right: margin, bottom: footerHeight, left: margin },
             });
             
             startY = (doc as any).lastAutoTable.finalY + 10;
         }
     }
-    
-    addHeaderAndFooter(doc);
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
