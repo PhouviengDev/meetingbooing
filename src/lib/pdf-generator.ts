@@ -171,7 +171,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     doc.setFont(fontName, 'bold');
     doc.setFontSize(14);
-    doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ', pageWidth / 2, currentY, { align: 'center', styles: { textDecoration: 'underline' } });
+    doc.text('ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ', pageWidth / 2, currentY, { align: 'center' });
     doc.line(pageWidth / 2 - 40, currentY + 1, pageWidth / 2 + 40, currentY + 1);
     currentY += 7;
     
@@ -259,7 +259,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 },
                 styles: {
                     font: fontName,
-                    fontSize: 13,
+                    fontSize: 12,
                     cellPadding: 3,
                     lineWidth: 0.1,
                     lineColor: [0, 0, 0],
@@ -272,7 +272,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
-                    fontSize: 12,
+                    fontSize: 11,
                 },
                 columnStyles: {
                     0: { cellWidth: 15, halign: 'center' },
