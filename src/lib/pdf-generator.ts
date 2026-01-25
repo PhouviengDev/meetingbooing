@@ -77,7 +77,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }) as jsPDFWithAutoTable;
 
     let fontName = 'Helvetica';
-    const uniformFontSize = 13;
+    const uniformFontSize = 12;
 
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
