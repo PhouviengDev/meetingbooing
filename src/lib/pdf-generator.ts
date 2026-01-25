@@ -77,13 +77,14 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
     }) as jsPDFWithAutoTable;
 
     let fontName = 'Helvetica';
-    const uniformFontSize = 9;
+    const uniformFontSize = 10;
 
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
         const base64String = phetsarathOTBase64.split(',')[1] || phetsarathOTBase64;
         doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
         doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
+        doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'bold');
         fontName = 'Phetsarath-OT';
       }
     } catch (e) {
@@ -169,7 +170,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
         "Department and Section Committee"
     ];
     
-    doc.setFont(fontName, 'normal');
+    doc.setFont(fontName, 'bold');
     
     doc.setFontSize(14);
     const title1 = 'ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ';
@@ -190,6 +191,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
     doc.line(pageWidth / 2 - dateTextWidth / 2, currentY + 1, pageWidth / 2 + dateTextWidth / 2, currentY + 1);
     currentY += 10;
 
+    doc.setFont(fontName, 'normal');
     doc.setFontSize(uniformFontSize + 2);
     const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
     doc.text(introText, pageWidth / 2, currentY, { align: 'center' });
@@ -239,9 +241,11 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
             }
 
             doc.setFontSize(14);
+            doc.setFont(fontName, 'bold');
             const groupTitleWidth = doc.getTextWidth(groupTitle);
             doc.text(groupTitle, margin, currentY);
             doc.line(margin, currentY + 1, margin + groupTitleWidth, currentY + 1);
+            doc.setFont(fontName, 'normal');
 
             currentY += 7;
 
@@ -323,3 +327,5 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
 
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
+
+    
