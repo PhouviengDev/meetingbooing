@@ -242,7 +242,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
 
             autoTable(doc, {
                 startY: currentY,
-                head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ\nນຳສະເໜີ', 'ສະຖານທີ່\nນຳສະເໜີ', 'ຮັບຜິດຊອບ\nປະສານງານ']],
+                head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\nນຳສະເໜີ', 'ສະຖານທີ່/\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
                 didDrawPage: addHeaderAndFooter,
@@ -272,7 +272,7 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     font: fontName,
                     halign: 'center',
                     valign: 'middle',
-                    fontSize: 11,
+                    fontSize: 10,
                 },
                 columnStyles: {
                     0: { cellWidth: 15, halign: 'center' },
@@ -293,3 +293,5 @@ export const generatePdf = async (meetings: Meeting[]) => {
     
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
+
+    
