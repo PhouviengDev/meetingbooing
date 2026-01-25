@@ -123,24 +123,11 @@ export const generatePdf = async (meetings: Meeting[]) => {
     }
     
     const addHeaderAndFooter = (data: any) => {
-        // Header
-        if (data.pageNumber > 1 && headerImageBase64) {
-            try {
-                const imgWidth = pageWidth - margin * 2;
-                const imgProps = doc.getImageProperties(headerImageBase64);
-                const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
-                doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
-            } catch (e) {
-                console.error("Error adding header image to subsequent page:", e);
-            }
-        }
-        
         // Footer
         if (footerImageBase64) {
              try {
                 const imgWidth = pageWidth - margin * 2;
-                const imgProps = doc.getImageProperties(footerImageBase64);
-                const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+                const imgHeight = (doc.getImageProperties(footerImageBase64).height * imgWidth) / doc.getImageProperties(footerImageBase64).width;
                 const imgY = pageHeight - imgHeight - 2;
                 doc.addImage(footerImageBase64, 'PNG', margin, imgY, imgWidth, imgHeight);
              } catch (e) {
@@ -153,15 +140,13 @@ export const generatePdf = async (meetings: Meeting[]) => {
     if (headerImageBase64) {
         try {
             const imgWidth = pageWidth - margin * 2;
-            const imgProps = doc.getImageProperties(headerImageBase64);
-            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
-            doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, imgHeight);
+            doc.addImage(headerImageBase64, 'PNG', margin, 5, imgWidth, headerHeight);
         } catch (e) {
             console.error("Error adding header image:", e);
         }
     }
 
-    let currentY = headerHeight + 5;
+    let currentY = headerHeight + 10;
 
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
 
@@ -238,28 +223,31 @@ export const generatePdf = async (meetings: Meeting[]) => {
             
             const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
             
+            // Check for space before drawing title and table
+            const MIN_TABLE_SPACE = 40; // Estimated space for title + header + one row
+            if (currentY + MIN_TABLE_SPACE > pageHeight - footerHeight) {
+                doc.addPage();
+                currentY = headerHeight + 5; // Y position on new pages
+            }
+
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(11);
+            doc.text(groupTitle, margin, currentY);
+            currentY += 7;
+
             autoTable(doc, {
                 startY: currentY,
                 head: [['ລຳດັບ', 'ເວລາ', 'ກຳນົດເວລາ', 'ບົດລາຍງານ', 'ຜູ້ເຂົ້າຮ່ວມ', 'ຜູ້ຮັບຜິດຊອບ/\\nນຳສະເໜີ', 'ສະຖານທີ່/\\nຫ້ອງປະຊຸມ', 'ຮັບຜິດຊອບ/\\nປະສານງານ']],
                 body: tableData,
                 theme: 'grid',
                 didDrawPage: addHeaderAndFooter,
-                margin: { top: headerHeight, right: margin, bottom: footerHeight, left: margin },
+                showHead: 'firstPage',
+                margin: { top: headerHeight + 5, right: margin, bottom: footerHeight + 5, left: margin },
                 didParseCell: (data) => {
-                    if (data.section === 'head') {
-                        doc.setFont(fontName, 'bold');
-                    }
+                    doc.setFont(fontName, data.section === 'head' ? 'bold' : 'normal');
                 },
                 didDrawCell: (data) => {
-                    if (data.section === 'body') {
-                        doc.setFont(fontName, 'normal');
-                    }
-                },
-                beforePageContent: () => {
-                    doc.setFont(fontName, 'bold');
-                    doc.setFontSize(11);
-                    doc.text(groupTitle, margin, currentY);
-                    currentY += 5;
+                    doc.setFont(fontName, 'normal');
                 },
                 styles: {
                     font: fontName,
