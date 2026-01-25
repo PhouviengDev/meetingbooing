@@ -10,19 +10,17 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-// TODO: Replace these placeholder URLs with the actual links to your header and footer images.
-const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769302992/adce107d-82ad-4943-a102-ffcda9db3f1b.png';
-const footerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769305764/a357cb87-00d7-47f7-879b-ba5e1a053251.png';
+const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769248221/CSE_Logo-removebg-preview_h0x0bs.png';
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
   "Vice Chairman Committee": "ຄະນະຮອງປະທານ",
-  "Director Committee": "ຄະນະຜູ້ອຳນວຍການ",
+  "Director Committee": "ຄະນະຜູ້ອໍານວຍການ",
   "Department and Section Committee": "ຄະນະຝ່າຍ ແລະ ຂະແໜງ",
 };
 
 const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
-    if (url === 'YOUR_HEADER_IMAGE_URL_HERE' || url === 'YOUR_FOOTER_IMAGE_URL_HERE') {
+    if (!url || url.startsWith('YOUR_')) {
         return null;
     }
     try {
@@ -53,57 +51,39 @@ const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
     }
 };
 
-const addHeader = async (doc: jsPDFWithAutoTable, meetingDate: Date, fontName: string) => {
+const addHeader = async (doc: jsPDFWithAutoTable, fontName: string) => {
     const pageWidth = doc.internal.pageSize.getWidth();
-    const headerHeight = 30; // Adjust this value based on your header image aspect ratio
+    const margin = 10;
 
+    // CS Energy Logo on the left
     try {
-        if (headerImageUrl === 'YOUR_HEADER_IMAGE_URL_HERE') {
-            doc.setFontSize(10);
-            doc.setTextColor(150);
-            doc.text("Please replace 'YOUR_HEADER_IMAGE_URL_HERE' in pdf-generator.ts", pageWidth / 2, 20, { align: 'center' });
-            return;
-        }
-
         const headerImageBase64 = await fetchImageAsBase64(headerImageUrl);
         if (headerImageBase64) {
-            doc.addImage(headerImageBase64, 'PNG', 0, 0, pageWidth, headerHeight);
-        } else {
-            // Fallback text if image fails to load
-            doc.setFontSize(10);
-            doc.setTextColor(150);
-            doc.text("Header image failed to load. Please check the URL in pdf-generator.ts", pageWidth / 2, 20, { align: 'center' });
+            doc.addImage(headerImageBase64, 'PNG', margin, 5, 40, 15);
         }
     } catch (error) {
         console.error("Error adding header image to PDF:", error);
     }
+    
+    // National motto on the right
+    doc.setFont(fontName, 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(26, 76, 149); // Blue color
+    const textRightX = pageWidth - margin;
+    doc.text("ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ", textRightX, 10, { align: 'right' });
+    doc.text("ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນາຖາວອນ", textRightX, 15, { align: 'right' });
+
+    // Line separator
+    doc.setDrawColor(26, 76, 149); // Blue color
+    doc.setLineWidth(0.5);
+    doc.line(margin, 25, pageWidth - margin, 25);
+    doc.setLineWidth(0.2);
+    doc.line(margin, 26, pageWidth - margin, 26);
 };
 
 const addFooter = async (doc: jsPDFWithAutoTable, fontName: string) => {
-    const pageCount = doc.getNumberOfPages();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    
-    const footerHeight = 30; // Adjust this value based on your footer image aspect ratio
-    const footerY = pageHeight - footerHeight;
-
-    try {
-        if (footerImageUrl === 'YOUR_FOOTER_IMAGE_URL_HERE') {
-            // Optional: add fallback text if you want to indicate footer is missing
-            return;
-        }
-        const footerImageBase64 = await fetchImageAsBase64(footerImageUrl);
-        if (footerImageBase64) {
-            for (let i = 1; i <= pageCount; i++) {
-                doc.setPage(i);
-                doc.addImage(footerImageBase64, 'PNG', 0, footerY, pageWidth, footerHeight);
-            }
-        }
-    } catch (error) {
-        console.error("Error adding footer image to PDF:", error);
-    }
+    // This function can be used to add a footer to each page if needed in the future.
 };
-
 
 const romanNumerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
@@ -128,25 +108,25 @@ export const generatePdf = async (meetings: Meeting[]) => {
         format: 'a4'
     }) as jsPDFWithAutoTable;
 
-    let fontName = 'Helvetica'; // Default font
+    let fontName = 'Helvetica';
 
-    // Try to add and use the custom Lao font
     try {
       if (phetsarathOTBase64 && phetsarathOTBase64.trim() !== '') {
         const base64String = phetsarathOTBase64.split(',')[1] || phetsarathOTBase64;
         doc.addFileToVFS('Phetsarath-OT.ttf', base64String);
         doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'normal');
         doc.addFont('Phetsarath-OT.ttf', 'Phetsarath-OT', 'bold');
-        fontName = 'Phetsarath-OT'; // Use the custom font if loading is successful
+        fontName = 'Phetsarath-OT';
       }
     } catch (e) {
       console.error("Failed to load custom Lao font. Falling back to default. Error:", e);
-      // fontName remains 'Helvetica'
     }
     
     doc.setFont(fontName);
     
     const meetingDate = meetings.length > 0 ? new Date(meetings[0].startTime) : new Date();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 10;
 
     const groupedMeetings = meetings.reduce((acc, meeting) => {
         const type = meeting.title || 'Uncategorized';
@@ -164,15 +144,49 @@ export const generatePdf = async (meetings: Meeting[]) => {
         "Department and Section Committee"
     ];
 
-    let startY = 35; // Adjusted for header
+    let startY = 32;
 
-    await addHeader(doc, meetingDate, fontName);
+    await addHeader(doc, fontName);
+
+    // Main Title
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(14);
+    const title1 = "ວາລະກອງປະຊຸມ ແລະ ແຜນວຽກຂອງ";
+    const title2 = "ຄະນະຜູ້ອໍານວຍການ ແລະ ຄະນະຝ່າຍ";
+    const title3 = `ວັນທີ ${format(meetingDate, 'dd/MM/yyyy')}`;
+
+    const title1Width = doc.getTextWidth(title1);
+    const title2Width = doc.getTextWidth(title2);
+    const title3Width = doc.getTextWidth(title3);
+    
+    doc.text(title1, pageWidth / 2, startY, { align: 'center' });
+    doc.setLineWidth(0.5);
+    doc.line( (pageWidth - title1Width) / 2, startY + 1, (pageWidth + title1Width) / 2, startY + 1);
+
+    startY += 7;
+    doc.text(title2, pageWidth / 2, startY, { align: 'center' });
+    doc.line( (pageWidth - title2Width) / 2, startY + 1, (pageWidth + title2Width) / 2, startY + 1);
+    
+    startY += 7;
+    doc.text(title3, pageWidth / 2, startY, { align: 'center' });
+    doc.line( (pageWidth - title3Width) / 2, startY + 1, (pageWidth + title3Width) / 2, startY + 1);
+    
+    startY += 10;
+
+    // Introductory paragraph
+    doc.setFont(fontName, 'normal');
+    doc.setFontSize(11);
+    const introText = "ຂ້າພະເຈົ້າ ໃນນາມ ຝ່າຍຫ້ອງການ-ບໍລິຫານ ປະຈໍາສໍານັກງານໃຫຍ່ ບໍລິສັດ ຈະເລີນເຊກອງ ພະລັງງານ ຈໍາກັດ, ຂໍແຈ້ງວາລະກອງປະຊຸມ ແລະ ແຜນວຽກ ດັ່ງນີ";
+    doc.text(introText, margin + 5, startY);
+
+    startY += 10;
+
 
     let groupIndex = 0;
     for (const type of meetingTypesOrder) {
         if (groupedMeetings[type]) {
             const meetingsForType = groupedMeetings[type];
-
+            
             const tableData = meetingsForType.map((meeting, index) => {
                 const attendees = Array.isArray(meeting.attendees) ? meeting.attendees.map((a, i) => `${i + 1}. ${a.name}`).join('\n') : '';
                 const durationInMinutes = differenceInMinutes(new Date(meeting.endTime), new Date(meeting.startTime));
@@ -202,23 +216,14 @@ export const generatePdf = async (meetings: Meeting[]) => {
                 ];
             });
             
-            autoTable(doc, {
-                startY: startY,
-                head: [[{
-                  content: `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`,
-                  styles: { halign: 'left', valign: 'top' }
-                }]],
-                theme: 'plain',
-                showHead: 'firstPage',
-                styles: {
-                    font: fontName,
-                    fontStyle: 'bold',
-                    fontSize: 12,
-                },
-                marginBottom: 35,
-            });
-            
-            startY = (doc as any).lastAutoTable.finalY;
+            // Add the group title just before the table
+            const groupTitle = `${romanNumerals[groupIndex] || ''}. ${meetingTypeTranslations[type] || type}`;
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(11);
+            doc.text(groupTitle, margin + 5, startY - 2);
+            doc.setLineWidth(0.5);
+            doc.line(margin + 5, startY -1, margin + 5 + doc.getTextWidth(groupTitle), startY - 1);
+            startY += 2;
 
             autoTable(doc, {
                 startY: startY,
@@ -253,15 +258,16 @@ export const generatePdf = async (meetings: Meeting[]) => {
                     6: { cellWidth: 30, halign: 'center' },
                     7: { cellWidth: 30, halign: 'center' },
                 },
-                willDrawPage: (data) => {
-                  if (data.pageNumber > 1) {
-                    data.settings.startY = 15;
-                  }
+                didDrawPage: (data) => {
+                    if (data.pageNumber > 1) {
+                       addHeader(doc, fontName);
+                       data.settings.startY = 35; // Reset startY for new pages after header
+                    }
                 },
-                marginBottom: 35,
+                margin: { top: 30, right: margin, bottom: 10, left: margin },
             });
             
-            startY = (doc as any).lastAutoTable.finalY + 1;
+            startY = (doc as any).lastAutoTable.finalY + 5;
             groupIndex++;
         }
     }
