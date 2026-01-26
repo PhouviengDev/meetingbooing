@@ -45,6 +45,12 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from './ui/tooltip';
 
 type StatFilterType = 'today' | 'this_week' | 'upcoming' | 'in_progress' | 'all';
 
@@ -373,7 +379,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const statCardTitle = isToday(selectedDate) ? "ກອງປະຊຸມມື້ນີ້" : `ປະຊຸມວັນທີ ${format(selectedDate, 'dd/MM')}`;
   
   return (
-    <>
+    <TooltipProvider>
       <div className="grid grid-cols-1 gap-1 lg:grid-cols-3">
         <div className="col-span-1 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
           <StatCard
@@ -416,18 +422,30 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                 <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
                     ລາຍການວາລະກອງປະຊຸມ
                 </h2>
-                <Button variant="outline" size="sm" onClick={() => setIsDownloadPdfDialogOpen(true)} disabled={isExcelDownloading}>
-                    <Download className="mr-2 h-4 w-4" />
-                    ດາວໂຫຼດ PDF
-                </Button>
-                <Button variant="outline" size="sm" onClick={handleDownloadExcel} disabled={isExcelDownloading || isDownloading}>
-                    {isExcelDownloading ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                        <FileSpreadsheet className="mr-2 h-4 w-4" />
-                    )}
-                    ດາວໂຫຼດ Excel
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon" onClick={() => setIsDownloadPdfDialogOpen(true)} disabled={isExcelDownloading}>
+                        <Download className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>ດາວໂຫຼດ PDF</p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon" onClick={handleDownloadExcel} disabled={isExcelDownloading || isDownloading}>
+                        {isExcelDownloading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                            <FileSpreadsheet className="h-4 w-4" />
+                        )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>ດາວໂຫຼດ Excel</p>
+                  </TooltipContent>
+                </Tooltip>
               </div>
               <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[400px]">
                   <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
@@ -509,8 +527,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </TooltipProvider>
   );
 }
 
-    
