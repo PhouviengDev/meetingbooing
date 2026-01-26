@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -141,18 +140,24 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
 
 
   useEffect(() => {
-    // We query for all meetings starting from the beginning of the selected week.
+    const now = new Date();
+    const startOfCurrentWeek = startOfWeek(now, { weekStartsOn: 1 });
+    const endOfCurrentWeek = endOfWeek(now, { weekStartsOn: 1 });
+    
     const startOfSelectedWeek = startOfWeek(selectedDate, { weekStartsOn: 1 });
     const endOfSelectedWeek = endOfWeek(selectedDate, { weekStartsOn: 1 });
 
+    const startDate = startOfCurrentWeek < startOfSelectedWeek ? startOfCurrentWeek : startOfSelectedWeek;
+    const endDate = endOfCurrentWeek > endOfSelectedWeek ? endOfCurrentWeek : endOfSelectedWeek;
+
+    // A broader query to get meetings that could be in either the current week or selected week
     const meetingsQuery = query(
       collection(db, "meetings"),
-      where("startTime", ">=", Timestamp.fromDate(startOfSelectedWeek)),
-      where("startTime", "<=", Timestamp.fromDate(endOfSelectedWeek))
+      where("startTime", ">=", Timestamp.fromDate(startDate)),
+      where("startTime", "<=", Timestamp.fromDate(endDate))
     );
 
     const unsubscribe = onSnapshot(meetingsQuery, (querySnapshot) => {
-      const now = new Date();
       const startOfSelectedDay = startOfDay(selectedDate);
       const endOfSelectedDay = endOfDay(selectedDate);
       const oneHourFromNow = addHours(now, 1);
@@ -177,27 +182,24 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
         const startTime = meeting.startTime;
         const endTime = meeting.endTime;
         
-        // This week: startTime is between the start and end of the selected week.
-        if (isWithinInterval(startTime, { start: startOfSelectedWeek, end: endOfSelectedWeek })) {
+        // This week: startTime is between the start and end of the CURRENT week.
+        if (isWithinInterval(startTime, { start: startOfCurrentWeek, end: endOfCurrentWeek })) {
           weeklyCount++;
         }
         
-        // Today: startTime is between the start and end of selected day.
+        // Today: startTime is between the start and end of SELECTED day.
         if (isWithinInterval(startTime, { start: startOfSelectedDay, end: endOfSelectedDay })) {
           dailyCount++;
         }
         
-        // In Progress & Upcoming are only relevant for the current day
-        if(isToday(selectedDate)) {
-            // In Progress: The current time is between the meeting's start and end time.
-            if (isWithinInterval(now, { start: startTime, end: endTime })) {
-              inProgressCount++;
-            }
-            
-            // Upcoming: startTime is between now and one hour from now.
-            if (isWithinInterval(startTime, { start: now, end: oneHourFromNow })) {
-              upcomingCount++;
-            }
+        // In Progress: The current time is between the meeting's start and end time.
+        if (isWithinInterval(now, { start: startTime, end: endTime })) {
+          inProgressCount++;
+        }
+        
+        // Upcoming: startTime is between now and one hour from now.
+        if (isWithinInterval(startTime, { start: now, end: oneHourFromNow })) {
+          upcomingCount++;
         }
       });
 
