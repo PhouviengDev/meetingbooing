@@ -234,9 +234,9 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
             </div>
         </div>
       </CardHeader>
-        <CardContent className="p-6 pt-0">
+        <CardContent className="p-4 pt-0">
             {meeting.description && (
-                <div className="flex items-start gap-2 mb-4 text-sm text-muted-foreground break-words text-justify">
+                <div className="flex items-start gap-2 mb-2 text-sm text-muted-foreground break-words text-justify">
                     <FileText className="h-4 w-4 flex-shrink-0 mt-1 text-primary" />
                     <div>
                         {meeting.description.split('\n').filter(line => line.trim() !== '').map((line, i) => (
@@ -246,7 +246,7 @@ export default function MeetingCard({ meeting, index, onEdit, userRole, user }: 
                 </div>
             )}
 
-            <div className="space-y-4">
+            <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm text-muted-foreground">
                   <div className="flex items-center gap-4 flex-wrap">
                     <div className="flex items-center gap-2">
