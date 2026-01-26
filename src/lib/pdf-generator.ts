@@ -292,8 +292,8 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
                     0: { cellWidth: 15, halign: 'center' }, // No.
                     1: { cellWidth: 25, halign: 'center' }, // Time
                     2: { cellWidth: 25, halign: 'center' }, // Duration
-                    3: { cellWidth: 100 },                    // Description
-                    4: { cellWidth: 37 },                     // Attendees
+                    3: { cellWidth: 85 },                    // Description
+                    4: { cellWidth: 52 },                     // Attendees
                     5: { cellWidth: 25, halign: 'center' }, // Presenter
                     6: { cellWidth: 25, halign: 'center' }, // Location
                     7: { cellWidth: 25, halign: 'center' }, // Coordinator
@@ -325,7 +325,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
     const generalMaxWidth = pageWidth - margin * 2;
 
     doc.setFont(fontName, 'bold');
-    doc.text(noteLabel, pageWidth / 2, finalY, { align: 'center' });
+    doc.text(noteLabel, margin, finalY);
     finalY += 7;
 
     doc.setFont(fontName, 'normal');
