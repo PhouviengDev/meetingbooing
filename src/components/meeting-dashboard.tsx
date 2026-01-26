@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -86,7 +87,7 @@ function StatCard({
             isActive && "ring-2 ring-primary ring-offset-2 rounded-lg"
         )}
      >
-        <Card className="py-1 px-2 flex items-center justify-between gap-2 shadow-soft bg-card w-full h-full">
+        <Card className="p-1 flex items-center justify-between gap-2 shadow-soft bg-card w-full h-full">
           <div className="flex items-center gap-2">
             <div
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-white"
@@ -518,7 +519,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
               </Button>
             </div>
           </div>
-          <div className="pt-1">
+          <div className="pt-0">
               <MeetingList 
                   selectedDate={selectedDate} 
                   meetingTypeFilter={meetingTypeFilter} 
@@ -539,7 +540,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
       }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Download PDF Report</DialogTitle>
+            <DialogTitle>Download Report</DialogTitle>
             <DialogDescription>
              ກະລຸນາໃສ່ຊື່ພະແນກ ທີ່ຈະເພີ່ມຢູ່ໃນໝາຍເຫດ
             </DialogDescription>
