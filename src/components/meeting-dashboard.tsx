@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -26,7 +25,8 @@ import {
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours, subDays, isToday } from 'date-fns';
+import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours, subDays, isToday, formatInTimeZone } from 'date-fns';
+import { la } from 'date-fns/locale';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import type { Meeting } from '@/lib/types';
@@ -86,7 +86,7 @@ function StatCard({
             isActive && "ring-2 ring-primary ring-offset-2 rounded-lg"
         )}
      >
-        <Card className="p-2 flex items-center justify-between gap-2 shadow-soft bg-card w-full h-full">
+        <Card className="py-1 px-2 flex items-center justify-between gap-2 shadow-soft bg-card w-full h-full">
           <div className="flex items-center gap-2">
             <div
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-white"
@@ -426,7 +426,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
         </div>
 
         <div className="lg:col-span-3">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mb-1">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mb-2">
               <div className='flex items-center gap-2'>
                 <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
                     ລາຍການວາລະກອງປະຊຸມ
@@ -494,11 +494,12 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                    {selectedDate ? format(selectedDate, "PPP", { locale: la }) : <span>ເລືອກວັນທີ</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
                   <Calendar
+                    locale={la}
                     mode="single"
                     selected={selectedDate}
                     onSelect={(date) => {
@@ -510,14 +511,14 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                 </PopoverContent>
               </Popover>
               <Button variant="outline" className="h-8" onClick={handleSetToday}>
-                Today
+                ມື້ນີ້
               </Button>
               <Button variant="outline" size="icon" className="h-8 w-8" onClick={handleNextDay}>
                   <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
-          <div>
+          <div className="pt-2">
               <MeetingList 
                   selectedDate={selectedDate} 
                   meetingTypeFilter={meetingTypeFilter} 
