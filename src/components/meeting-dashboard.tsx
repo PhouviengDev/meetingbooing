@@ -471,7 +471,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
               </div>
           </div>
           <div className="border-b">
-            <div className="flex items-center justify-center p-2 gap-2">
+            <div className="flex items-center justify-center p-1 gap-1">
               <Button variant="outline" size="icon" className="h-8 w-8" onClick={handlePrevDay}>
                   <ChevronLeft className="h-4 w-4" />
               </Button>
