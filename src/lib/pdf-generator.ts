@@ -318,24 +318,21 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
     doc.setFontSize(uniformFontSize + 2);
     
     const noteLabel = 'ໝາຍເຫດ:';
-    const conclusionText1 = ` ສໍາລັບ ${department} ແມ່ນບໍ່ມີວາລະໃນການປະຊຸມກຽມພ້ອມເຂົ້າຮ່ວມກອງປະຊຸມ ຕາມຄໍາເຊີນຂອງແຕ່ລະຝ່າຍ.`;
+    const conclusionText1 = `ສໍາລັບ ${department} ແມ່ນບໍ່ມີວາລະໃນການປະຊຸມກຽມພ້ອມເຂົ້າຮ່ວມກອງປະຊຸມ ຕາມຄໍາເຊີນຂອງແຕ່ລະຝ່າຍ.`;
     const conclusion2 = 'ດັ່ງນັ້ນ, ຈຶ່ງຮຽນສະເໜີມາຍັງທ່ານ ເພື່ອຮັບຊາບ ແລະ ກະກຽມເຂົ້າຮ່ວມກອງປະຊຸມຕາມວັນເວລາຂ້າງເທິງດ້ວຍ.';
     const conclusion3 = 'ດ້ວຍຄວາມເຄົາລົບ ແລະ ນັບຖືເປັນຢ່າງສູງ.';
 
+    const generalMaxWidth = pageWidth - margin * 2;
+
     doc.setFont(fontName, 'bold');
-    const noteLabelWidth = doc.getTextWidth(noteLabel);
-    doc.text(noteLabel, margin, finalY);
-    doc.line(margin, finalY + 1, margin + noteLabelWidth, finalY + 1);
+    doc.text(noteLabel, pageWidth / 2, finalY, { align: 'center' });
+    finalY += 7;
 
     doc.setFont(fontName, 'normal');
-    const conclusion1MaxWidth = pageWidth - (margin * 2) - noteLabelWidth;
-    const conclusion1Lines = doc.splitTextToSize(conclusionText1, conclusion1MaxWidth);
-    doc.text(conclusion1Lines, margin + noteLabelWidth, finalY);
-
+    const conclusion1Lines = doc.splitTextToSize(conclusionText1, generalMaxWidth);
+    doc.text(conclusion1Lines, pageWidth / 2, finalY, { align: 'center' });
     const conclusion1Height = doc.getTextDimensions(conclusion1Lines).h;
-    finalY += (conclusion1Height > 7 ? conclusion1Height : 7) + 2;
-
-    const generalMaxWidth = pageWidth - margin * 2;
+    finalY += conclusion1Height + 2;
 
     const conclusion2Lines = doc.splitTextToSize(conclusion2, generalMaxWidth);
     doc.text(conclusion2Lines, pageWidth / 2, finalY, { align: 'center' });
