@@ -83,7 +83,7 @@ function StatCard({
         onClick={onClick}
         variant="ghost" 
         className={cn(
-            "h-full w-full p-0 text-left",
+            "h-auto w-full p-0 text-left",
             isActive && "ring-2 ring-primary ring-offset-2 rounded-lg"
         )}
      >
@@ -427,7 +427,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
         </div>
 
         <div className="lg:col-span-3">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mb-2">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mb-1">
               <div className='flex items-center gap-2'>
                 <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
                     ລາຍການວາລະກອງປະຊຸມ
@@ -519,7 +519,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
               </Button>
             </div>
           </div>
-          <div>
+          <div className="pt-1">
               <MeetingList 
                   selectedDate={selectedDate} 
                   meetingTypeFilter={meetingTypeFilter} 
