@@ -221,7 +221,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
                 const coordinatorNames = getCoordinatorNames(meeting.coordinator);
                 
                 const description = meeting.description || '';
-                const formattedDescription = description.split(';').join('\n');
+                const formattedDescription = description.split(';').map(s => s.trim()).join('\n');
                 
                 return [
                     index + 1,
@@ -328,12 +328,23 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
     doc.line(margin, finalY + 1, margin + noteLabelWidth, finalY + 1);
 
     doc.setFont(fontName, 'normal');
-    doc.text(conclusionText1, margin + noteLabelWidth, finalY);
-    
-    finalY += 7;
-    doc.text(conclusion2, pageWidth - margin, finalY, { align: 'right' });
-    finalY += 7;
-    doc.text(conclusion3, pageWidth - margin, finalY, { align: 'right' });
+    const conclusion1MaxWidth = pageWidth - (margin * 2) - noteLabelWidth;
+    const conclusion1Lines = doc.splitTextToSize(conclusionText1, conclusion1MaxWidth);
+    doc.text(conclusion1Lines, margin + noteLabelWidth, finalY);
+
+    const conclusion1Height = doc.getTextDimensions(conclusion1Lines).h;
+    finalY += (conclusion1Height > 7 ? conclusion1Height : 7) + 2;
+
+    const generalMaxWidth = pageWidth - margin * 2;
+
+    const conclusion2Lines = doc.splitTextToSize(conclusion2, generalMaxWidth);
+    doc.text(conclusion2Lines, pageWidth - margin, finalY, { align: 'right' });
+    const conclusion2Height = doc.getTextDimensions(conclusion2Lines).h;
+    finalY += conclusion2Height + 2;
+
+    const conclusion3Lines = doc.splitTextToSize(conclusion3, generalMaxWidth);
+    doc.text(conclusion3Lines, pageWidth - margin, finalY, { align: 'right' });
+
 
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
 };
