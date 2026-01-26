@@ -294,7 +294,7 @@ export default function Home() {
       <AppSidebar currentView={currentView} setCurrentView={setCurrentView} userRole={userRole} />
       <SidebarInset className="flex flex-col">
          <Header isMobile={isMobile} />
-        <main className="flex-1 overflow-auto p-4 lg:p-6">
+        <main className="flex-1 overflow-auto p-2 lg:p-4">
           {renderView()}
         </main>
         {(userRole === 'organizer' || userRole === 'reporter' || userRole === 'admin') && (
@@ -334,3 +334,5 @@ export default function Home() {
     </SidebarProvider>
   );
 }
+
+    
