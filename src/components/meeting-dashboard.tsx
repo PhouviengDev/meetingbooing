@@ -78,7 +78,7 @@ function StatCard({
             isActive && "ring-2 ring-primary ring-offset-2 rounded-lg"
         )}
      >
-        <Card className="p-1 flex items-center justify-between gap-1 shadow-soft bg-card w-full h-full">
+        <Card className="p-2 flex items-center justify-between gap-2 shadow-soft bg-card w-full h-full">
           <div className="flex items-center gap-2">
             <div
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-white"
@@ -417,7 +417,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
         </div>
 
         <div className="lg:col-span-3">
-          <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between mb-2 gap-4">
               <div className='flex items-center gap-2'>
                 <h2 className="text-base font-semibold text-center sm:text-left flex-shrink-0">
                     ລາຍການວາລະກອງປະຊຸມ
@@ -530,3 +530,5 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     </TooltipProvider>
   );
 }
+
+    
