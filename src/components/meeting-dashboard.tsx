@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -542,7 +541,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
           <DialogHeader>
             <DialogTitle>Download PDF Report</DialogTitle>
             <DialogDescription>
-             ກະລຸນາໃສ່ຊື່ພະແນກເພື່ອລວມເອົາໃນບົດສະຫຼຸບລາຍງານ.
+             ກະລຸນາໃສ່ຊື່ພະແນກ ທີ່ຈະເພີ່ມຢູ່ໃນໝາຍເຫດ
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 grid gap-4">
