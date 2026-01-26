@@ -540,7 +540,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
       }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Download Report</DialogTitle>
+            <DialogTitle>Download Meeting</DialogTitle>
             <DialogDescription>
              ກະລຸນາໃສ່ຊື່ພະແນກ ທີ່ຈະເພີ່ມຢູ່ໃນໝາຍເຫດ
             </DialogDescription>
