@@ -338,12 +338,12 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
     const generalMaxWidth = pageWidth - margin * 2;
 
     const conclusion2Lines = doc.splitTextToSize(conclusion2, generalMaxWidth);
-    doc.text(conclusion2Lines, pageWidth - margin, finalY, { align: 'right' });
+    doc.text(conclusion2Lines, pageWidth / 2, finalY, { align: 'center' });
     const conclusion2Height = doc.getTextDimensions(conclusion2Lines).h;
     finalY += conclusion2Height + 2;
 
     const conclusion3Lines = doc.splitTextToSize(conclusion3, generalMaxWidth);
-    doc.text(conclusion3Lines, pageWidth - margin, finalY, { align: 'right' });
+    doc.text(conclusion3Lines, pageWidth / 2, finalY, { align: 'center' });
 
 
     doc.save(`meetings-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
