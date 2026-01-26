@@ -10,8 +10,8 @@ interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
 }
 
-const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769306558/e0d2df96-1e52-46bd-b03f-43458a257a70.png';
-const footerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769307570/e7326686-33a0-4e27-97df-2ee561960adc.png'; // Please replace with your footer image URL
+const headerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769402560/e0d2df96-1e52-46bd-b03f-43458a257a70_72f812.png';
+const footerImageUrl = 'https://res.cloudinary.com/dde9imf5w/image/upload/v1769327799/fd7b422f-6bdf-4cf0-a8c8-0e8a06fbaa22.png'; // Please replace with your footer image URL
 
 const meetingTypeTranslations: { [key: string]: string } = {
   "Chairman Committee": "ຄະນະປະທານ",
