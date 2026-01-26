@@ -135,6 +135,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
   const [isDownloadPdfDialogOpen, setIsDownloadPdfDialogOpen] = useState(false);
   const [department, setDepartment] = useState('');
   const [isExcelDownloading, setIsExcelDownloading] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const { toast } = useToast();
 
 
@@ -483,7 +484,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
               <Button variant="outline" size="icon" className="h-8 w-8" onClick={handlePrevDay}>
                   <ChevronLeft className="h-4 w-4" />
               </Button>
-              <Popover>
+              <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant={"outline"}
@@ -501,7 +502,8 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                     mode="single"
                     selected={selectedDate}
                     onSelect={(date) => {
-                      if (date) setSelectedDate(date)
+                      if (date) setSelectedDate(date);
+                      setIsCalendarOpen(false);
                     }}
                     initialFocus
                   />
