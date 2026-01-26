@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, parse, addMinutes as addMinutesDateFns, isBefore } from "date-fns";
+import { format, parse, addMinutes as addMinutesDateFns, isBefore, getDay, differenceInMinutes } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Users,
@@ -58,7 +58,6 @@ import { useToast } from "@/hooks/use-toast";
 import { cn, isIOS } from "@/lib/utils";
 import type { Room, Employee, Meeting, Person } from '@/lib/types';
 import { Checkbox } from './ui/checkbox';
-import { differenceInMinutes } from 'date-fns';
 import { ScrollArea } from './ui/scroll-area';
 import { useAuth } from '@/context/auth-context';
 import { Switch } from './ui/switch';
@@ -90,6 +89,12 @@ const createFormSchema = () => z.object({
 }, {
     message: "A room is required for in-person meetings.",
     path: ["room"],
+}).refine(data => {
+    const day = getDay(data.date);
+    return day !== 0 && day !== 6;
+}, {
+    message: "ບໍ່ສາມາດເລືອກວັນເສົາ-ອາທິດໄດ້.",
+    path: ["date"],
 }).refine(data => {
     const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const endDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
@@ -428,7 +433,6 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                           // Timezone is handled by parseISO which interprets the date string as local time
                           field.onChange(parse(dateValue, 'yyyy-MM-dd', new Date()));
                       }}
-                      disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
                     />
                   </FormControl>
                 ) : (
@@ -456,7 +460,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                         mode="single"
                         selected={field.value}
                         onSelect={field.onChange}
-                        disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+                        disabled={(date) => getDay(date) === 0 || getDay(date) === 6 || date < new Date(new Date().setHours(0,0,0,0))}
                         initialFocus
                       />
                     </PopoverContent>
@@ -893,4 +897,3 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   );
 }
 
-    
