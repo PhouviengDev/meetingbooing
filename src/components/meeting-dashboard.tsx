@@ -449,7 +449,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
               </div>
               <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[360px]">
                   <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-8">
                           <SelectValue placeholder="Filter by type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -459,7 +459,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                       </SelectContent>
                   </Select>
                   <Select value={timeOfDayFilter} onValueChange={setTimeOfDayFilter}>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-8">
                           <SelectValue placeholder="Filter by time" />
                       </SelectTrigger>
                       <SelectContent>
