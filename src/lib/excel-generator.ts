@@ -100,7 +100,7 @@ export const generateExcel = (meetings: Meeting[]): void => {
                     meeting.description || '',
                     attendees,
                     presenterNames,
-                    meeting.isOnlineMeeting ? 'Microsoft Teams' : `${meeting.room.name}`,
+                    meeting.isOnlineMeeting ? 'Microsoft Teams' : `${meeting.room.name}${meeting.room.location ? ` (${meeting.room.location})` : ''}`,
                     coordinatorNames,
                 ];
 

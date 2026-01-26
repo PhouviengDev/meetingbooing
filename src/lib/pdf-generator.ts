@@ -221,7 +221,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
                 const coordinatorNames = getCoordinatorNames(meeting.coordinator);
                 
                 const description = meeting.description || '';
-                const formattedDescription = description.replace(/;/g, '\n');
+                const formattedDescription = description.split(';').join('\n');
                 
                 return [
                     index + 1,
@@ -230,7 +230,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
                     formattedDescription,
                     attendees,
                     presenterNames,
-                    meeting.isOnlineMeeting ? 'Microsoft Teams' : `${meeting.room.name}`,
+                    meeting.isOnlineMeeting ? 'Microsoft Teams' : `${meeting.room.name}${meeting.room.location ? ` (${meeting.room.location})` : ''}`,
                     coordinatorNames,
                 ];
             });
