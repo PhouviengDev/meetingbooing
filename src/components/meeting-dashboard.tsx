@@ -72,17 +72,17 @@ function StatCard({
             isActive && "ring-2 ring-primary ring-offset-2 rounded-lg"
         )}
      >
-        <Card className="p-3 flex flex-col justify-start gap-2 shadow-soft bg-card w-full h-full">
-          <div className="flex justify-between items-start">
-            <div className="text-xl font-bold" style={{ color }}>{value}</div>
-            <div
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-white"
-              style={{ background: color }}
-            >
-              {icon}
-            </div>
+        <Card className="p-2 flex items-center gap-2 shadow-soft bg-card w-full h-full">
+          <div
+            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-white"
+            style={{ background: color }}
+          >
+            {icon}
           </div>
-          <p className="text-sm font-medium" style={{ color: color }}>{title}</p>
+          <div className="flex flex-col">
+            <div className="text-base font-bold" style={{ color }}>{value}</div>
+            <p className="text-xs" style={{ color: color }}>{title}</p>
+          </div>
         </Card>
     </Button>
   );
@@ -512,3 +512,5 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     </>
   );
 }
+
+    
