@@ -22,6 +22,7 @@ import {
   Download,
   Loader2,
   FileSpreadsheet,
+  Calendar as CalendarIcon,
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -51,6 +52,13 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from './ui/tooltip';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+
 
 type StatFilterType = 'today' | 'this_week' | 'upcoming' | 'in_progress' | 'all';
 
@@ -475,8 +483,32 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
               <Button variant="outline" size="icon" className="h-8 w-8" onClick={handlePrevDay}>
                   <ChevronLeft className="h-4 w-4" />
               </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className={cn(
+                      "h-8 w-auto min-w-[150px] justify-start text-left font-normal",
+                      !selectedDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => {
+                      if (date) setSelectedDate(date)
+                    }}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
               <Button variant="outline" className="h-8" onClick={handleSetToday}>
-                  {format(selectedDate, 'dd/MM/yyyy')}
+                Today
               </Button>
               <Button variant="outline" size="icon" className="h-8 w-8" onClick={handleNextDay}>
                   <ChevronRight className="h-4 w-4" />
@@ -530,3 +562,5 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
     </TooltipProvider>
   );
 }
+
+    
