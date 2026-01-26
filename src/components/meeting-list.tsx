@@ -147,7 +147,7 @@ export default function MeetingList({ selectedDate, meetingTypeFilter, timeOfDay
   let typeCounter = 0;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1">
       {meetings.length > 0 ? (
         meetings.map((meeting) => {
             if (meeting.title !== lastMeetingType) {
