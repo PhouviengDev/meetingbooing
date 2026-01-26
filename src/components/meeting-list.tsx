@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -133,7 +132,7 @@ export default function MeetingList({ selectedDate, meetingTypeFilter, timeOfDay
 
   if (isLoading) {
     return (
-      <div className="space-y-4 pt-4">
+      <div className="space-y-4 pt-2">
         <Skeleton className="h-48 w-full" />
         <Skeleton className="h-48 w-full" />
       </div>
@@ -148,7 +147,7 @@ export default function MeetingList({ selectedDate, meetingTypeFilter, timeOfDay
   let typeCounter = 0;
 
   return (
-    <div className="space-y-2 pt-4">
+    <div className="space-y-2 pt-2">
       {meetings.length > 0 ? (
         meetings.map((meeting) => {
             if (meeting.title !== lastMeetingType) {
