@@ -72,17 +72,17 @@ function StatCard({
             isActive && "ring-2 ring-primary ring-offset-2 rounded-lg"
         )}
      >
-        <Card className="p-2 flex items-center gap-2 shadow-soft bg-card w-full h-full">
-          <div
-            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-white"
-            style={{ background: color }}
-          >
-            {icon}
-          </div>
-          <div className="flex flex-col">
-            <div className="text-base font-bold" style={{ color }}>{value}</div>
+        <Card className="p-2 flex items-center justify-between gap-2 shadow-soft bg-card w-full h-full">
+          <div className="flex items-center gap-2">
+            <div
+              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-white"
+              style={{ background: color }}
+            >
+              {icon}
+            </div>
             <p className="text-xs" style={{ color: color }}>{title}</p>
           </div>
+          <div className="text-base font-bold" style={{ color }}>{value}</div>
         </Card>
     </Button>
   );
