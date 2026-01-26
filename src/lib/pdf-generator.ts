@@ -326,6 +326,8 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
 
     doc.setFont(fontName, 'bold');
     doc.text(noteLabel, margin, finalY);
+    const noteLabelWidth = doc.getTextWidth(noteLabel);
+    doc.line(margin, finalY + 1, margin + noteLabelWidth, finalY + 1);
     finalY += 7;
 
     doc.setFont(fontName, 'normal');
