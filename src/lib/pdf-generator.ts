@@ -318,7 +318,7 @@ export const generatePdf = async (meetings: Meeting[], department: string) => {
     doc.setFontSize(uniformFontSize + 2);
     
     const noteLabel = 'ໝາຍເຫດ:';
-    const conclusionText1 = `ສໍາລັບ ${department} ແມ່ນບໍ່ມີວາລະໃນການປະຊຸມກຽມພ້ອມເຂົ້າຮ່ວມກອງປະຊຸມ ຕາມຄໍາເຊີນຂອງແຕ່ລະຝ່າຍ.`;
+    const conclusionText1 = `ສໍາລັບ ${department} ແມ່ນບໍ່ມີວາລະໃນການປະຊຸມ ກຽມພ້ອມເຂົ້າຮ່ວມ ກອງປະຊຸມ ຕາມຄໍາເຊີນຂອງແຕ່ລະຝ່າຍ.`;
     const conclusion2 = 'ດັ່ງນັ້ນ, ຈຶ່ງຮຽນສະເໜີມາຍັງທ່ານ ເພື່ອຮັບຊາບ ແລະ ກະກຽມເຂົ້າຮ່ວມກອງປະຊຸມຕາມວັນເວລາຂ້າງເທິງດ້ວຍ.';
     const conclusion3 = 'ດ້ວຍຄວາມເຄົາລົບ ແລະ ນັບຖືເປັນຢ່າງສູງ.';
 
