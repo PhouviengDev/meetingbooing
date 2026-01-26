@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -91,12 +90,6 @@ const createFormSchema = (meetings: Meeting[], getSuggestions: (data: any) => Pr
 }, {
     message: "A room is required for in-person meetings.",
     path: ["room"],
-}).refine(data => {
-    const day = getDay(data.date);
-    return day !== 0 && day !== 6;
-}, {
-    message: "ບໍ່ສາມາດເລືອກວັນເສົາ-ອາທິດໄດ້.",
-    path: ["date"],
 }).refine(data => {
     const startDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const endDateTime = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
@@ -565,7 +558,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                       mode="single"
                       selected={field.value}
                       onSelect={field.onChange}
-                      disabled={(date) => getDay(date) === 0 || getDay(date) === 6 || date < new Date(new Date().setHours(0,0,0,0))}
+                      disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
                       initialFocus
                     />
                   </PopoverContent>
@@ -1034,4 +1027,3 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
     </Form>
   );
 }
-
