@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -518,7 +519,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
               </Button>
             </div>
           </div>
-          <div className="pt-2">
+          <div>
               <MeetingList 
                   selectedDate={selectedDate} 
                   meetingTypeFilter={meetingTypeFilter} 
