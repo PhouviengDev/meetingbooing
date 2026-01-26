@@ -447,7 +447,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                   </TooltipContent>
                 </Tooltip>
               </div>
-              <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[360px]">
+              <div className="grid grid-cols-2 gap-1 w-full sm:w-auto sm:min-w-[360px]">
                   <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
                       <SelectTrigger className="h-8">
                           <SelectValue placeholder="Filter by type" />
