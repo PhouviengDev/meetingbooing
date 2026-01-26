@@ -78,7 +78,7 @@ function StatCard({
             isActive && "ring-2 ring-primary ring-offset-2 rounded-lg"
         )}
      >
-        <Card className="p-1 flex items-center justify-between gap-2 shadow-soft bg-card w-full h-full">
+        <Card className="p-1 flex items-center justify-between gap-1 shadow-soft bg-card w-full h-full">
           <div className="flex items-center gap-2">
             <div
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-white"
@@ -447,7 +447,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                   </TooltipContent>
                 </Tooltip>
               </div>
-              <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[400px]">
+              <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:min-w-[360px]">
                   <Select value={meetingTypeFilter} onValueChange={setMeetingTypeFilter}>
                       <SelectTrigger>
                           <SelectValue placeholder="Filter by type" />
