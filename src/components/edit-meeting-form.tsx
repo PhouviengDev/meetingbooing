@@ -503,7 +503,10 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                     <SelectItem value="210">3.5 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="240">4 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="270">4.5 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="300">5 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="330">5.5 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="360">6 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="420">7 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="480">8 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="540">9 ຊົ່ວໂມງ</SelectItem>
                   </SelectContent>
