@@ -607,6 +607,8 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                     <SelectItem value="180">3 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="210">3.5 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="240">4 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="270">4.5 ຊົ່ວໂມງ</SelectItem>
+                    <SelectItem value="330">5.5 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="480">8 ຊົ່ວໂມງ</SelectItem>
                     <SelectItem value="540">9 ຊົ່ວໂມງ</SelectItem>
                   </SelectContent>
