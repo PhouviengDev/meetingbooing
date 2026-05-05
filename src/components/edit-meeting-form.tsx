@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, parse, addMinutes as addMinutesDateFns, isBefore, getDay, differenceInMinutes } from "date-fns";
+import { format, parse, addMinutes as addMinutesDateFns, isBefore, getDay, differenceInMinutes, startOfDay, endOfDay } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Users,
@@ -17,8 +17,9 @@ import {
   Link,
   FileText,
 } from "lucide-react";
-import { collection, doc, updateDoc, onSnapshot, Timestamp, query, addDoc } from 'firebase/firestore';
+import { collection, doc, updateDoc, onSnapshot, Timestamp, query, addDoc, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { checkRoomOverlap } from '@/lib/check-room-overlap';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -66,7 +67,7 @@ const initialFacilitiesOptions = [
     { id: 'coffee_break', label: 'Coffee Break' },
 ];
 
-const createFormSchema = () => z.object({
+const createFormSchema = (meetings: Meeting[], editingMeetingId: string) => z.object({
   title: z.string().min(1, { message: "A title is required." }),
   date: z.date({ required_error: "A date is required." }),
   startTime: z.string().min(1, "Start time is required."),
@@ -101,6 +102,33 @@ const createFormSchema = () => z.object({
 }, {
     message: "ບໍ່ສາມາດເລືອກເວລາທີ່ຜ່ານໄປແລ້ວ.",
     path: ["startTime"],
+}).superRefine((data, ctx) => {
+    if (!data.room || data.isOnlineMeeting) return;
+
+    const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
+
+    for (const existingBooking of meetings) {
+        if (!existingBooking.room || !existingBooking.room.id) continue;
+        if (existingBooking.room.id !== data.room) continue;
+        if (existingBooking.status === 'cancelled') continue;
+        // Skip the meeting being edited
+        if (existingBooking.id === editingMeetingId) continue;
+
+        const existingStart = new Date(existingBooking.startTime);
+        const existingEnd = new Date(existingBooking.endTime);
+
+        const overlaps = newBookingStart < existingEnd && newBookingEnd > existingStart;
+
+        if (overlaps) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: `ຫ້ອງປະຊຸມຖືກຈອງແລ້ວໃນເວລານີ້ ${format(existingStart, 'p')} - ${format(existingEnd, 'p')}.`,
+                path: ["startTime"],
+            });
+            break;
+        }
+    }
 }).refine(data => {
   if (data.isOnlineMeeting && (!data.joinUrl || !z.string().url().safeParse(data.joinUrl).success)) {
     return false;
@@ -123,6 +151,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   const [isLoading, setIsLoading] = useState(false);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [attendeesSearch, setAttendeesSearch] = useState('');
   const [presentersSearch, setPresentersSearch] = useState('');
   const [coordinatorsSearch, setCoordinatorsSearch] = useState('');
@@ -144,7 +173,7 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
   const endDate = new Date(meeting.endTime);
   const durationInMinutes = differenceInMinutes(endDate, startDate);
 
-  const formSchema = createFormSchema();
+  const formSchema = createFormSchema(meetings, meeting.id);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -201,6 +230,35 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
       employeesUnsub();
     }
   }, [user]);
+
+  // Load meetings for the selected date to check for overlaps
+  useEffect(() => {
+    if (!date || !db) return;
+
+    const dayStart = startOfDay(date);
+    const dayEnd = endOfDay(date);
+
+    const meetingsQuery = query(
+      collection(db, 'meetings'),
+      where('startTime', '>=', dayStart),
+      where('startTime', '<', dayEnd)
+    );
+
+    const meetingsUnsub = onSnapshot(meetingsQuery, (snapshot) => {
+      const meetingsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          startTime: data.startTime?.toDate ? data.startTime.toDate().toISOString() : new Date(data.startTime).toISOString(),
+          endTime: data.endTime?.toDate ? data.endTime.toDate().toISOString() : new Date(data.endTime).toISOString(),
+        } as Meeting;
+      });
+      setMeetings(meetingsData);
+    });
+
+    return () => meetingsUnsub();
+  }, [date]);
 
 
   const mapEmailsToPeople = (emails: string[]) => {
@@ -264,7 +322,22 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
 
     const startDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const endDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
-        
+
+    // Server-side overlap check before writing (exclude current meeting)
+    if (values.room && !values.isOnlineMeeting) {
+      const overlapResult = await checkRoomOverlap(values.room, startDateTime, endDateTime, meeting.id);
+      if (overlapResult.hasConflict) {
+        const conflict = overlapResult.conflictingMeeting!;
+        toast({
+          variant: 'destructive',
+          title: 'ຫ້ອງປະຊຸມບໍ່ວ່າງ',
+          description: `ຫ້ອງ ${conflict.roomName} ຖືກຈອງແລ້ວ ເວລາ ${format(conflict.startTime, 'HH:mm')} - ${format(conflict.endTime, 'HH:mm')}. ກະລຸນາເລືອກເວລາ ຫຼື ຫ້ອງອື່ນ.`,
+        });
+        setIsLoading(false);
+        return;
+      }
+    }
+
     try {
         const meetingRef = doc(db, 'meetings', meeting.id);
         const meetingData: Partial<Meeting> = {

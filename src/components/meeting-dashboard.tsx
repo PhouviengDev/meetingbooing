@@ -25,8 +25,7 @@ import {
 } from 'lucide-react';
 import { collection, onSnapshot, query, where, Timestamp, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours, subDays, isToday, formatInTimeZone } from 'date-fns';
-import { la } from 'date-fns/locale';
+import { startOfDay, endOfDay, startOfWeek, endOfWeek, isWithinInterval, format, addDays, addHours, subDays, isToday } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import type { Meeting } from '@/lib/types';
@@ -140,6 +139,7 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
 
 
   useEffect(() => {
+    if (!db) return;
     const now = new Date();
     const startOfCurrentWeek = startOfWeek(now, { weekStartsOn: 1 });
     const endOfCurrentWeek = endOfWeek(now, { weekStartsOn: 1 });
@@ -497,12 +497,11 @@ export default function MeetingDashboard({ onEditMeeting, userRole, user }: Meet
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {selectedDate ? format(selectedDate, "PPP", { locale: la }) : <span>ເລືອກວັນທີ</span>}
+                    {selectedDate ? format(selectedDate, "PPP") : <span>ເລືອກວັນທີ</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
                   <Calendar
-                    locale={la}
                     mode="single"
                     selected={selectedDate}
                     onSelect={(date) => {

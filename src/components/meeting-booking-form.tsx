@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { collection, addDoc, onSnapshot, Timestamp, query, getDocs, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { checkRoomOverlap } from '@/lib/check-room-overlap';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -362,7 +363,22 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
 
     const startDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
     const endDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
-        
+    
+    // Server-side overlap check before writing
+    if (values.room && !values.isOnlineMeeting) {
+      const overlapResult = await checkRoomOverlap(values.room, startDateTime, endDateTime);
+      if (overlapResult.hasConflict) {
+        const conflict = overlapResult.conflictingMeeting!;
+        toast({
+          variant: 'destructive',
+          title: 'ຫ້ອງປະຊຸມບໍ່ວ່າງ',
+          description: `ຫ້ອງ ${conflict.roomName} ຖືກຈອງແລ້ວ ເວລາ ${format(conflict.startTime, 'HH:mm')} - ${format(conflict.endTime, 'HH:mm')}. ກະລຸນາເລືອກເວລາ ຫຼື ຫ້ອງອື່ນ.`,
+        });
+        setIsLoading(false);
+        return;
+      }
+    }
+
     try {
         const meetingData = {
             title: values.title,

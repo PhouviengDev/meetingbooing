@@ -218,7 +218,7 @@ export default function Home() {
   const isMobile = useIsMobile();
 
   useEffect(() => {
-    if (!user?.email) {
+    if (!user?.email || !db) {
       setUserRole('user');
       return;
     }

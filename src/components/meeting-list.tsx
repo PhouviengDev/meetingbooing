@@ -31,6 +31,10 @@ export default function MeetingList({ selectedDate, meetingTypeFilter, timeOfDay
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    if (!db) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
 
     const startOfTargetDay = startOfDay(selectedDate);
