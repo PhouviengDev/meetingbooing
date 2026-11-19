@@ -187,7 +187,12 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
       endTime: format(new Date(meeting.endTime), 'HH:mm'),
       presenters: mapPeopleToEmails(meeting.presenter),
       coordinators: mapPeopleToEmails(meeting.coordinator),
-      room: meeting.room.id,
+      room:
+        meeting.room?.id &&
+        meeting.room.id !== 'online' &&
+        meeting.room.name !== 'Microsoft Teams Meeting'
+          ? meeting.room.id
+          : '',
       isOnlineMeeting: meeting.isOnlineMeeting || false,
       facilities: meeting.facilities || [],
       joinUrl: meeting.joinUrl || '',
@@ -308,9 +313,10 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
     setIsLoading(true);
     
     let roomDetails: Room | undefined | null = null;
-    if (values.room) {
+    if (values.room && values.room !== 'online') {
       roomDetails = rooms.find(r => r.id === values.room);
-    } else if (values.isOnlineMeeting) {
+    }
+    if (!roomDetails && values.isOnlineMeeting) {
       roomDetails = { id: 'online', name: 'Online Meeting', location: 'Online' };
     }
     
@@ -610,7 +616,10 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
             render={({ field }) => (
               <FormItem>
                 <FormLabel>ສະຖານທີ</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value || ''}>
+                <Select
+                  onValueChange={(value) => field.onChange(value === '__none__' ? '' : value)}
+                  value={field.value || ''}
+                >
                   <FormControl>
                     <SelectTrigger>
                       <MapPin className="mr-2 h-4 w-4" />
@@ -618,6 +627,9 @@ export default function EditMeetingForm({ meeting, onCancel, onSuccess }: EditMe
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
+                    {isOnlineMeeting && (
+                      <SelectItem value="__none__">ບໍ່ລະບຸຫ້ອງ (Online Meeting)</SelectItem>
+                    )}
                     {rooms.filter(r => r.name !== 'Microsoft Teams Meeting').map((room) => (
                       <SelectItem key={room.id} value={room.id}>
                         {room.name} ({room.location})
