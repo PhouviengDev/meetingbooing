@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, isBefore, startOfMinute, parse, addMinutes as addMinutesDateFns, startOfDay, endOfDay, getDay } from "date-fns";
+import { format, isBefore, startOfMinute, parse, addMinutes as addMinutesDateFns, startOfDay, endOfDay, subDays, getDay } from "date-fns";
 import {
   Calendar as CalendarIcon,
   Users,
@@ -17,10 +17,16 @@ import {
   Link,
   FileText,
   Lightbulb,
+  AlertTriangle,
 } from "lucide-react";
-import { collection, addDoc, onSnapshot, Timestamp, query, getDocs, where } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, Timestamp, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { checkRoomOverlap } from '@/lib/check-room-overlap';
+import {
+  findRoomConflictInList,
+  isPhysicalRoomId,
+  saveMeetingWithOverlapCheck,
+  RoomOverlapError,
+} from '@/lib/check-room-overlap';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -106,36 +112,21 @@ const createFormSchema = (meetings: Meeting[], getSuggestions: (data: any) => Pr
     message: "ບໍ່ສາມາດເລືອກເວລາທີ່ຜ່ານໄປແລ້ວ.",
     path: ["startTime"],
 }).superRefine(async (data, ctx) => {
-    if (!data.room || data.isOnlineMeeting) return;
-    
+    // Check overlap whenever a physical room is selected — including hybrid (online + room) meetings
+    if (!isPhysicalRoomId(data.room)) return;
+
     const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
-    const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const newBookingEnd = addMinutesDateFns(newBookingStart, data.duration);
 
-    let conflictFound = false;
+    const conflict = findRoomConflictInList(meetings, data.room, newBookingStart, newBookingEnd);
 
-    for (const existingBooking of meetings) {
-        if (!existingBooking.room || !existingBooking.room.id) continue;
-        if (existingBooking.room.id !== data.room) continue;
-        if (existingBooking.status === 'cancelled') continue;
-
-        const existingStart = new Date(existingBooking.startTime);
-        const existingEnd = new Date(existingBooking.endTime);
-        
-        const overlaps = newBookingStart < existingEnd && newBookingEnd > existingStart;
-        
-        if (overlaps) {
-            conflictFound = true;
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: `ຫ້ອງປະຊຸມຖືກຈອງແລ້ວໃນເວລານີ້ ${format(existingStart, 'p')} - ${format(existingEnd, 'p')}.`,
-                path: ["startTime"],
-            });
-            break;
-        }
-    }
-    
-    if (conflictFound) {
-      await getSuggestions(data);
+    if (conflict) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `ຫ້ອງປະຊຸມຖືກຈອງແລ້ວໃນເວລານີ້ ${format(conflict.startTime, 'HH:mm')} - ${format(conflict.endTime, 'HH:mm')}.`,
+            path: ["startTime"],
+        });
+        await getSuggestions(data);
     }
 }).refine(data => {
   if (data.isOnlineMeeting && (!data.joinUrl || !z.string().url().safeParse(data.joinUrl).success)) {
@@ -157,6 +148,7 @@ interface MeetingBookingFormProps {
 export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, onCancel }: MeetingBookingFormProps) {
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const isSubmittingRef = useRef(false);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -170,7 +162,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const { toast } = useToast();
 
   const getSuggestions = async (data: any) => {
-      if (!data.room || !data.duration || !data.attendees) return;
+      if (!isPhysicalRoomId(data.room) || !data.duration || !data.attendees) return;
       setIsSuggesting(true);
       setSuggestions([]);
       try {
@@ -221,6 +213,24 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   const roomId = form.watch("room");
   const isOnlineMeeting = form.watch("isOnlineMeeting");
 
+  const selectedSlotRange = useMemo(() => {
+    if (!date || !startTime || !duration) return null;
+    try {
+      const start = parse(`${format(date, 'yyyy-MM-dd')} ${startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+      if (isNaN(start.getTime())) return null;
+      const end = addMinutesDateFns(start, Number(duration));
+      if (isNaN(end.getTime()) || end <= start) return null;
+      return { start, end };
+    } catch {
+      return null;
+    }
+  }, [date, startTime, duration]);
+
+  const selectedRoomConflict = useMemo(() => {
+    if (!selectedSlotRange || !isPhysicalRoomId(roomId)) return null;
+    return findRoomConflictInList(meetings, roomId, selectedSlotRange.start, selectedSlotRange.end);
+  }, [meetings, roomId, selectedSlotRange]);
+
   useEffect(() => {
     setSuggestions([]); // Clear suggestions when room changes
   }, [roomId]);
@@ -259,15 +269,15 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   }, [user]);
   
   useEffect(() => {
-    if (!date) return;
+    if (!date || !db) return;
 
-    const dayStart = startOfDay(date);
-    const dayEnd = endOfDay(date);
+    const windowStart = subDays(startOfDay(date), 1);
+    const windowEnd = endOfDay(date);
 
     const meetingsQuery = query(
       collection(db, 'meetings'),
-      where('startTime', '>=', dayStart),
-      where('startTime', '<', dayEnd)
+      where('startTime', '>=', Timestamp.fromDate(windowStart)),
+      where('startTime', '<=', Timestamp.fromDate(windowEnd))
     );
 
     const meetingsUnsub = onSnapshot(meetingsQuery, (snapshot) => {
@@ -341,81 +351,85 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (isSubmittingRef.current) return;
     if (!user) {
         toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to book a meeting.' });
         return;
     }
+
+    isSubmittingRef.current = true;
     setIsLoading(true);
-    
-    let roomDetails: Room | undefined | null = null;
 
-    if (values.room && values.room !== 'online') {
-      roomDetails = rooms.find(r => r.id === values.room);
-    }
-    if (!roomDetails && values.isOnlineMeeting) {
-      roomDetails = { id: 'online', name: 'Online Meeting', location: 'Online' };
-    }
+    try {
+      let roomDetails: Room | undefined | null = null;
 
-    if (!roomDetails) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Selected room not found.' });
-        setIsLoading(false);
-        return;
-    }
+      if (values.room && values.room !== 'online') {
+        roomDetails = rooms.find(r => r.id === values.room);
+      }
+      if (!roomDetails && values.isOnlineMeeting) {
+        roomDetails = { id: 'online', name: 'Online Meeting', location: 'Online' };
+      }
 
-    const startDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
-    const endDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
-    
-    // Server-side overlap check before writing
-    if (values.room && !values.isOnlineMeeting) {
-      const overlapResult = await checkRoomOverlap(values.room, startDateTime, endDateTime);
-      if (overlapResult.hasConflict) {
-        const conflict = overlapResult.conflictingMeeting!;
+      if (!roomDetails) {
+          toast({ variant: 'destructive', title: 'Error', description: 'Selected room not found.' });
+          return;
+      }
+
+      const startDateTime = parse(`${format(values.date, 'yyyy-MM-dd')} ${values.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
+      const endDateTime = addMinutesDateFns(startDateTime, values.duration);
+
+      const meetingData = {
+          title: values.title,
+          description: values.description,
+          startTime: Timestamp.fromDate(startDateTime),
+          endTime: Timestamp.fromDate(endDateTime),
+          room: {
+              id: roomDetails.id,
+              name: roomDetails.name,
+              location: roomDetails.location
+          },
+          attendees: mapEmailsToPeople(values.attendees),
+          presenter: mapEmailsToPeople(values.presenters),
+          coordinator: mapEmailsToPeople(values.coordinators),
+          facilities: values.facilities,
+          isOnlineMeeting: values.isOnlineMeeting,
+          joinUrl: values.joinUrl || '',
+          createdAt: Timestamp.now(),
+          createdBy: {
+              name: user.displayName || 'Unknown',
+              email: user.email || 'Unknown',
+          },
+          status: 'scheduled',
+      };
+
+      // Atomically verify physical room availability on the server (including hybrid online+room meetings) and save
+      await saveMeetingWithOverlapCheck({
+        mode: 'create',
+        roomId: roomDetails.id,
+        startTime: startDateTime,
+        endTime: endDateTime,
+        meetingData,
+      });
+
+      toast({
+        title: "Meeting Booked!",
+        description: isPhysicalRoomId(roomDetails.id)
+          ? `Room ${roomDetails.name} booked from ${format(startDateTime, 'p')} to ${format(endDateTime, 'p')}.`
+          : `Online meeting booked from ${format(startDateTime, 'p')} to ${format(endDateTime, 'p')}.`
+      });
+
+      form.reset();
+      onCancel();
+    } catch (error: any) {
+      if (error instanceof RoomOverlapError) {
+        const conflict = error.conflictingMeeting;
         toast({
           variant: 'destructive',
           title: 'ຫ້ອງປະຊຸມບໍ່ວ່າງ',
           description: `ຫ້ອງ ${conflict.roomName} ຖືກຈອງແລ້ວ ເວລາ ${format(conflict.startTime, 'HH:mm')} - ${format(conflict.endTime, 'HH:mm')}. ກະລຸນາເລືອກເວລາ ຫຼື ຫ້ອງອື່ນ.`,
         });
-        setIsLoading(false);
         return;
       }
-    }
-
-    try {
-        const meetingData = {
-            title: values.title,
-            description: values.description,
-            startTime: Timestamp.fromDate(startDateTime),
-            endTime: Timestamp.fromDate(endDateTime),
-            room: {
-                id: roomDetails.id,
-                name: roomDetails.name,
-                location: roomDetails.location
-            },
-            attendees: mapEmailsToPeople(values.attendees),
-            presenter: mapEmailsToPeople(values.presenters),
-            coordinator: mapEmailsToPeople(values.coordinators),
-            facilities: values.facilities,
-            isOnlineMeeting: values.isOnlineMeeting,
-            joinUrl: values.joinUrl || '',
-            createdAt: Timestamp.now(),
-            createdBy: {
-                name: user.displayName || 'Unknown',
-                email: user.email || 'Unknown',
-            },
-            status: 'scheduled',
-        };
-        
-        await addDoc(collection(db, "meetings"), meetingData);
-        
-        toast({
-          title: "Meeting Booked!",
-          description: values.room ? `Room ${roomDetails.name} booked from ${format(startDateTime, 'p')} to ${format(endDateTime, 'p')}.` : `Online meeting booked from ${format(startDateTime, 'p')} to ${format(endDateTime, 'p')}.`
-        });
-
-        form.reset();
-        onCancel();
-
-    } catch (error: any) {
       console.error("Error booking meeting: ", error);
       toast({
         variant: "destructive",
@@ -423,6 +437,7 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
         description: "Could not book the meeting. Please try again.",
       });
     } finally {
+      isSubmittingRef.current = false;
       setIsLoading(false);
     }
   }
@@ -707,13 +722,36 @@ export default function MeetingBookingForm({ selectedDateTime, selectedRoomId, o
                     {isOnlineMeeting && (
                       <SelectItem value="__none__">ບໍ່ລະບຸຫ້ອງ (Online Meeting)</SelectItem>
                     )}
-                    {rooms.filter(r => r.name !== 'Microsoft Teams Meeting').map((room) => (
-                      <SelectItem key={room.id} value={room.id}>
-                        {room.name} ({room.location})
-                      </SelectItem>
-                    ))}
+                    {rooms.filter(r => r.name !== 'Microsoft Teams Meeting').map((room) => {
+                      const roomConflict = selectedSlotRange
+                        ? findRoomConflictInList(meetings, room.id, selectedSlotRange.start, selectedSlotRange.end)
+                        : null;
+                      return (
+                        <SelectItem
+                          key={room.id}
+                          value={room.id}
+                          disabled={Boolean(roomConflict) && field.value !== room.id}
+                        >
+                          {room.name} ({room.location})
+                          {roomConflict
+                            ? ` — ຖືກຈອງແລ້ວ ${format(roomConflict.startTime, 'HH:mm')} - ${format(roomConflict.endTime, 'HH:mm')}`
+                            : ''}
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
+                {selectedRoomConflict && (
+                  <div className="flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-2.5 text-xs text-destructive">
+                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>
+                      ຫ້ອງ {selectedRoomConflict.roomName} ຖືກຈອງແລ້ວ ເວລາ{' '}
+                      {format(selectedRoomConflict.startTime, 'HH:mm')} -{' '}
+                      {format(selectedRoomConflict.endTime, 'HH:mm')}. ກະລຸນາເລືອກຫ້ອງອື່ນ, ປ່ຽນເວລາ
+                      {isOnlineMeeting ? ', ຫຼື ເລືອກ ບໍ່ລະບຸຫ້ອງ (Online Meeting)' : ''}.
+                    </span>
+                  </div>
+                )}
                 <FormMessage />
               </FormItem>
             )}
